@@ -170,3 +170,28 @@
 
 - **Frontend Typecheck (`npm.cmd run typecheck`):** Lulus (`tsc --noEmit`, exit code `0`).
 - **Frontend Production Build (`npm.cmd run build`):** Lulus (`tsc --noEmit && vite build`, `1684 modules transformed`, `dist/assets/index-CKrOMzu0.js 298.63 kB`, exit code `0`).
+
+---
+
+## Phase 3 — Workstream 3B: Vehicle Management & Vehicle Media Management
+
+**Tanggal:** 2026-11-26  
+**Branch:** `feature/admin-workspace` *(lanjutan dari commit `ed8952d`)*  
+**Status:** Selesai & Tervalidasi (`typecheck` & `build`); menunggu review sebelum lanjut ke Workstream 3C (`/admin/sales`, `/admin/notifications`, `/admin/marketing`, `/admin/settings`).
+
+### 1. Ringkasan Pekerjaan
+
+- Menambahkan definisi tipe & helper pada [vehicle.ts](file:///c:/Mustika88-Marketing-Center/frontend/src/types/vehicle.ts), [media.ts](file:///c:/Mustika88-Marketing-Center/frontend/src/types/media.ts), [marketing.ts](file:///c:/Mustika88-Marketing-Center/frontend/src/types/marketing.ts), serta `subtractRupiahStrings` berbasis `BigInt` di [formatRupiah.ts](file:///c:/Mustika88-Marketing-Center/frontend/src/utils/formatRupiah.ts).
+- Mengimplementasikan [vehicle.service.ts](file:///c:/Mustika88-Marketing-Center/frontend/src/services/vehicle.service.ts) dan [media.service.ts](file:///c:/Mustika88-Marketing-Center/frontend/src/services/media.service.ts) sesuai kontrak REST API Phase 2B–2D (termasuk upload multipart field `images` pada `POST /api/admin/vehicles/:id/media/images` dan penambahan video eksternal ke `POST /api/admin/vehicles/:id/media/videos`).
+- Mengimplementasikan halaman [VehiclesPage.tsx](file:///c:/Mustika88-Marketing-Center/frontend/src/pages/admin/VehiclesPage.tsx) (strict desktop table dengan search, filter `status`/`condition`/`category`/`includeArchived`/`isFeatured`, sorting, pagination, quick status `DRAFT`/`AVAILABLE`/`BOOKING` tanpa `SOLD` langsung, serta konfirmasi Soft Archive vs Hard Delete) beserta komponen modal:
+  - [VehicleFormModal.tsx](file:///c:/Mustika88-Marketing-Center/frontend/src/components/admin/vehicles/VehicleFormModal.tsx) (`category` input teks bebas `String`, `catalogPrice` via `RupiahInput`, atribut spesifikasi dinamis).
+  - [VehicleDetailModal.tsx](file:///c:/Mustika88-Marketing-Center/frontend/src/components/admin/vehicles/VehicleDetailModal.tsx) (spesifikasi, `salesCount`, preview galeri & video).
+  - [MarkAsSoldModal.tsx](file:///c:/Mustika88-Marketing-Center/frontend/src/components/admin/vehicles/MarkAsSoldModal.tsx) (`actualSellingPrice` via `RupiahInput`, preview selisih negosiasi `BigInt`, pilihan marketing `isActive = true` termasuk `OFFLINE`/`ON_LEAVE`, `buyerName`/`paymentMethod`/`notes` opsional, tanpa tombol `VOID`).
+- Mengimplementasikan halaman 2 kolom [VehicleMediaPage.tsx](file:///c:/Mustika88-Marketing-Center/frontend/src/pages/admin/VehicleMediaPage.tsx): panel kiri pemilih kendaraan; panel kanan upload multi-foto JPG/PNG/WEBP, galeri foto dengan Set Primary + kontrol Reorder (`PATCH .../reorder`) + Delete, serta CRUD URL video eksternal (`POST .../media/videos`, inline edit `PATCH`, delete `DELETE`).
+- Menghubungkan `/admin/vehicles` dan `/admin/media` di [AppRouter.tsx](file:///c:/Mustika88-Marketing-Center/frontend/src/routes/AppRouter.tsx) sementara route 3C tetap pada placeholder.
+- Menjaga `backend/`, `schema.prisma`, `HomePage.tsx`, `PublicLayout.tsx`, dan `frontend/package.json` tetap tidak berubah.
+
+### 2. Hasil Verifikasi & Validasi Aktual
+
+- **Frontend Typecheck (`npm.cmd run typecheck`):** Lulus (`tsc --noEmit`, exit code `0`).
+- **Frontend Production Build (`npm.cmd run build`):** Lulus (`tsc --noEmit && vite build`, `1691 modules transformed`, `dist/assets/index-haXvmRmV.js 376.56 kB`, exit code `0`).

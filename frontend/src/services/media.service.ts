@@ -1,0 +1,79 @@
+import { apiClient } from './api';
+import type { ApiSuccessResponse } from '../types/api';
+import type {
+  AddVehicleVideoPayload,
+  DeleteMediaResult,
+  UpdateVehicleVideoPayload,
+  VehicleMediaItem,
+} from '../types/media';
+
+export async function uploadVehicleImages(
+  vehicleId: string,
+  files: File[]
+): Promise<VehicleMediaItem[]> {
+  const formData = new FormData();
+  for (const file of files) {
+    formData.append('images', file);
+  }
+
+  const response = await apiClient.post<ApiSuccessResponse<{ media: VehicleMediaItem[] }>>(
+    `/admin/vehicles/${vehicleId}/media/images`,
+    formData,
+    { timeout: 60000 }
+  );
+  return response.data.data.media;
+}
+
+export async function reorderVehicleMedia(
+  vehicleId: string,
+  orderedMediaIds: string[]
+): Promise<VehicleMediaItem[]> {
+  const response = await apiClient.patch<ApiSuccessResponse<{ media: VehicleMediaItem[] }>>(
+    `/admin/vehicles/${vehicleId}/media/reorder`,
+    { orderedMediaIds }
+  );
+  return response.data.data.media;
+}
+
+export async function setPrimaryVehicleImage(
+  vehicleId: string,
+  mediaId: string
+): Promise<VehicleMediaItem> {
+  const response = await apiClient.patch<ApiSuccessResponse<{ media: VehicleMediaItem }>>(
+    `/admin/vehicles/${vehicleId}/media/${mediaId}/primary`
+  );
+  return response.data.data.media;
+}
+
+export async function addVehicleVideo(
+  vehicleId: string,
+  payload: AddVehicleVideoPayload
+): Promise<VehicleMediaItem> {
+  const response = await apiClient.post<ApiSuccessResponse<{ media: VehicleMediaItem }>>(
+    `/admin/vehicles/${vehicleId}/media/videos`,
+    payload
+  );
+  return response.data.data.media;
+}
+
+export async function updateVehicleVideo(
+  vehicleId: string,
+  mediaId: string,
+  payload: UpdateVehicleVideoPayload
+): Promise<VehicleMediaItem> {
+  const response = await apiClient.patch<ApiSuccessResponse<{ media: VehicleMediaItem }>>(
+    `/admin/vehicles/${vehicleId}/media/${mediaId}`,
+    payload
+  );
+  return response.data.data.media;
+}
+
+export async function deleteVehicleMedia(
+  vehicleId: string,
+  mediaId: string
+): Promise<DeleteMediaResult> {
+  const response = await apiClient.delete<ApiSuccessResponse<DeleteMediaResult>>(
+    `/admin/vehicles/${vehicleId}/media/${mediaId}`
+  );
+  return response.data.data;
+}

@@ -5,6 +5,8 @@ import { AdminLayout } from '../layouts/AdminLayout';
 import { PublicLayout } from '../layouts/PublicLayout';
 import { AdminPlaceholderPage } from '../pages/admin/AdminPlaceholderPage';
 import { DashboardOverviewPage } from '../pages/admin/DashboardOverviewPage';
+import { VehicleMediaPage } from '../pages/admin/VehicleMediaPage';
+import { VehiclesPage } from '../pages/admin/VehiclesPage';
 import { HomePage } from '../pages/public/HomePage';
 import { LoginPage } from '../pages/public/LoginPage';
 
@@ -21,26 +23,8 @@ export function AppRouter() {
           <Route element={<ProtectedAdminRoute />}>
             <Route path="/admin" element={<AdminLayout />}>
               <Route index element={<DashboardOverviewPage />} />
-              <Route
-                path="vehicles"
-                element={
-                  <AdminPlaceholderPage
-                    title="Vehicle Management"
-                    routePath="/admin/vehicles"
-                    description="CRUD kendaraan, manajemen status (DRAFT, AVAILABLE, BOOKING, SOLD), dan arsip unit (Workstream 3B)."
-                  />
-                }
-              />
-              <Route
-                path="media"
-                element={
-                  <AdminPlaceholderPage
-                    title="Vehicle Media Management"
-                    routePath="/admin/media"
-                    description="Upload foto multi-angle, reorder, primary image, dan manajemen video kendaraan (Workstream 3B)."
-                  />
-                }
-              />
+              <Route path="vehicles" element={<VehiclesPage />} />
+              <Route path="media" element={<VehicleMediaPage />} />
               <Route
                 path="sales"
                 element={
