@@ -1,4 +1,5 @@
 import { NextFunction, Request, Response } from 'express';
+import { Prisma } from '@prisma/client';
 import { ZodError } from 'zod';
 import { AppError } from '../utils/AppError';
 import { env } from '../config/env';
@@ -35,6 +36,53 @@ export function errorHandler(
       },
     });
     return;
+  }
+
+  if (err instanceof SyntaxError && 'body' in err) {
+    res.status(400).json({
+      success: false,
+      error: {
+        code: 'INVALID_JSON',
+        message: 'Malformed JSON request body',
+      },
+    });
+    return;
+  }
+
+  if (err instanceof Prisma.PrismaClientKnownRequestError) {
+    if (err.code === 'P2002') {
+      res.status(409).json({
+        success: false,
+        error: {
+          code: 'UNIQUE_CONSTRAINT_VIOLATION',
+          message: 'Data konflik dengan record yang sudah ada',
+          ...(env.NODE_ENV !== 'production' ? { details: err.meta } : {}),
+        },
+      });
+      return;
+    }
+
+    if (err.code === 'P2025') {
+      res.status(404).json({
+        success: false,
+        error: {
+          code: 'RECORD_NOT_FOUND',
+          message: 'Data yang diminta tidak ditemukan',
+        },
+      });
+      return;
+    }
+
+    if (err.code === 'P2003') {
+      res.status(400).json({
+        success: false,
+        error: {
+          code: 'FOREIGN_KEY_CONSTRAINT_VIOLATION',
+          message: 'Referensi relasi data tidak valid',
+        },
+      });
+      return;
+    }
   }
 
   const message =

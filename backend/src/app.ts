@@ -2,12 +2,25 @@ import express from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
 import cookieParser from 'cookie-parser';
+import type { RateLimitRequestHandler } from 'express-rate-limit';
 import { env } from './config/env';
 import healthRoute from './routes/health.route';
+import { createAuthRouter } from './routes/auth.route';
+import adminRouter from './routes/admin.route';
+import { requireAdminAuth } from './middlewares/auth.middleware';
+import { requireCsrfForMutations } from './middlewares/csrf.middleware';
 import { errorHandler, notFoundHandler } from './middlewares/errorHandler';
 
-export function createApp() {
+export interface CreateAppOptions {
+  loginLimiter?: RateLimitRequestHandler;
+}
+
+export function createApp(options: CreateAppOptions = {}) {
   const app = express();
+
+  if (env.TRUST_PROXY) {
+    app.set('trust proxy', 1);
+  }
 
   app.use(helmet());
   app.use(
@@ -21,6 +34,8 @@ export function createApp() {
   app.use(cookieParser());
 
   app.use('/api/health', healthRoute);
+  app.use('/api/auth', createAuthRouter({ loginLimiter: options.loginLimiter }));
+  app.use('/api/admin', requireAdminAuth, requireCsrfForMutations, adminRouter);
 
   app.use(notFoundHandler);
   app.use(errorHandler);

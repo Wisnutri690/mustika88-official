@@ -41,3 +41,27 @@
 2. **npm 11 `allowScripts` memblokir postinstall `@prisma/engines` & `@prisma/client`**: Diselesaikan dengan `npm.cmd install-scripts approve @prisma/client @prisma/engines prisma esbuild` diikuti `npx.cmd prisma generate`.
 3. **PowerShell 5.1 `Invoke-WebRequest` tidak mendukung `-SkipHttpErrorCheck`**: Diselesaikan menggunakan probe HTTP berbasis Node `fetch()` saat verifikasi end-to-end Vite ↔ Express.
 4. **Error autentikasi `P1000` awal pada `mustika88_dev`**: Teratasi setelah reset password role `mustika88_dev` pada PostgreSQL 18 (port `5432`) dan sinkronisasi dengan `backend/.env`.
+
+---
+
+## Phase 2 — Workstream 2A: Security, Authentication, CSRF, Rate Limiting & Core Middlewares
+
+**Tanggal:** 2026-11-26  
+**Branch:** `feature/authentication` *(bercabang dari `chore/phase-1-foundation`)*  
+**Status:** Selesai & Tervalidasi; menunggu review sebelum lanjut ke Workstream 2B (`feature/vehicle-management`).
+
+### 1. Ringkasan Pekerjaan
+
+- Memasang dependencies baru di `backend/`: `jsonwebtoken`, `express-rate-limit`, dan `@types/jsonwebtoken`.
+- Memperluas konfigurasi environment pada `backend/src/config/env.ts` & `backend/.env.example` untuk JWT, HttpOnly cookie flags (`COOKIE_SECURE`, `AUTH_COOKIE_NAME`), CSRF (`CSRF_COOKIE_NAME`, `CSRF_SECRET` / HMAC domain separation), `TRUST_PROXY`, dan rate limiting.
+- Mengimplementasikan JWT helper (`backend/src/utils/jwt.ts` — `HS256`, validasi payload & expiry), middleware autentikasi Admin (`backend/src/middlewares/auth.middleware.ts`), dan proteksi CSRF HMAC double-submit cookie (`backend/src/middlewares/csrf.middleware.ts`) untuk seluruh mutasi (`POST`, `PUT`, `PATCH`, `DELETE`).
+- Mengimplementasikan rate limiting factory & instances (`backend/src/middlewares/rateLimit.middleware.ts`) untuk endpoint login dan persiapan endpoint public lead.
+- Menambahkan `validateRequest` Zod middleware (`backend/src/middlewares/validate.middleware.ts`), memperluas `errorHandler.ts` untuk `INVALID_JSON` serta error Prisma (`P2002`, `P2025`, `P2003`), serta membuat `auditLog.service.ts` dengan sanitasi field sensitif otomatis.
+- Mengimplementasikan modul Auth (`auth.validator.ts`, `auth.service.ts`, `auth.controller.ts`, `auth.route.ts`) dan memasang proteksi terpusat `requireAdminAuth` + `requireCsrfForMutations` pada `/api/admin` di `backend/src/app.ts`.
+
+### 2. Hasil Verifikasi & Testing Aktual
+
+- **Backend Test Suite (`npm.cmd test`)**: **21 passed (21)** (`Test Files: 2 passed (2)`):
+  - `tests/phase1.foundation.test.ts`: `11 passed`
+  - `tests/phase2.auth.test.ts`: `10 passed` (CSRF token cookie, invalid JSON & payload, invalid/inactive login, HttpOnly + SameSite=Lax cookie tanpa kebocoran token/hash, expired/tampered/inactive JWT, proteksi `/api/admin/*` untuk `POST`/`PUT`/`PATCH`/`DELETE`, logout + CSRF, rate limiting `429`, AuditLog sanitization, dan `validateRequest` middleware).
+- **Backend Typecheck & Build**: `npm.cmd run typecheck`, `npm.cmd run build`, serta `tsc --noEmit` untuk `prisma/seed.ts`, `tests/phase1.foundation.test.ts`, dan `tests/phase2.auth.test.ts` lulus tanpa error.
