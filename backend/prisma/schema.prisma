@@ -1,0 +1,377 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ==========================================
+// ENUMS
+// ==========================================
+
+enum AdminRole {
+  ADMIN
+}
+
+enum VehicleCategory {
+  MOBIL_KELUARGA
+  SUV
+  MPV
+  PICKUP
+  NIAGA_RINGAN
+  TRUK
+  DUMP_TRUCK
+}
+
+enum VehicleCondition {
+  NEW
+  USED
+}
+
+enum VehicleStatus {
+  DRAFT
+  AVAILABLE
+  BOOKING
+  SOLD
+}
+
+enum MediaType {
+  IMAGE
+  VIDEO
+}
+
+enum MarketingStatus {
+  ACTIVE
+  OFFLINE
+  ON_LEAVE
+}
+
+enum SaleStatus {
+  COMPLETED
+}
+
+enum AssignmentType {
+  AUTO_ROUND_ROBIN
+  MANUAL_SELECTION
+}
+
+enum LeadSource {
+  WEBSITE_CATALOG
+  WEBSITE_DETAIL
+  FLOATING_WA
+  HERMES_INBOUND
+}
+
+enum NotificationStatus {
+  PENDING
+  SENT
+  DELIVERED
+  FAILED
+}
+
+enum OutboxStatus {
+  PENDING
+  PROCESSING
+  COMPLETED
+  FAILED
+}
+
+enum CleanupReason {
+  UPLOAD_ROLLBACK
+  MEDIA_DELETED
+  VEHICLE_DELETED
+  ORPHAN_RECONCILIATION
+}
+
+enum CleanupStatus {
+  PENDING
+  PROCESSING
+  COMPLETED
+  FAILED
+}
+
+enum WebhookProcessingStatus {
+  PENDING
+  PROCESSING
+  PROCESSED
+  FAILED
+}
+
+// ==========================================
+// CORE & SETTINGS MODELS
+// ==========================================
+
+model Admin {
+  id           String    @id @default(uuid())
+  email        String    @unique
+  passwordHash String
+  name         String
+  role         AdminRole @default(ADMIN)
+  isActive     Boolean   @default(true)
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  closedSales SalesRecord[]
+  auditLogs   AuditLog[]
+}
+
+model WebsiteSetting {
+  id                     Int      @id @default(1)
+  companyName            String
+  companyDescription     String   @db.Text
+  companyLogoUrl         String?
+  officialWhatsappNumber String
+  showroomAddress        String   @db.Text
+  googleMapsUrl          String?
+  googleMapsEmbedUrl     String?
+  operatingHours         Json
+  contactPhone           String?
+  contactEmail           String?
+  websiteConfig          Json?
+  createdAt              DateTime @default(now())
+  updatedAt              DateTime @updatedAt
+}
+
+// ==========================================
+// INVENTORY & MEDIA MODELS
+// ==========================================
+
+model Vehicle {
+  id             String           @id @default(uuid())
+  name           String
+  slug           String           @unique
+  brand          String
+  model          String
+  year           Int
+  category       VehicleCategory
+  condition      VehicleCondition
+  catalogPrice   Decimal          @db.Decimal(15, 0)
+  status         VehicleStatus    @default(DRAFT)
+  isFeatured     Boolean          @default(false)
+  isArchived     Boolean          @default(false)
+  transmission   String?
+  fuelType       String?
+  mileage        Int?
+  color          String?
+  engineCapacity String?
+  description    String?          @db.Text
+  specifications Json?
+  createdAt      DateTime         @default(now())
+  updatedAt      DateTime         @updatedAt
+
+  media             VehicleMedia[]
+  salesRecords      SalesRecord[]
+  leadNotifications LeadNotification[]
+
+  @@index([status, isArchived])
+  @@index([category])
+  @@index([condition])
+  @@index([isFeatured])
+  @@index([createdAt])
+}
+
+model VehicleMedia {
+  id          String    @id @default(uuid())
+  vehicleId   String
+  vehicle     Vehicle   @relation(fields: [vehicleId], references: [id], onDelete: Cascade)
+  type        MediaType
+  url         String
+  storagePath String?
+  isPrimary   Boolean   @default(false)
+  sortOrder   Int       @default(0)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  // Catatan: Partial unique index idx_unique_primary_image_per_vehicle
+  // didefinisikan via custom SQL di migration.sql (PRD Section 11.2).
+  @@index([vehicleId, sortOrder])
+}
+
+// ==========================================
+// MARKETING & ROUND ROBIN MODELS
+// ==========================================
+
+model Marketing {
+  id        String          @id @default(uuid())
+  name      String
+  phone     String?
+  photoUrl  String?
+  bio       String?         @db.Text
+  status    MarketingStatus @default(ACTIVE)
+  isActive  Boolean         @default(true)
+  sortOrder Int             @default(0)
+  createdAt DateTime        @default(now())
+  updatedAt DateTime        @updatedAt
+
+  roundRobinStates  RoundRobinState[]
+  salesRecords      SalesRecord[]
+  leadNotifications LeadNotification[]
+
+  @@index([status, isActive, sortOrder])
+}
+
+model RoundRobinState {
+  id              Int        @id @default(1)
+  lastMarketingId String?
+  lastMarketing   Marketing? @relation(fields: [lastMarketingId], references: [id], onDelete: SetNull)
+  updatedAt       DateTime   @updatedAt
+}
+
+// ==========================================
+// SALES TRACKING (DUAL PRICE + SNAPSHOT)
+// ==========================================
+
+model SalesRecord {
+  id                    String     @id @default(uuid())
+  vehicleId             String
+  vehicle               Vehicle    @relation(fields: [vehicleId], references: [id], onDelete: Restrict)
+  marketingId           String?
+  marketing             Marketing? @relation(fields: [marketingId], references: [id], onDelete: SetNull)
+  closedByAdminId       String?
+  closedByAdmin         Admin?     @relation(fields: [closedByAdminId], references: [id], onDelete: SetNull)
+  vehicleNameSnapshot   String
+  vehicleBrandSnapshot  String
+  vehicleModelSnapshot  String
+  vehicleYearSnapshot   Int
+  marketingNameSnapshot String
+  catalogPriceSnapshot  Decimal    @db.Decimal(15, 0)
+  actualSellingPrice    Decimal    @db.Decimal(15, 0)
+  negotiationDiff       Decimal    @db.Decimal(15, 0)
+  status                SaleStatus @default(COMPLETED)
+  buyerName             String?
+  paymentMethod         String?
+  notes                 String?    @db.Text
+  createdAt             DateTime   @default(now())
+  updatedAt             DateTime   @updatedAt
+
+  // Catatan: Partial unique index idx_unique_active_sale_per_vehicle
+  // didefinisikan via custom SQL di migration.sql (PRD Section 11.2).
+  @@index([vehicleId])
+  @@index([marketingId])
+  @@index([createdAt])
+}
+
+// ==========================================
+// LEAD NOTIFICATION & DAILY SEQUENCE
+// ==========================================
+
+model DailySequence {
+  dateKey   String   @id
+  lastSeq   Int      @default(0)
+  updatedAt DateTime @updatedAt
+}
+
+model LeadNotification {
+  id                    String             @id @default(uuid())
+  leadCode              String             @unique
+  idempotencyKey        String             @unique
+  customerPhone         String
+  vehicleId             String?
+  vehicle               Vehicle?           @relation(fields: [vehicleId], references: [id], onDelete: SetNull)
+  vehicleNameSnapshot   String?
+  marketingId           String?
+  marketing             Marketing?         @relation(fields: [marketingId], references: [id], onDelete: SetNull)
+  marketingNameSnapshot String?
+  assignmentType        AssignmentType
+  leadSource            LeadSource
+  notificationStatus    NotificationStatus @default(PENDING)
+  createdAt             DateTime           @default(now())
+  updatedAt             DateTime           @updatedAt
+
+  hermesOutboxJobs HermesOutbox[]
+  webhookEventLogs WebhookEventLog[]
+
+  @@index([createdAt])
+  @@index([marketingId])
+  @@index([vehicleId])
+  @@index([notificationStatus])
+}
+
+// ==========================================
+// OUTBOX, STORAGE CLEANUP, WEBHOOK & AUDIT
+// ==========================================
+
+model HermesOutbox {
+  id                 String           @id @default(uuid())
+  leadNotificationId String
+  leadNotification   LeadNotification @relation(fields: [leadNotificationId], references: [id], onDelete: Cascade)
+  leadCode           String
+  payload            Json
+  status             OutboxStatus     @default(PENDING)
+  retryCount         Int              @default(0)
+  maxRetries         Int              @default(5)
+  nextRetryAt        DateTime?
+  lockedAt           DateTime?
+  lastError          String?          @db.Text
+  processedAt        DateTime?
+  createdAt          DateTime         @default(now())
+  updatedAt          DateTime         @updatedAt
+
+  @@index([status, nextRetryAt])
+  @@index([status, lockedAt])
+  @@index([leadNotificationId])
+}
+
+model StorageCleanupJob {
+  id          String        @id @default(uuid())
+  storagePath String
+  reason      CleanupReason
+  status      CleanupStatus @default(PENDING)
+  retryCount  Int           @default(0)
+  maxRetries  Int           @default(5)
+  nextRetryAt DateTime?
+  lockedAt    DateTime?
+  lastError   String?       @db.Text
+  completedAt DateTime?
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+
+  // Catatan: Partial unique index idx_unique_active_cleanup_per_path
+  // didefinisikan via custom SQL di migration.sql (PRD Section 11.2).
+  @@index([status, nextRetryAt])
+  @@index([status, lockedAt])
+  @@index([storagePath])
+}
+
+model WebhookEventLog {
+  id                 String                  @id @default(uuid())
+  externalEventId    String?                 @unique
+  eventType          String
+  metadataPayload    Json
+  receivedAt         DateTime                @default(now())
+  processedAt        DateTime?
+  processingStatus   WebhookProcessingStatus @default(PENDING)
+  lockedAt           DateTime?
+  claimToken         String?
+  retryCount         Int                     @default(0)
+  maxRetries         Int                     @default(5)
+  nextRetryAt        DateTime?
+  lastError          String?                 @db.Text
+  leadNotificationId String?
+  leadNotification   LeadNotification?       @relation(fields: [leadNotificationId], references: [id], onDelete: SetNull)
+  createdAt          DateTime                @default(now())
+  updatedAt          DateTime                @updatedAt
+
+  @@index([processingStatus, lockedAt])
+  @@index([processingStatus, nextRetryAt])
+  @@index([receivedAt])
+}
+
+model AuditLog {
+  id         String   @id @default(uuid())
+  actorId    String?
+  actor      Admin?   @relation(fields: [actorId], references: [id], onDelete: SetNull)
+  actorName  String
+  action     String
+  entity     String
+  entityId   String
+  beforeData Json?
+  afterData  Json?
+  createdAt  DateTime @default(now())
+
+  @@index([entity, entityId])
+  @@index([createdAt])
+  @@index([actorId])
+}
