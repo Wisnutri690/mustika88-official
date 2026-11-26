@@ -11,12 +11,11 @@ import {
   X,
 } from 'lucide-react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
+import { WhatsappLeadModal } from '../components/public/WhatsappLeadModal';
 import {
   PublicSettingsProvider,
   usePublicSettings,
 } from '../contexts/PublicSettingsContext';
-import { buildFallbackWhatsappUrl } from '../services/public.service';
-import { formatRupiah } from '../utils/formatRupiah';
 
 const OPERATING_DAY_ENTRIES: Array<{ key: string; label: string }> = [
   { key: 'monday', label: 'Senin' },
@@ -41,157 +40,6 @@ function isSafeHttpUrl(value: string | null | undefined): value is string {
   }
   const trimmed = value.trim();
   return trimmed.startsWith('https://') || trimmed.startsWith('http://');
-}
-
-function FallbackWhatsappTriggerModal() {
-  const { settings, whatsappTrigger, closeWhatsappLead } = usePublicSettings();
-
-  useEffect(() => {
-    if (!whatsappTrigger) {
-      return;
-    }
-
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        closeWhatsappLead();
-      }
-    };
-
-    window.addEventListener('keydown', handleKeyDown);
-    return () => {
-      window.removeEventListener('keydown', handleKeyDown);
-    };
-  }, [whatsappTrigger, closeWhatsappLead]);
-
-  if (!whatsappTrigger) {
-    return null;
-  }
-
-  const fallbackUrl = buildFallbackWhatsappUrl(
-    settings.officialWhatsappNumber,
-    whatsappTrigger.vehicleName,
-    whatsappTrigger.preselectedMarketingName,
-  );
-  const hasOfficialNumber = Boolean(settings.officialWhatsappNumber.trim());
-
-  return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-xs"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="wa-fallback-modal-title"
-      onClick={closeWhatsappLead}
-    >
-      <div
-        className="w-full max-w-md overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl"
-        onClick={(event) => event.stopPropagation()}
-      >
-        <div className="flex items-start justify-between gap-3 border-b border-slate-100 bg-slate-50 px-5 py-4">
-          <div className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald-100 text-emerald-700">
-              <MessageCircle className="h-5 w-5" />
-            </div>
-            <div>
-              <h2
-                id="wa-fallback-modal-title"
-                className="text-sm font-bold text-slate-900"
-              >
-                Hubungi Tim Marketing {settings.companyName}
-              </h2>
-              <p className="text-xs text-slate-500">
-                Konsultasi unit & penjadwalan kunjungan showroom
-              </p>
-            </div>
-          </div>
-
-          <button
-            type="button"
-            onClick={closeWhatsappLead}
-            aria-label="Tutup dialog WhatsApp"
-            className="rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-slate-200 hover:text-slate-700"
-          >
-            <X className="h-4 w-4" />
-          </button>
-        </div>
-
-        <div className="space-y-4 p-5 text-sm text-slate-700">
-          {(whatsappTrigger.vehicleName ||
-            whatsappTrigger.preselectedMarketingName) && (
-            <div className="rounded-xl border border-slate-200 bg-slate-50 p-3.5 text-xs">
-              {whatsappTrigger.vehicleName && (
-                <div>
-                  <span className="font-medium text-slate-500">Unit Dipilih:</span>
-                  <div className="mt-0.5 font-semibold text-slate-900">
-                    {whatsappTrigger.vehicleName}
-                  </div>
-                  {whatsappTrigger.vehicleCatalogPrice && (
-                    <div className="mt-0.5 font-bold text-amber-700">
-                      {formatRupiah(whatsappTrigger.vehicleCatalogPrice)}
-                    </div>
-                  )}
-                </div>
-              )}
-              {whatsappTrigger.preselectedMarketingName && (
-                <div className={whatsappTrigger.vehicleName ? 'mt-2 pt-2 border-t border-slate-200' : ''}>
-                  <span className="font-medium text-slate-500">
-                    Marketing Tujuan:
-                  </span>
-                  <div className="mt-0.5 font-semibold text-slate-900">
-                    {whatsappTrigger.preselectedMarketingName}
-                  </div>
-                </div>
-              )}
-            </div>
-          )}
-
-          <p className="text-xs leading-relaxed text-slate-600">
-            Alur lengkap pemilihan marketing (Auto Round Robin / Pilih Sendiri) dan
-            pencatatan lead terpadu akan diaktifkan pada Workstream 4B. Saat ini
-            Anda dapat langsung terhubung ke WhatsApp resmi showroom.
-          </p>
-
-          {!hasOfficialNumber && (
-            <div className="rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-xs text-amber-800">
-              Nomor WhatsApp resmi showroom belum tersedia saat ini. Silakan hubungi
-              kontak showroom pada bagian footer.
-            </div>
-          )}
-
-          <div className="flex flex-col-reverse gap-2 pt-1 sm:flex-row sm:justify-end">
-            <button
-              type="button"
-              onClick={closeWhatsappLead}
-              className="inline-flex items-center justify-center rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
-            >
-              Tutup
-            </button>
-            {hasOfficialNumber ? (
-              <a
-                href={fallbackUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                onClick={closeWhatsappLead}
-                className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2.5 text-xs font-semibold text-white hover:bg-emerald-700"
-              >
-                <MessageCircle className="h-4 w-4" />
-                <span>Lanjut ke WhatsApp Resmi</span>
-                <ExternalLink className="h-3.5 w-3.5" />
-              </a>
-            ) : (
-              <button
-                type="button"
-                disabled
-                className="inline-flex cursor-not-allowed items-center justify-center gap-1.5 rounded-xl bg-slate-200 px-4 py-2.5 text-xs font-semibold text-slate-500"
-              >
-                <MessageCircle className="h-4 w-4" />
-                <span>WhatsApp Belum Tersedia</span>
-              </button>
-            )}
-          </div>
-        </div>
-      </div>
-    </div>
-  );
 }
 
 function PublicLayoutShell() {
@@ -616,7 +464,7 @@ function PublicLayoutShell() {
         </button>
       )}
 
-      <FallbackWhatsappTriggerModal />
+      <WhatsappLeadModal />
     </div>
   );
 }

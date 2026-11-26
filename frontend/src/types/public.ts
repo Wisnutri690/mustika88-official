@@ -102,6 +102,7 @@ export interface WhatsappLeadTriggerOptions {
   vehicleName?: string;
   vehicleCatalogPrice?: string;
   vehicleStatus?: PublicVehicleStatus;
+  vehicleImageUrl?: string | null;
   preselectedMarketingId?: string;
   preselectedMarketingName?: string;
   leadSource?: PublicLeadSource;

@@ -575,6 +575,8 @@ export function PublicVehicleDetailPage() {
                       vehicleName: vehicle.name,
                       vehicleCatalogPrice: vehicle.catalogPrice,
                       vehicleStatus: vehicle.status,
+                      vehicleImageUrl:
+                        photoItems[0]?.url ?? vehicle.primaryImageUrl ?? null,
                       leadSource: 'WEBSITE_DETAIL',
                     })
                   }
@@ -644,6 +646,8 @@ export function PublicVehicleDetailPage() {
                 vehicleName: vehicle.name,
                 vehicleCatalogPrice: vehicle.catalogPrice,
                 vehicleStatus: vehicle.status,
+                vehicleImageUrl:
+                  photoItems[0]?.url ?? vehicle.primaryImageUrl ?? null,
                 leadSource: 'WEBSITE_DETAIL',
               })
             }

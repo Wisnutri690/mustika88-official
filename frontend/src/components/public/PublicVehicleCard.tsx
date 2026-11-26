@@ -147,6 +147,7 @@ export function PublicVehicleCard({
                 vehicleName: vehicle.name,
                 vehicleCatalogPrice: vehicle.catalogPrice,
                 vehicleStatus: vehicle.status,
+                vehicleImageUrl: thumbnailUrl,
                 leadSource,
               })
             }
