@@ -19,3 +19,15 @@ export interface MarketingItem {
   updatedAt: string;
   performance: MarketingPerformanceSummary;
 }
+
+export interface CreateMarketingPayload {
+  name: string;
+  phone?: string | null;
+  photoUrl?: string | null;
+  bio?: string | null;
+  status: MarketingStatus;
+  isActive: boolean;
+  sortOrder: number;
+}
+
+export type UpdateMarketingPayload = Partial<CreateMarketingPayload>;

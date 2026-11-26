@@ -3,10 +3,13 @@ import { ProtectedAdminRoute } from '../components/auth/ProtectedAdminRoute';
 import { AuthProvider } from '../contexts/AuthContext';
 import { AdminLayout } from '../layouts/AdminLayout';
 import { PublicLayout } from '../layouts/PublicLayout';
-import { AdminPlaceholderPage } from '../pages/admin/AdminPlaceholderPage';
 import { DashboardOverviewPage } from '../pages/admin/DashboardOverviewPage';
+import { MarketingManagementPage } from '../pages/admin/MarketingManagementPage';
+import { NotificationsLogPage } from '../pages/admin/NotificationsLogPage';
+import { SalesMonitoringPage } from '../pages/admin/SalesMonitoringPage';
 import { VehicleMediaPage } from '../pages/admin/VehicleMediaPage';
 import { VehiclesPage } from '../pages/admin/VehiclesPage';
+import { WebsiteSettingsPage } from '../pages/admin/WebsiteSettingsPage';
 import { HomePage } from '../pages/public/HomePage';
 import { LoginPage } from '../pages/public/LoginPage';
 
@@ -25,46 +28,10 @@ export function AppRouter() {
               <Route index element={<DashboardOverviewPage />} />
               <Route path="vehicles" element={<VehiclesPage />} />
               <Route path="media" element={<VehicleMediaPage />} />
-              <Route
-                path="sales"
-                element={
-                  <AdminPlaceholderPage
-                    title="Sales Monitoring"
-                    routePath="/admin/sales"
-                    description="Dual price tracking (Catalog Price vs Actual Selling Price) dan snapshot transaksi (Workstream 3C)."
-                  />
-                }
-              />
-              <Route
-                path="notifications"
-                element={
-                  <AdminPlaceholderPage
-                    title="Customer Notification Log"
-                    routePath="/admin/notifications"
-                    description="Monitoring metadata aktivitas lead WhatsApp resmi perusahaan tanpa isi percakapan (Workstream 3C)."
-                  />
-                }
-              />
-              <Route
-                path="marketing"
-                element={
-                  <AdminPlaceholderPage
-                    title="Marketing Management"
-                    routePath="/admin/marketing"
-                    description="Manajemen profil marketing, status kehadiran (ACTIVE/OFFLINE/ON_LEAVE), dan performa (Workstream 3C)."
-                  />
-                }
-              />
-              <Route
-                path="settings"
-                element={
-                  <AdminPlaceholderPage
-                    title="Website Settings"
-                    routePath="/admin/settings"
-                    description="Pengaturan informasi showroom, nomor WhatsApp resmi, lokasi Google Maps, dan jam operasional (Workstream 3C)."
-                  />
-                }
-              />
+              <Route path="sales" element={<SalesMonitoringPage />} />
+              <Route path="notifications" element={<NotificationsLogPage />} />
+              <Route path="marketing" element={<MarketingManagementPage />} />
+              <Route path="settings" element={<WebsiteSettingsPage />} />
             </Route>
           </Route>
 

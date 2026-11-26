@@ -195,3 +195,26 @@
 
 - **Frontend Typecheck (`npm.cmd run typecheck`):** Lulus (`tsc --noEmit`, exit code `0`).
 - **Frontend Production Build (`npm.cmd run build`):** Lulus (`tsc --noEmit && vite build`, `1691 modules transformed`, `dist/assets/index-haXvmRmV.js 376.56 kB`, exit code `0`).
+
+---
+
+## Phase 3 — Workstream 3C: Sales Monitoring, Notification Log, Marketing Management & Website Settings
+
+**Tanggal:** 2026-11-26  
+**Branch:** `feature/admin-workspace` *(lanjutan dari commit `b105bf8`; menutup seluruh Phase 3 Admin Workspace)*  
+**Status:** Selesai & Tervalidasi (`typecheck` & `build`); menunggu review sebelum melanjutkan ke Phase 4.
+
+### 1. Ringkasan Pekerjaan
+
+- Menambahkan & melengkapi types dan services untuk modul 3C: [sales.ts](file:///c:/Mustika88-Marketing-Center/frontend/src/types/sales.ts), [notification.ts](file:///c:/Mustika88-Marketing-Center/frontend/src/types/notification.ts), [marketing.ts](file:///c:/Mustika88-Marketing-Center/frontend/src/types/marketing.ts), [settings.ts](file:///c:/Mustika88-Marketing-Center/frontend/src/types/settings.ts), [sales.service.ts](file:///c:/Mustika88-Marketing-Center/frontend/src/services/sales.service.ts), [notification.service.ts](file:///c:/Mustika88-Marketing-Center/frontend/src/services/notification.service.ts), [marketing.service.ts](file:///c:/Mustika88-Marketing-Center/frontend/src/services/marketing.service.ts), dan [settings.service.ts](file:///c:/Mustika88-Marketing-Center/frontend/src/services/settings.service.ts).
+- Mengimplementasikan [SalesMonitoringPage.tsx](file:///c:/Mustika88-Marketing-Center/frontend/src/pages/admin/SalesMonitoringPage.tsx) & [SaleDetailModal.tsx](file:///c:/Mustika88-Marketing-Center/frontend/src/components/admin/sales/SaleDetailModal.tsx): 4 kartu summary Dual Price (`totalUnitsSold`, `totalActualRevenue`, `totalCatalogPrice`, `totalNegotiationDiff` sebagai string `formatRupiah`), filter tanggal WIB (`startDate`/`endDate`), filter marketing & kendaraan, tabel snapshot `SalesRecord`, modal detail snapshot lengkap (`buyerName`, `paymentMethod`, `notes`), tanpa tombol `VOID` (Pending Decision #7).
+- Mengimplementasikan [NotificationsLogPage.tsx](file:///c:/Mustika88-Marketing-Center/frontend/src/pages/admin/NotificationsLogPage.tsx): metadata-only (`leadCode`, `customerPhone`, konteks kendaraan, assigned marketing, assignment & source, status Hermes, `isRead`/`readAt` WIB) tanpa isi percakapan WA, filter lengkap, `unreadCount`, dan tombol `Tandai Dibaca` yang langsung menyinkronkan badge `unreadCount` pada `AuthContext`/`AdminLayout`.
+- Mengimplementasikan [MarketingManagementPage.tsx](file:///c:/Mustika88-Marketing-Center/frontend/src/pages/admin/MarketingManagementPage.tsx) & [MarketingFormModal.tsx](file:///c:/Mustika88-Marketing-Center/frontend/src/components/admin/marketing/MarketingFormModal.tsx): ringkasan performa tim (`totalLeads`, `unitsSold`, `totalActualRevenue`), kontrol cepat status kehadiran (`ACTIVE`/`OFFLINE`/`ON_LEAVE`), urutan `sortOrder` Round Robin, dan status keaktifan `isActive` tanpa mempublikasikan `phone`.
+- Mengimplementasikan [WebsiteSettingsPage.tsx](file:///c:/Mustika88-Marketing-Center/frontend/src/pages/admin/WebsiteSettingsPage.tsx): form `WebsiteSetting (id = 1)` untuk profil showroom, 1 nomor WhatsApp resmi perusahaan, lokasi & embed Google Maps, jam operasional (`monday`–`sunday`), kontak, serta `socialLinks` di dalam `websiteConfig` dengan tetap mempertahankan properti eksisting (`heroTitle`, `heroSubtitle`, dll.).
+- Menghubungkan seluruh route `/admin/sales`, `/admin/notifications`, `/admin/marketing`, dan `/admin/settings` di [AppRouter.tsx](file:///c:/Mustika88-Marketing-Center/frontend/src/routes/AppRouter.tsx) sehingga seluruh 7 halaman Admin Workspace aktif penuh.
+- Menjaga `backend/`, `schema.prisma`, `HomePage.tsx`, `PublicLayout.tsx`, serta `frontend/package.json` tetap tidak berubah.
+
+### 2. Hasil Verifikasi & Validasi Aktual
+
+- **Frontend Typecheck (`npm.cmd run typecheck`):** Lulus (`tsc --noEmit`, exit code `0`).
+- **Frontend Production Build (`npm.cmd run build`):** Lulus (`tsc --noEmit && vite build`, `1700 modules transformed`, `dist/assets/index-Cad8fIyC.js 439.41 kB`, exit code `0`).
