@@ -119,3 +119,31 @@
   - `tests/phase2.vehicle-media.test.ts`: `8 passed`
   - `tests/phase2.sales.test.ts`: `6 passed` (termasuk auth/CSRF, validation/status guards, Dual Price string serialization, immutable snapshot, simultaneous closing `Promise.all` concurrency test, agregasi & filter tanggal WIB, serta dashboard boundary test UTC vs `Asia/Jakarta`).
 - **Backend Typecheck & Build**: `npm.cmd run typecheck`, `npm.cmd run build`, serta `tsc --noEmit` untuk `prisma/seed.ts` dan seluruh 4 file test lulus (`exit code 0`).
+
+---
+
+## Phase 2 — Workstream 2D: Marketing Management, Round Robin, LeadNotification & Website Settings
+
+**Tanggal:** 2026-11-26  
+**Branch:** `feature/marketing-management` *(bercabang dari `feature/sales-management` commit `9595ee4`)*  
+**Status:** Selesai & Tervalidasi Penuh (seluruh Workstream 2A–2D Phase 2 selesai).
+
+### 1. Ringkasan Pekerjaan
+
+- Memperbarui `backend/prisma/schema.prisma` dan menerapkan migration `20261126071600_add_lead_notification_read_tracking` (`LeadNotification.isRead`, `readAt`, `LeadNotification_isRead_idx`), dengan tetap menjaga 13 tabel dan ketiga partial unique indexes.
+- Mengimplementasikan Admin & Public Marketing Management (`marketing.validator.ts`, `marketing.service.ts`, `marketing.controller.ts`, `adminMarketing.route.ts`, `publicMarketing.route.ts`) lengkap dengan metrik performa (`totalLeads`, `unitsSold`, `totalActualRevenue` sebagai `String`), `AuditLog`, serta penyembunyian `phone` dari endpoint publik.
+- Mengimplementasikan Website Settings singleton (`id = 1`) pada `GET /api/public/settings`, `GET /api/admin/settings`, dan `PUT /api/admin/settings` beserta `AuditLog`.
+- Mengimplementasikan `POST /api/public/leads/whatsapp` (`lead.validator.ts`, `lead.service.ts`, `lead.controller.ts`, `publicLead.route.ts`): rate limiter, validasi `Idempotency-Key` + penanganan concurrent `P2002` khusus `idempotencyKey` (`200 OK`), row lock `RoundRobinState (id=1)` dengan `SELECT ... FOR UPDATE`, penolakan `409 NO_ACTIVE_MARKETING` beserta `officialWhatsappNumber`, `DailySequence` atomik WIB (`LD-YYYYMMDD-XXXX` uncapped > 9999), penyimpanan metadata-only `LeadNotification` + `HermesOutbox (PENDING)` dalam satu transaksi, dan `whatsappRedirectUrl` menuju 1 nomor WA resmi perusahaan.
+- Mengimplementasikan `GET /api/admin/notifications` (`unreadCount` + filter WIB/`marketingId`/`vehicleId`/`isRead`) dan `PATCH /api/admin/notifications/:id/read`.
+- Mengatur `fileParallelism: false` di `backend/vitest.config.ts` agar suite integration test tidak saling mengganggu singleton DB (`RoundRobinState`/`WebsiteSetting`).
+
+### 2. Hasil Verifikasi & Testing Aktual
+
+- **Prisma Migration & Client**: `20261126071600_add_lead_notification_read_tracking` berhasil diterapkan (`Database schema is up to date!`), `prisma generate` berhasil (`v6.19.3`), seluruh 13 tabel dan 3 partial unique indexes terverifikasi aktif.
+- **Backend Test Suite (`npm.cmd test`)**: **42 passed (42)** (`Test Files: 5 passed (5)`):
+  - `tests/phase1.foundation.test.ts`: `11 passed`
+  - `tests/phase2.auth.test.ts`: `10 passed`
+  - `tests/phase2.vehicle-media.test.ts`: `8 passed`
+  - `tests/phase2.sales.test.ts`: `6 passed`
+  - `tests/phase2.marketing-leads.test.ts`: `7 passed` (auth/CSRF/privacy & schema, marketing CRUD & performa, settings & refleksi publik, `409 NO_ACTIVE_MARKETING`, sequential Round Robin `Promise.all` & `DailySequence >= 10000`, concurrent `Idempotency-Key` `P2002` -> `200 OK` & rate limiter `429`, serta admin notifications + `read`).
+- **Backend Typecheck & Build**: `npm.cmd run typecheck`, `npm.cmd run build`, serta `tsc --noEmit` untuk `prisma/seed.ts` dan seluruh 5 file test lulus (`exit code 0`).

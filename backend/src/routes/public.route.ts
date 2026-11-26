@@ -1,10 +1,23 @@
 import { Router } from 'express';
+import type { RateLimitRequestHandler } from 'express-rate-limit';
 import publicVehicleRouter from './publicVehicle.route';
+import publicMarketingRouter from './publicMarketing.route';
+import publicSettingsRouter from './publicSettings.route';
+import { createPublicLeadRouter } from './publicLead.route';
 
-const publicRouter = Router();
+export interface PublicRouterOptions {
+  publicLeadLimiter?: RateLimitRequestHandler;
+}
 
-publicRouter.use('/vehicles', publicVehicleRouter);
+export function createPublicRouter(options: PublicRouterOptions = {}): Router {
+  const publicRouter = Router();
 
-// Sub-routes Public lainnya (/settings, /marketing, /leads) akan ditambahkan pada Workstream 2D.
+  publicRouter.use('/vehicles', publicVehicleRouter);
+  publicRouter.use('/marketings', publicMarketingRouter);
+  publicRouter.use('/settings', publicSettingsRouter);
+  publicRouter.use('/leads', createPublicLeadRouter({ publicLeadLimiter: options.publicLeadLimiter }));
 
-export default publicRouter;
+  return publicRouter;
+}
+
+export default createPublicRouter();

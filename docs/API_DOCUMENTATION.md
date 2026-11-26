@@ -219,3 +219,51 @@ Menampilkan ringkasan monitoring showroom berbasis data PostgreSQL aktual dengan
   - `monthlyAnalytics`: array 6 bulan terakhir berurutan (`month`, `label`, `leadVolume`, `completedSales`).
   - `marketingLeaderboard`: ranking marketing berdasarkan unit terjual & omzet aktual `COMPLETED` (`totalActualRevenue` sebagai `String`).
   - `recentSales`: 5 transaksi `COMPLETED` terbaru.
+
+---
+
+## Phase 2D — Marketing Management, Settings, Public WhatsApp Lead & Admin Notifications
+
+### Public Marketing, Settings & WhatsApp Lead Endpoints
+
+#### `GET /api/public/marketings`
+Menampilkan daftar marketing yang aktif (`isActive = true` & `status = 'ACTIVE'`) terurut berdasarkan `sortOrder`. Field `phone` **tidak** pernah dikembalikan ke publik.
+
+#### `GET /api/public/settings`
+Mengembalikan konfigurasi `WebsiteSetting (id = 1)` (profil perusahaan, `officialWhatsappNumber`, `showroomAddress`, `googleMapsUrl`, `googleMapsEmbedUrl`, `operatingHours`, `contactPhone`, `contactEmail`, `websiteConfig`).
+
+#### `POST /api/public/leads/whatsapp`
+Membuat metadata lead WhatsApp resmi perusahaan (`LeadNotification` + `HermesOutbox` `PENDING`) dalam satu transaksi atomik.
+
+- **Access:** Public (dilindungi `publicLeadRateLimiter`)
+- **Required Header:** `Idempotency-Key: <unique-client-key>`
+- **Request Body**:
+  ```json
+  {
+    "customerPhone": "081234567890",
+    "vehicleId": "uuid (opsional)",
+    "assignmentType": "AUTO_ROUND_ROBIN | MANUAL_SELECTION | MANUAL",
+    "marketingId": "uuid (wajib jika MANUAL / MANUAL_SELECTION)",
+    "leadSource": "WEBSITE_CATALOG | WEBSITE_DETAIL | FLOATING_WA | HERMES_INBOUND"
+  }
+  ```
+- **Responses**:
+  - `201 Created`: Lead baru berhasil dialokasikan (`leadCode`, `assignedMarketing` tanpa `phone`, `whatsappRedirectUrl` menuju 1 nomor WA resmi dengan `[Ref: LD-YYYYMMDD-XXXX]`, `vehicleCatalogPrice` sebagai `String` atau `null`).
+  - `200 OK`: Idempotent replay (atau concurrent conflict `P2002` pada `idempotencyKey`) mengembalikan lead eksisting (`isIdempotentReplay: true`).
+  - `409 NO_ACTIVE_MARKETING`: Seluruh marketing tidak aktif / `OFFLINE` / `ON_LEAVE`; response menyertakan `details.officialWhatsappNumber`.
+  - `429 RATE_LIMIT_EXCEEDED`: Batas rate limiter terlampaui.
+
+---
+
+### Admin Marketing, Settings & Notification Endpoints (`/api/admin/*`)
+
+*Seluruh endpoint membutuhkan cookie `mustika88_auth`, dan mutasi wajib menyertakan cookie & header `X-CSRF-Token`.*
+
+- `GET /api/admin/marketings` — List seluruh marketing beserta metrik `performance` (`totalLeads`, `unitsSold`, `totalActualRevenue` sebagai `String`).
+- `POST /api/admin/marketings` — Tambah anggota marketing + `AuditLog` (`MARKETING_CREATED`).
+- `PUT /api/admin/marketings/:id` — Update profil, `isActive`, `status`, `sortOrder` + `AuditLog` (`MARKETING_UPDATED`).
+- `PATCH /api/admin/marketings/:id/status` — Update status kehadiran (`ACTIVE` | `OFFLINE` | `ON_LEAVE`) + `AuditLog` (`MARKETING_STATUS_UPDATED`).
+- `GET /api/admin/settings` — Mengambil `WebsiteSetting (id = 1)`.
+- `PUT /api/admin/settings` — Memperbarui `WebsiteSetting (id = 1)` (termasuk `websiteConfig.socialLinks`) + `AuditLog` (`SETTINGS_UPDATED`).
+- `GET /api/admin/notifications` — List metadata `LeadNotification` (tanpa isi percakapan) dengan `unreadCount`, filter `startDate`/`endDate` WIB (`YYYY-MM-DD`), `marketingId`, `vehicleId`, `isRead`, `notificationStatus`, dan pagination.
+- `PATCH /api/admin/notifications/:id/read` — Menandai notifikasi lead sebagai telah dibaca (`isRead = true`, mengisi `readAt`).

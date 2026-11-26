@@ -7,13 +7,14 @@ import { env } from './config/env';
 import healthRoute from './routes/health.route';
 import { createAuthRouter } from './routes/auth.route';
 import adminRouter from './routes/admin.route';
-import publicRouter from './routes/public.route';
+import { createPublicRouter } from './routes/public.route';
 import { requireAdminAuth } from './middlewares/auth.middleware';
 import { requireCsrfForMutations } from './middlewares/csrf.middleware';
 import { errorHandler, notFoundHandler } from './middlewares/errorHandler';
 
 export interface CreateAppOptions {
   loginLimiter?: RateLimitRequestHandler;
+  publicLeadLimiter?: RateLimitRequestHandler;
 }
 
 export function createApp(options: CreateAppOptions = {}) {
@@ -36,7 +37,7 @@ export function createApp(options: CreateAppOptions = {}) {
 
   app.use('/api/health', healthRoute);
   app.use('/api/auth', createAuthRouter({ loginLimiter: options.loginLimiter }));
-  app.use('/api/public', publicRouter);
+  app.use('/api/public', createPublicRouter({ publicLeadLimiter: options.publicLeadLimiter }));
   app.use('/api/admin', requireAdminAuth, requireCsrfForMutations, adminRouter);
 
   app.use(notFoundHandler);

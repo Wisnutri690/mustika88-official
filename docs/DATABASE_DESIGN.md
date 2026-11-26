@@ -56,3 +56,9 @@ Didefinisikan via custom SQL di `migration.sql` (karena Prisma schema belum mend
 - **Migration `20261126063500_vehicle_category_to_string`**:
   - Mengubah kolom `"Vehicle"."category"` dari enum `"VehicleCategory"` menjadi `TEXT` (`ALTER TABLE "Vehicle" ALTER COLUMN "category" TYPE TEXT USING "category"::TEXT;`) dan menghapus enum `"VehicleCategory"` (`DROP TYPE "VehicleCategory";`) agar fleksibel menunggu finalisasi master data kategori Mustika 88.
   - Index `"Vehicle_category_idx"` serta ketiga partial unique indexes (`idx_unique_primary_image_per_vehicle`, `idx_unique_active_sale_per_vehicle`, `idx_unique_active_cleanup_per_path`) tetap dipertahankan.
+
+## Perubahan Schema (Workstream 2D)
+
+- **Migration `20261126071600_add_lead_notification_read_tracking`**:
+  - Menambahkan kolom `"isRead" BOOLEAN NOT NULL DEFAULT false` dan `"readAt" TIMESTAMP(3)` pada tabel `"LeadNotification"`, beserta index `"LeadNotification_isRead_idx"`.
+  - Seluruh 13 tabel dan ketiga partial unique indexes (`idx_unique_primary_image_per_vehicle`, `idx_unique_active_sale_per_vehicle`, `idx_unique_active_cleanup_per_path`) tetap utuh.

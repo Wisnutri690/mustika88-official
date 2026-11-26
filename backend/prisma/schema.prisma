@@ -267,6 +267,8 @@ model LeadNotification {
   assignmentType        AssignmentType
   leadSource            LeadSource
   notificationStatus    NotificationStatus @default(PENDING)
+  isRead                Boolean            @default(false)
+  readAt                DateTime?
   createdAt             DateTime           @default(now())
   updatedAt             DateTime           @updatedAt
 
@@ -277,6 +279,7 @@ model LeadNotification {
   @@index([marketingId])
   @@index([vehicleId])
   @@index([notificationStatus])
+  @@index([isRead])
 }
 
 // ==========================================
