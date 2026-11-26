@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   Bell,
   Check,
@@ -63,6 +63,7 @@ export function NotificationsLogPage() {
     NotificationStatus | ''
   >('');
   const [page, setPage] = useState(1);
+  const requestIdRef = useRef(0);
 
   useEffect(() => {
     let active = true;
@@ -87,6 +88,8 @@ export function NotificationsLogPage() {
   }, []);
 
   const fetchNotifications = useCallback(async () => {
+    const requestId = ++requestIdRef.current;
+
     if (startDate && endDate && startDate > endDate) {
       setErrorCode('VALIDATION_ERROR');
       setErrorMessage(
@@ -115,11 +118,18 @@ export function NotificationsLogPage() {
         limit: DEFAULT_PAGINATION.limit,
       });
 
+      if (requestId !== requestIdRef.current) {
+        return;
+      }
+
       setItems(result.items);
       setUnreadCount(result.unreadCount);
       setPagination(result.pagination);
       void refreshUnreadCount();
     } catch (err) {
+      if (requestId !== requestIdRef.current) {
+        return;
+      }
       const parsed = extractApiError(
         err,
         'Gagal memuat log notifikasi lead WhatsApp.'
@@ -127,7 +137,9 @@ export function NotificationsLogPage() {
       setErrorCode(parsed.code);
       setErrorMessage(parsed.message);
     } finally {
-      setLoading(false);
+      if (requestId === requestIdRef.current) {
+        setLoading(false);
+      }
     }
   }, [
     startDate,
@@ -143,6 +155,12 @@ export function NotificationsLogPage() {
   useEffect(() => {
     void fetchNotifications();
   }, [fetchNotifications]);
+
+  useEffect(() => {
+    return () => {
+      requestIdRef.current += 1;
+    };
+  }, []);
 
   const handleMarkAsRead = async (item: LeadNotificationItem) => {
     if (item.isRead) {

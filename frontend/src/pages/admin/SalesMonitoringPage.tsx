@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   Banknote,
   CalendarRange,
@@ -63,6 +63,7 @@ export function SalesMonitoringPage() {
   const [page, setPage] = useState(1);
 
   const [detailSaleId, setDetailSaleId] = useState<string | null>(null);
+  const requestIdRef = useRef(0);
 
   useEffect(() => {
     let active = true;
@@ -87,6 +88,8 @@ export function SalesMonitoringPage() {
   }, []);
 
   const fetchSales = useCallback(async () => {
+    const requestId = ++requestIdRef.current;
+
     if (startDate && endDate && startDate > endDate) {
       setErrorCode('VALIDATION_ERROR');
       setErrorMessage('Tanggal mulai (startDate) tidak boleh lebih besar dari tanggal akhir (endDate).');
@@ -108,21 +111,35 @@ export function SalesMonitoringPage() {
         page,
         limit: DEFAULT_PAGINATION.limit,
       });
+      if (requestId !== requestIdRef.current) {
+        return;
+      }
       setItems(result.items);
       setSummary(result.summary);
       setPagination(result.pagination);
     } catch (err) {
+      if (requestId !== requestIdRef.current) {
+        return;
+      }
       const parsed = extractApiError(err, 'Gagal memuat data riwayat penjualan.');
       setErrorCode(parsed.code);
       setErrorMessage(parsed.message);
     } finally {
-      setLoading(false);
+      if (requestId === requestIdRef.current) {
+        setLoading(false);
+      }
     }
   }, [startDate, endDate, marketingId, vehicleId, page]);
 
   useEffect(() => {
     void fetchSales();
   }, [fetchSales]);
+
+  useEffect(() => {
+    return () => {
+      requestIdRef.current += 1;
+    };
+  }, []);
 
   const handleResetFilters = () => {
     setStartDate('');

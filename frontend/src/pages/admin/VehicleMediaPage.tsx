@@ -99,6 +99,8 @@ export function VehicleMediaPage() {
   );
   const selectedVehicleIdRef = useRef<string | null>(initialVehicleIdParam);
   selectedVehicleIdRef.current = selectedVehicleId;
+  const listRequestIdRef = useRef(0);
+  const detailRequestIdRef = useRef(0);
 
   // Right Column: Selected Vehicle Detail & Media State
   const [selectedVehicle, setSelectedVehicle] = useState<VehicleDetailItem | null>(
@@ -114,6 +116,8 @@ export function VehicleMediaPage() {
   const [orderedImages, setOrderedImages] = useState<VehicleMediaItem[]>([]);
   const [orderedVideos, setOrderedVideos] = useState<VehicleMediaItem[]>([]);
   const [pendingUploads, setPendingUploads] = useState<PendingUploadFile[]>([]);
+  const pendingUploadsRef = useRef<PendingUploadFile[]>([]);
+  pendingUploadsRef.current = pendingUploads;
   const [uploading, setUploading] = useState(false);
   const [savingOrder, setSavingOrder] = useState(false);
   const [settingPrimaryId, setSettingPrimaryId] = useState<string | null>(null);
@@ -133,7 +137,19 @@ export function VehicleMediaPage() {
   const [actionError, setActionError] = useState<string | null>(null);
   const [actionSuccess, setActionSuccess] = useState<string | null>(null);
 
+  const revokeUploadUrls = useCallback((items: PendingUploadFile[]) => {
+    for (const item of items) {
+      URL.revokeObjectURL(item.previewUrl);
+    }
+  }, []);
+
+  const clearPendingUploads = useCallback(() => {
+    revokeUploadUrls(pendingUploadsRef.current);
+    setPendingUploads([]);
+  }, [revokeUploadUrls]);
+
   const loadVehicleList = useCallback(async () => {
+    const requestId = ++listRequestIdRef.current;
     setListLoading(true);
     setListError(null);
     try {
@@ -144,6 +160,9 @@ export function VehicleMediaPage() {
         sort: 'newest',
         limit: 50,
       });
+      if (requestId !== listRequestIdRef.current) {
+        return;
+      }
       setVehicleList(result.items);
       if (!selectedVehicleIdRef.current && result.items.length > 0) {
         const firstId = result.items[0].id;
@@ -151,10 +170,15 @@ export function VehicleMediaPage() {
         setSearchParams({ vehicleId: firstId }, { replace: true });
       }
     } catch (err) {
+      if (requestId !== listRequestIdRef.current) {
+        return;
+      }
       const parsed = extractApiError(err, 'Gagal memuat daftar kendaraan.');
       setListError(parsed.message);
     } finally {
-      setListLoading(false);
+      if (requestId === listRequestIdRef.current) {
+        setListLoading(false);
+      }
     }
   }, [searchQuery, statusFilter, includeArchived, setSearchParams]);
 
@@ -166,16 +190,23 @@ export function VehicleMediaPage() {
   }, [loadVehicleList]);
 
   const loadSelectedVehicleDetail = useCallback(async (vehicleId: string) => {
+    const requestId = ++detailRequestIdRef.current;
     setDetailLoading(true);
     setDetailError(null);
     setDetailErrorCode(undefined);
     try {
       const detail = await getAdminVehicleById(vehicleId);
+      if (requestId !== detailRequestIdRef.current) {
+        return;
+      }
       setSelectedVehicle(detail);
       const mediaList = detail.media ?? [];
       setOrderedImages(mediaList.filter((m) => m.type === 'IMAGE'));
       setOrderedVideos(mediaList.filter((m) => m.type === 'VIDEO'));
     } catch (err) {
+      if (requestId !== detailRequestIdRef.current) {
+        return;
+      }
       const parsed = extractApiError(
         err,
         'Gagal memuat data media kendaraan.'
@@ -184,12 +215,15 @@ export function VehicleMediaPage() {
       setDetailErrorCode(parsed.code);
       setSelectedVehicle(null);
     } finally {
-      setDetailLoading(false);
+      if (requestId === detailRequestIdRef.current) {
+        setDetailLoading(false);
+      }
     }
   }, []);
 
   useEffect(() => {
     if (!selectedVehicleId) {
+      detailRequestIdRef.current += 1;
       setSelectedVehicle(null);
       setOrderedImages([]);
       setOrderedVideos([]);
@@ -198,19 +232,21 @@ export function VehicleMediaPage() {
     void loadSelectedVehicleDetail(selectedVehicleId);
   }, [selectedVehicleId, loadSelectedVehicleDetail]);
 
-  // Cleanup preview object URLs saat pendingUploads berubah atau unmount
+  // Revoke sisa blob URLs dan batalkan stale request guard hanya saat unmount
   useEffect(() => {
     return () => {
-      for (const item of pendingUploads) {
+      listRequestIdRef.current += 1;
+      detailRequestIdRef.current += 1;
+      for (const item of pendingUploadsRef.current) {
         URL.revokeObjectURL(item.previewUrl);
       }
     };
-  }, [pendingUploads]);
+  }, []);
 
   const handleSelectVehicle = (id: string) => {
     setActionError(null);
     setActionSuccess(null);
-    setPendingUploads([]);
+    clearPendingUploads();
     setEditingVideoId(null);
     setSelectedVehicleId(id);
     setSearchParams({ vehicleId: id });
@@ -286,6 +322,7 @@ export function VehicleMediaPage() {
       });
     }
 
+    revokeUploadUrls(pendingUploadsRef.current);
     setPendingUploads(validated);
     if (fileInputRef.current) {
       fileInputRef.current.value = '';
@@ -293,7 +330,13 @@ export function VehicleMediaPage() {
   };
 
   const handleRemovePendingUpload = (id: string) => {
-    setPendingUploads((prev) => prev.filter((item) => item.id !== id));
+    setPendingUploads((prev) => {
+      const removed = prev.find((item) => item.id === id);
+      if (removed) {
+        URL.revokeObjectURL(removed.previewUrl);
+      }
+      return prev.filter((item) => item.id !== id);
+    });
   };
 
   const handleUploadImages = async () => {
@@ -309,7 +352,7 @@ export function VehicleMediaPage() {
         selectedVehicle.id,
         pendingUploads.map((p) => p.file)
       );
-      setPendingUploads([]);
+      clearPendingUploads();
       setActionSuccess(
         `${uploaded.length} foto berhasil diunggah ke unit "${selectedVehicle.name}".`
       );
@@ -757,7 +800,7 @@ export function VehicleMediaPage() {
                       <div className="flex items-center gap-2">
                         <button
                           type="button"
-                          onClick={() => setPendingUploads([])}
+                          onClick={clearPendingUploads}
                           disabled={uploading}
                           className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100"
                         >

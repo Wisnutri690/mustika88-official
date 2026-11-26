@@ -218,3 +218,16 @@
 
 - **Frontend Typecheck (`npm.cmd run typecheck`):** Lulus (`tsc --noEmit`, exit code `0`).
 - **Frontend Production Build (`npm.cmd run build`):** Lulus (`tsc --noEmit && vite build`, `1700 modules transformed`, `dist/assets/index-Cad8fIyC.js 439.41 kB`, exit code `0`).
+
+---
+
+## Phase 3 — Post-Audit Quick Fix (`feature/admin-workspace`)
+
+**Tanggal:** 2026-11-26  
+**Branch:** `feature/admin-workspace` *(lanjutan dari commit `9b10828`)*  
+**Status:** Selesai & Tervalidasi (`typecheck`, `build`, serta regresi backend `42/42` lulus).
+
+- **Perbaikan revokasi `previewUrl` di [VehicleMediaPage.tsx](file:///c:/Mustika88-Marketing-Center/frontend/src/pages/admin/VehicleMediaPage.tsx):** `URL.revokeObjectURL` kini hanya dipanggil spesifik untuk item yang dihapus di `handleRemovePendingUpload`, saat antrean dibersihkan (`clearPendingUploads` setelah upload sukses / pilih ulang / ganti unit / batal), dan saat komponen unmount melalui `pendingUploadsRef`.
+- **Stale-request guards (`requestIdRef`):** Menambahkan guard sequence request pada fetch utama di [VehicleMediaPage.tsx](file:///c:/Mustika88-Marketing-Center/frontend/src/pages/admin/VehicleMediaPage.tsx), [VehiclesPage.tsx](file:///c:/Mustika88-Marketing-Center/frontend/src/pages/admin/VehiclesPage.tsx), [SalesMonitoringPage.tsx](file:///c:/Mustika88-Marketing-Center/frontend/src/pages/admin/SalesMonitoringPage.tsx), dan [NotificationsLogPage.tsx](file:///c:/Mustika88-Marketing-Center/frontend/src/pages/admin/NotificationsLogPage.tsx) agar respons lama tidak menimpa state terbaru.
+- **Pembersihan skeleton:** Menghapus file `frontend/src/pages/admin/AdminPlaceholderPage.tsx` yang sudah tidak digunakan.
+- **Validasi:** `npm.cmd --prefix frontend run typecheck` dan `npm.cmd --prefix frontend run build` lulus (`1700 modules transformed`, `dist/assets/index-BYoSHhk3.js 440.35 kB`, exit code `0`).

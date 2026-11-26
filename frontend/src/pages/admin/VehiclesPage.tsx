@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   BadgeCheck,
@@ -81,6 +81,7 @@ export function VehiclesPage() {
   const [deleteLoading, setDeleteLoading] = useState(false);
   const [deleteError, setDeleteError] = useState<string | null>(null);
   const [statusUpdatingId, setStatusUpdatingId] = useState<string | null>(null);
+  const requestIdRef = useRef(0);
 
   useEffect(() => {
     const timer = window.setTimeout(() => {
@@ -92,6 +93,7 @@ export function VehiclesPage() {
   }, [searchInput, categoryInput]);
 
   const fetchVehicles = useCallback(async () => {
+    const requestId = ++requestIdRef.current;
     setLoading(true);
     setErrorMessage(null);
     setErrorCode(undefined);
@@ -108,14 +110,22 @@ export function VehiclesPage() {
         page,
         limit: DEFAULT_PAGINATION.limit,
       });
+      if (requestId !== requestIdRef.current) {
+        return;
+      }
       setVehicles(result.items);
       setPagination(result.pagination);
     } catch (err) {
+      if (requestId !== requestIdRef.current) {
+        return;
+      }
       const parsed = extractApiError(err, 'Gagal memuat daftar kendaraan.');
       setErrorMessage(parsed.message);
       setErrorCode(parsed.code);
     } finally {
-      setLoading(false);
+      if (requestId === requestIdRef.current) {
+        setLoading(false);
+      }
     }
   }, [
     debouncedSearch,
@@ -131,6 +141,12 @@ export function VehiclesPage() {
   useEffect(() => {
     void fetchVehicles();
   }, [fetchVehicles]);
+
+  useEffect(() => {
+    return () => {
+      requestIdRef.current += 1;
+    };
+  }, []);
 
   const handleResetFilters = () => {
     setSearchInput('');
