@@ -12,6 +12,8 @@ import { VehiclesPage } from '../pages/admin/VehiclesPage';
 import { WebsiteSettingsPage } from '../pages/admin/WebsiteSettingsPage';
 import { HomePage } from '../pages/public/HomePage';
 import { LoginPage } from '../pages/public/LoginPage';
+import { PublicCatalogPage } from '../pages/public/PublicCatalogPage';
+import { PublicVehicleDetailPage } from '../pages/public/PublicVehicleDetailPage';
 
 export function AppRouter() {
   return (
@@ -20,6 +22,8 @@ export function AppRouter() {
         <Routes>
           <Route element={<PublicLayout />}>
             <Route path="/" element={<HomePage />} />
+            <Route path="/vehicles" element={<PublicCatalogPage />} />
+            <Route path="/vehicles/:idOrSlug" element={<PublicVehicleDetailPage />} />
             <Route path="/login" element={<LoginPage />} />
           </Route>
 

@@ -133,8 +133,12 @@ apiClient.interceptors.request.use(async (config) => {
 
   const method = config.method?.toUpperCase() ?? 'GET';
   const requestUrl = config.url ?? '';
+  const requiresCsrf =
+    MUTATION_METHODS.has(method) &&
+    !requestUrl.includes('/auth/login') &&
+    !requestUrl.includes('/public/');
 
-  if (MUTATION_METHODS.has(method) && !requestUrl.includes('/auth/login')) {
+  if (requiresCsrf) {
     const token = await resolveCsrfTokenForMutation();
     if (token) {
       headers.set('X-CSRF-Token', token);

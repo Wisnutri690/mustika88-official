@@ -231,3 +231,25 @@
 - **Stale-request guards (`requestIdRef`):** Menambahkan guard sequence request pada fetch utama di [VehicleMediaPage.tsx](file:///c:/Mustika88-Marketing-Center/frontend/src/pages/admin/VehicleMediaPage.tsx), [VehiclesPage.tsx](file:///c:/Mustika88-Marketing-Center/frontend/src/pages/admin/VehiclesPage.tsx), [SalesMonitoringPage.tsx](file:///c:/Mustika88-Marketing-Center/frontend/src/pages/admin/SalesMonitoringPage.tsx), dan [NotificationsLogPage.tsx](file:///c:/Mustika88-Marketing-Center/frontend/src/pages/admin/NotificationsLogPage.tsx) agar respons lama tidak menimpa state terbaru.
 - **Pembersihan skeleton:** Menghapus file `frontend/src/pages/admin/AdminPlaceholderPage.tsx` yang sudah tidak digunakan.
 - **Validasi:** `npm.cmd --prefix frontend run typecheck` dan `npm.cmd --prefix frontend run build` lulus (`1700 modules transformed`, `dist/assets/index-BYoSHhk3.js 440.35 kB`, exit code `0`).
+
+---
+
+## Phase 4 — Workstream 4A: Public Foundation, Responsive Layout, Landing Page, Katalog & Detail Unit (`feature/official-website`)
+
+**Tanggal:** 2026-11-26  
+**Branch:** `feature/official-website` *(cabang dari `feature/admin-workspace` @ `b6890e3`)*  
+**Status:** Selesai & Tervalidasi (`typecheck` dan `build` lulus; Workstream 4B `WhatsappLeadModal` belum dimulai sesuai batasan cakupan).
+
+- **Public API Layer & Context:**
+  - Mengecualikan endpoint `/public/` dari lookup CSRF token pada request interceptor [api.ts](file:///c:/Mustika88-Marketing-Center/frontend/src/services/api.ts) agar pengunjung publik tidak memicu `GET /api/auth/csrf-token`.
+  - Menambahkan kontrak tipe publik di [public.ts](file:///c:/Mustika88-Marketing-Center/frontend/src/types/public.ts) serta layanan API publik & helper URL aman (`buildFallbackWhatsappUrl`, `extractSafeVideoEmbedUrl`) di [public.service.ts](file:///c:/Mustika88-Marketing-Center/frontend/src/services/public.service.ts) selaras dengan kontrak `/api/public/*`.
+  - Membuat [PublicSettingsContext.tsx](file:///c:/Mustika88-Marketing-Center/frontend/src/contexts/PublicSettingsContext.tsx) dengan fallback aman untuk memuat `GET /api/public/settings` dan mengelola state pemicu modal konsultasi WhatsApp (`openWhatsappLead` / `closeWhatsappLead`).
+- **Responsive `PublicLayout` & Komponen Publik:**
+  - Merombak [PublicLayout.tsx](file:///c:/Mustika88-Marketing-Center/frontend/src/layouts/PublicLayout.tsx) menjadi responsif penuh (desktop navbar, drawer navigasi mobile dengan penutupan via `Escape`/backdrop, logo & identitas showroom dinamis, footer dinamis `operatingHours`/`socialLinks`/kontak, 1 tombol Floating WhatsApp yang otomatis tersembunyi di `/login` maupun di viewport mobile halaman detail agar tidak menumpuk dengan sticky bar unit, serta fallback dialog WhatsApp sementara untuk 4A sebelum Workstream 4B).
+  - Menambahkan komponen responsif [PublicVehicleCard.tsx](file:///c:/Mustika88-Marketing-Center/frontend/src/components/public/PublicVehicleCard.tsx) dan [PublicPagination.tsx](file:///c:/Mustika88-Marketing-Center/frontend/src/components/public/PublicPagination.tsx) dengan format harga string integer melalui [formatRupiah.ts](file:///c:/Mustika88-Marketing-Center/frontend/src/utils/formatRupiah.ts).
+- **Halaman Publik & Routing:**
+  - [HomePage.tsx](file:///c:/Mustika88-Marketing-Center/frontend/src/pages/public/HomePage.tsx) (`/`): Hero banner dinamis + quick search, unit unggulan dengan fallback unit terbaru, kategori dinamis dari data backend, keunggulan showroom, pratinjau tim marketing `#tim-marketing` (tanpa mengekspos nomor HP pribadi), lokasi & jam buka showroom `#lokasi-showroom` beserta Google Maps embed HTTPS, dan smooth hash scrolling.
+  - [PublicCatalogPage.tsx](file:///c:/Mustika88-Marketing-Center/frontend/src/pages/public/PublicCatalogPage.tsx) (`/vehicles`): Grid katalog responsif `1`/`2`/`3` kolom, sinkronisasi `useSearchParams`, pencarian debounced, filter sesuai kontrak backend (`category`, `condition`, `status`, `featured`, `sort`), filter chip kategori dinamis, mobile filter toggle, guard `requestIdRef`, dan pagination.
+  - [PublicVehicleDetailPage.tsx](file:///c:/Mustika88-Marketing-Center/frontend/src/pages/public/PublicVehicleDetailPage.tsx) (`/vehicles/:idOrSlug`): Tab media Foto & Video (pemilihan thumbnail & embed aman YouTube/Vimeo via `extractSafeVideoEmbedUrl`), spesifikasi teknis inti & `specifications` tambahan, penanganan ramah `404 VEHICLE_NOT_FOUND`, CTA WhatsApp kontekstual unit, serta sticky bottom bar di viewport mobile.
+  - [AppRouter.tsx](file:///c:/Mustika88-Marketing-Center/frontend/src/routes/AppRouter.tsx): Menambahkan route `/vehicles` dan `/vehicles/:idOrSlug` di bawah `<PublicLayout />` tanpa mengubah `/login` maupun `/admin/*`.
+- **Validasi:** `npm.cmd --prefix frontend run typecheck` dan `npm.cmd --prefix frontend run build` lulus (`1705 modules transformed`, `dist/assets/index-D4VJpl0Z.css 38.07 kB`, `dist/assets/index-DiuLYJTV.js 509.84 kB`, exit code `0`).
