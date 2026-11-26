@@ -90,3 +90,32 @@
   - `tests/phase2.auth.test.ts`: `10 passed`
   - `tests/phase2.vehicle-media.test.ts`: `8 passed`
 - **Backend Typecheck & Build**: `npm.cmd run typecheck`, `npm.cmd run build`, serta `tsc --noEmit` untuk `prisma/seed.ts` dan seluruh 3 file test lulus (`exit code 0`).
+
+---
+
+## Phase 2 — Workstream 2C: Sales Management & Dashboard Overview
+
+**Tanggal:** 2026-11-26  
+**Branch:** `feature/sales-management` *(bercabang dari `feature/vehicle-management` commit `268b03f`)*  
+**Status:** Selesai & Tervalidasi; menunggu review sebelum lanjut ke Workstream 2D (`feature/marketing-management`).
+
+### 1. Ringkasan Pekerjaan
+
+- Memperluas [dateWib.ts](file:///c:/Mustika88-Marketing-Center/backend/src/utils/dateWib.ts) dengan helper batas awal/akhir hari dan bulan (`getWibCurrentMonthWindow`, `getWibLastNMonths`, `getWibDayStartUtc`, `getWibDayEndExclusiveUtc`) pada zona waktu `Asia/Jakarta`.
+- Mengimplementasikan `POST /api/admin/vehicles/:id/mark-sold` ([sales.service.ts](file:///c:/Mustika88-Marketing-Center/backend/src/services/sales.service.ts)): transaksi atomik `SELECT ... FOR UPDATE` pada `Vehicle`, validasi status hanya `AVAILABLE`/`BOOKING` dan `!isArchived`, validasi `marketingId` wajib (`isActive = true`, mengizinkan `OFFLINE`/`ON_LEAVE`), pengambilan snapshot kendaraan & marketing langsung dari DB, kalkulasi `negotiationDiff` via `subtractRupiah`, nullable `buyerName` & `paymentMethod` (Pending #2 & #3), pencatatan `AuditLog` (`SALE_CLOSED`), dan guard `idx_unique_active_sale_per_vehicle`.
+- Mengimplementasikan `GET /api/admin/sales` (list, filter tanggal WIB/`marketingId`/`vehicleId`, pagination, dan agregasi Dual Price `COMPLETED`) serta `GET /api/admin/sales/:id`.
+- Mengimplementasikan `GET /api/admin/dashboard/overview` ([dashboard.service.ts](file:///c:/Mustika88-Marketing-Center/backend/src/services/dashboard.service.ts)) berbasis data PostgreSQL aktual: 4 KPI utama (`availableStock`, `vehiclesSoldThisMonth`, `totalActualRevenue` & `monthlyActualRevenue` sebagai `String`, `incomingWhatsappLeads` bulan berjalan WIB), grafik 6 bulan terakhir (`Lead Volume` vs `Completed Sales`), `Marketing Leaderboard`, dan `recentSales`.
+- Pending Decision #7 (`VOID` transaksi `SOLD`) ditunda sesuai keputusan; `schema.prisma` dan `frontend/` tidak disentuh.
+
+### 2. Kendala yang Ditemukan & Solusi Selama Workstream 2C
+
+- **PostgreSQL `TIMESTAMP(3)` vs Zona Waktu `Asia/Jakarta`**: Pada uji batas waktu WIB (`2025-11-30T17:15:00Z` = `2025-12-01 00:15 WIB`), ekspresi SQL awal `to_char("createdAt" AT TIME ZONE 'Asia/Jakarta', 'YYYY-MM')` memperlakukan timestamp naive UTC seolah-olah waktu lokal WIB. Diperbaiki menjadi `to_char(("createdAt" AT TIME ZONE 'UTC') AT TIME ZONE 'Asia/Jakarta', 'YYYY-MM')` dan terverifikasi lulus pada boundary test.
+
+### 3. Hasil Verifikasi & Testing Aktual
+
+- **Backend Test Suite (`npm.cmd test`)**: **35 passed (35)** (`Test Files: 4 passed (4)`):
+  - `tests/phase1.foundation.test.ts`: `11 passed`
+  - `tests/phase2.auth.test.ts`: `10 passed`
+  - `tests/phase2.vehicle-media.test.ts`: `8 passed`
+  - `tests/phase2.sales.test.ts`: `6 passed` (termasuk auth/CSRF, validation/status guards, Dual Price string serialization, immutable snapshot, simultaneous closing `Promise.all` concurrency test, agregasi & filter tanggal WIB, serta dashboard boundary test UTC vs `Asia/Jakarta`).
+- **Backend Typecheck & Build**: `npm.cmd run typecheck`, `npm.cmd run build`, serta `tsc --noEmit` untuk `prisma/seed.ts` dan seluruh 4 file test lulus (`exit code 0`).

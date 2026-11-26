@@ -23,3 +23,9 @@
 3. **Media Cleanup Idempotent**: Controller tidak pernah menghapus file dari Supabase Storage secara langsung; seluruh rollback upload gagal, hapus media, dan hard delete kendaraan men-enqueue `StorageCleanupJob` via `INSERT ... ON CONFLICT (...) WHERE ... DO NOTHING` agar selaras dengan `idx_unique_active_cleanup_per_path`.
 4. **Penghapusan Primary Image**: Jika gambar dengan `isPrimary = true` dihapus, transaksi yang sama secara otomatis mempromosikan gambar tersisa (`type = IMAGE`) dengan `sortOrder` terkecil menjadi `isPrimary = true`.
 5. **Video Kendaraan**: Hanya mendukung external URL tervalidasi (`http`/`https`) dengan `storagePath = null` sesuai Pending Decision #4.
+
+## 4. Keputusan Teknis Workstream 2C
+
+1. **Pending Decision #7 (`VOID` Transaksi `SOLD`)**: Ditunda tanpa menambah endpoint `VOID` dan tanpa mengubah `schema.prisma` hingga aturan bisnis final ditetapkan.
+2. **PostgreSQL Timestamp & Zona Waktu WIB (`Asia/Jakarta`)**: Kolom `createdAt` Prisma di PostgreSQL bertipe `TIMESTAMP(3)` tanpa time zone yang menyimpan waktu dalam UTC. Pada query raw agregasi bulanan (`LeadNotification` dan `SalesRecord`), konversi eksplisit `("createdAt" AT TIME ZONE 'UTC') AT TIME ZONE 'Asia/Jakarta'` wajib digunakan agar pergantian tanggal/bulan pukul `00:00 WIB` (`17:00 UTC`) dikelompokkan secara akurat.
+3. **Dual Price & Snapshot**: `catalogPrice` serta atribut kendaraan dan marketing selalu diambil langsung dari database di dalam transaksi `SELECT ... FOR UPDATE`, dan dihitung menggunakan `BigInt` (`subtractRupiah`).

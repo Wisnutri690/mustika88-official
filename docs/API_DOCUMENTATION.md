@@ -168,3 +168,54 @@ Menampilkan detail kendaraan publik beserta `media` (`IMAGE` & `VIDEO`). Unit `D
 - `POST /api/admin/vehicles/:id/media/videos` — Tambah video external URL (`http`/`https`, `storagePath = null`).
 - `PATCH /api/admin/vehicles/:id/media/:mediaId` — Update `url` / `sortOrder` video.
 - `DELETE /api/admin/vehicles/:id/media/:mediaId` — Hapus media di DB, auto-promote gambar tersisa (`sortOrder` terkecil) bila primary image dihapus, dan enqueue `storagePath` ke `StorageCleanupJob(MEDIA_DELETED)`.
+
+---
+
+## Phase 2C — Sales Management & Dashboard Overview
+
+*Seluruh nominal Rupiah (`catalogPriceSnapshot`, `actualSellingPrice`, `negotiationDiff`, `totalActualRevenue`, `monthlyActualRevenue`, `totalCatalogPrice`, `totalNegotiationDiff`) selalu diserialisasi sebagai `String` (PRD 11.1).*
+
+### `POST /api/admin/vehicles/:id/mark-sold`
+
+Melakukan closing penjualan secara atomik dalam satu transaksi database (`SELECT ... FOR UPDATE` pada `Vehicle`).
+
+- **Access:** Admin (`requireAdminAuth` + `requireCsrfForMutations`)
+- **Ketentuan Status:** Hanya kendaraan dengan status `AVAILABLE` atau `BOOKING` (`isArchived = false`) yang dapat dilakukan closing; menolak `DRAFT` (`409 VEHICLE_DRAFT_CANNOT_BE_SOLD`), `SOLD` (`409 VEHICLE_ALREADY_SOLD`), dan `isArchived = true` (`409 VEHICLE_ARCHIVED`).
+- **Ketentuan Marketing:** `marketingId` wajib diisi dan merujuk pada `Marketing` dengan `isActive = true` (diperbolehkan meski `status` kehadiran `OFFLINE`/`ON_LEAVE`).
+- **Request Body**:
+  ```json
+  {
+    "actualSellingPrice": "485000000",
+    "marketingId": "uuid",
+    "buyerName": null,
+    "paymentMethod": null,
+    "notes": null
+  }
+  ```
+- **Response `201 Created`:** Mengembalikan `{ success: true, data: { sale, vehicle } }` dengan snapshot kendaraan & marketing dari database serta `negotiationDiff = catalogPriceSnapshot - actualSellingPrice`.
+
+### `GET /api/admin/sales`
+
+Menampilkan daftar riwayat transaksi penjualan (`SalesRecord`) beserta agregasi Dual Price Tracking (`status = 'COMPLETED'`).
+
+- **Access:** Admin (`requireAdminAuth`)
+- **Query Params:** `startDate` (`YYYY-MM-DD` WIB), `endDate` (`YYYY-MM-DD` WIB), `marketingId`, `vehicleId`, `status` (`COMPLETED`), `page` (default `1`), `limit` (default `20`, max `100`).
+- **Response `200 OK`:** `{ success: true, data: { items: SalesRecord[], summary: { totalUnitsSold, totalActualRevenue, totalCatalogPrice, totalNegotiationDiff }, pagination } }`.
+
+### `GET /api/admin/sales/:id`
+
+Menampilkan detail satu transaksi `SalesRecord` beserta snapshot harga, kendaraan, dan marketing.
+
+- **Access:** Admin (`requireAdminAuth`)
+- **Response `200 OK`:** `{ success: true, data: { sale } }`.
+
+### `GET /api/admin/dashboard/overview`
+
+Menampilkan ringkasan monitoring showroom berbasis data PostgreSQL aktual dengan batas tanggal/bulan zona waktu `Asia/Jakarta` (WIB).
+
+- **Access:** Admin (`requireAdminAuth`)
+- **Response `200 OK`:**
+  - `kpis`: `availableStock`, `vehiclesSoldThisMonth` (WIB), `totalActualRevenue` (`String`), `monthlyActualRevenue` (`String`), `incomingWhatsappLeads` (bulan berjalan WIB), `currentMonthWib`.
+  - `monthlyAnalytics`: array 6 bulan terakhir berurutan (`month`, `label`, `leadVolume`, `completedSales`).
+  - `marketingLeaderboard`: ranking marketing berdasarkan unit terjual & omzet aktual `COMPLETED` (`totalActualRevenue` sebagai `String`).
+  - `recentSales`: 5 transaksi `COMPLETED` terbaru.

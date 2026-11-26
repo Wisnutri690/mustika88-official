@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import * as vehicleController from '../controllers/vehicle.controller';
 import * as mediaController from '../controllers/media.controller';
+import * as salesController from '../controllers/sales.controller';
 import { uploadVehicleImagesMiddleware } from '../middlewares/upload.middleware';
 import { validateRequest } from '../middlewares/validate.middleware';
 import {
@@ -16,6 +17,7 @@ import {
   updateVideoBodySchema,
   vehicleMediaItemParamSchema,
 } from '../validators/media.validator';
+import { markSoldBodySchema } from '../validators/sales.validator';
 
 const router = Router();
 
@@ -44,6 +46,11 @@ router.patch(
   '/:id/status',
   validateRequest({ params: vehicleIdParamSchema, body: updateVehicleStatusBodySchema }),
   vehicleController.updateVehicleStatus
+);
+router.post(
+  '/:id/mark-sold',
+  validateRequest({ params: vehicleIdParamSchema, body: markSoldBodySchema }),
+  salesController.markVehicleAsSold
 );
 router.delete(
   '/:id',
