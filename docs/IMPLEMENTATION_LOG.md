@@ -65,3 +65,28 @@
   - `tests/phase1.foundation.test.ts`: `11 passed`
   - `tests/phase2.auth.test.ts`: `10 passed` (CSRF token cookie, invalid JSON & payload, invalid/inactive login, HttpOnly + SameSite=Lax cookie tanpa kebocoran token/hash, expired/tampered/inactive JWT, proteksi `/api/admin/*` untuk `POST`/`PUT`/`PATCH`/`DELETE`, logout + CSRF, rate limiting `429`, AuditLog sanitization, dan `validateRequest` middleware).
 - **Backend Typecheck & Build**: `npm.cmd run typecheck`, `npm.cmd run build`, serta `tsc --noEmit` untuk `prisma/seed.ts`, `tests/phase1.foundation.test.ts`, dan `tests/phase2.auth.test.ts` lulus tanpa error.
+
+---
+
+## Phase 2 — Workstream 2B: Vehicle Management, Public Catalog & Media Management
+
+**Tanggal:** 2026-11-26  
+**Branch:** `feature/vehicle-management` *(bercabang dari `feature/authentication` commit `e3d7eb1`)*  
+**Status:** Selesai & Tervalidasi; menunggu review sebelum lanjut ke Workstream 2C (`feature/sales-management`).
+
+### 1. Ringkasan Pekerjaan
+
+- Memasang dependencies baru di `backend/`: `multer`, `@supabase/supabase-js`, dan `@types/multer`.
+- Memperbarui `backend/prisma/schema.prisma` dan menerapkan migration `20261126063500_vehicle_category_to_string` (`ALTER COLUMN "category" TYPE TEXT` + `DROP TYPE "VehicleCategory"`) dengan menjaga `Vehicle_category_idx` dan seluruh 3 partial unique indexes tetap utuh.
+- Mengimplementasikan abstraksi `StorageProvider` (`SupabaseStorageAdapter` untuk produksi/non-test dan `MockStorageAdapter` khusus `NODE_ENV=test` tanpa fallback diam-diam di non-test), `enqueueStorageCleanupJobs` idempotent (`ON CONFLICT ... WHERE ... DO NOTHING`), serta `uploadVehicleImagesMiddleware` (MIME + magic-bytes validation).
+- Mengimplementasikan Admin Vehicle CRUD, status management (`DRAFT`/`AVAILABLE`/`BOOKING`, penolakan `SOLD` langsung & penolakan ubah unit `SOLD`), soft delete (`isArchived = true`) vs hard delete + `StorageCleanupJob(VEHICLE_DELETED)`, `AuditLog`, serialisasi `catalogPrice` sebagai `String`, serta Public Catalog & Detail API (menyembunyikan `DRAFT`, `SOLD`, `isArchived = true` dengan `404`).
+- Mengimplementasikan Vehicle Media Management: multi-image upload + `UPLOAD_ROLLBACK`, reorder, atomic primary switch, delete image (`MEDIA_DELETED`) + auto-promote gambar `sortOrder` terkecil bila primary dihapus, serta video external URL (`storagePath = null`).
+
+### 2. Hasil Verifikasi & Testing Aktual
+
+- **Prisma Migration & Client**: `20261126063500_vehicle_category_to_string` berhasil diterapkan (`Database schema is up to date!`), `prisma generate` berhasil (`v6.19.3`), kolom `Vehicle.category` bertipe `text`, `Vehicle_category_idx` dan seluruh 3 partial unique indexes terverifikasi aktif.
+- **Backend Test Suite (`npm.cmd test`)**: **29 passed (29)** (`Test Files: 3 passed (3)`):
+  - `tests/phase1.foundation.test.ts`: `11 passed`
+  - `tests/phase2.auth.test.ts`: `10 passed`
+  - `tests/phase2.vehicle-media.test.ts`: `8 passed`
+- **Backend Typecheck & Build**: `npm.cmd run typecheck`, `npm.cmd run build`, serta `tsc --noEmit` untuk `prisma/seed.ts` dan seluruh 3 file test lulus (`exit code 0`).

@@ -15,3 +15,11 @@
 2. **DailySequence WIB**: Perhitungan `dateKey` (`YYYYMMDD`) wajib menggunakan `Intl.DateTimeFormat.formatToParts()` dengan zona waktu `Asia/Jakarta` (`backend/src/utils/dateWib.ts`).
 3. **Centralized Error Handling**: `AppError` + `notFoundHandler` + `errorHandler` menangani validasi Zod, error operasional, dan error internal secara konsisten.
 4. **Pending Business Decisions (PRD Section 14)**: Tidak ada implementasi aturan asumsi untuk kalkulator kredit, masa berlaku `BOOKING`, login marketing, metode video storage, atau kebijakan `VOID` transaksi `SOLD`.
+
+## 3. Keputusan Teknis Workstream 2B
+
+1. **Master Data Kategori Dinamis**: `Vehicle.category` dikonversi menjadi `TEXT` agar tidak terkunci oleh PostgreSQL `ENUM`.
+2. **`StorageProvider` Abstraction**: `SupabaseStorageAdapter` wajib digunakan pada environment non-test (`development`/`production`) dan akan melempar error eksplisit (`503 STORAGE_NOT_CONFIGURED`) jika kredensial belum disetel; `MockStorageAdapter` hanya diizinkan secara eksplisit pada `NODE_ENV=test`.
+3. **Media Cleanup Idempotent**: Controller tidak pernah menghapus file dari Supabase Storage secara langsung; seluruh rollback upload gagal, hapus media, dan hard delete kendaraan men-enqueue `StorageCleanupJob` via `INSERT ... ON CONFLICT (...) WHERE ... DO NOTHING` agar selaras dengan `idx_unique_active_cleanup_per_path`.
+4. **Penghapusan Primary Image**: Jika gambar dengan `isPrimary = true` dihapus, transaksi yang sama secara otomatis mempromosikan gambar tersisa (`type = IMAGE`) dengan `sortOrder` terkecil menjadi `isPrimary = true`.
+5. **Video Kendaraan**: Hanya mendukung external URL tervalidasi (`http`/`https`) dengan `storagePath = null` sesuai Pending Decision #4.

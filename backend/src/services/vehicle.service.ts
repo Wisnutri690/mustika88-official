@@ -1,0 +1,503 @@
+import { CleanupReason, Prisma, Vehicle, VehicleMedia } from '@prisma/client';
+import { prisma } from '../config/prisma';
+import { AppError } from '../utils/AppError';
+import { formatDecimalToString } from '../utils/decimal';
+import { generateUniqueVehicleSlug } from '../utils/slug';
+import type { AuthenticatedAdmin } from '../middlewares/auth.middleware';
+import type {
+  AdminVehicleQuery,
+  CreateVehicleBody,
+  PublicVehicleQuery,
+  UpdateVehicleBody,
+  UpdateVehicleStatusBody,
+} from '../validators/vehicle.validator';
+import { recordAuditLog } from './auditLog.service';
+import { enqueueStorageCleanupJobs } from './storageCleanup.service';
+
+const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+export interface SerializedVehicle extends Omit<Vehicle, 'catalogPrice'> {
+  catalogPrice: string;
+  media?: VehicleMedia[];
+  primaryImageUrl?: string | null;
+}
+
+export function serializeVehicle(
+  vehicle: Vehicle & { media?: VehicleMedia[] }
+): SerializedVehicle {
+  const { catalogPrice, media, ...rest } = vehicle;
+  const serialized: SerializedVehicle = {
+    ...rest,
+    catalogPrice: formatDecimalToString(catalogPrice),
+  };
+
+  if (media !== undefined) {
+    serialized.media = media;
+    const primary = media.find((item) => item.type === 'IMAGE' && item.isPrimary);
+    serialized.primaryImageUrl = primary?.url ?? null;
+  }
+
+  return serialized;
+}
+
+function resolveOrderBy(
+  sort: 'newest' | 'oldest' | 'price_asc' | 'price_desc'
+): Prisma.VehicleOrderByWithRelationInput[] {
+  switch (sort) {
+    case 'oldest':
+      return [{ createdAt: 'asc' }];
+    case 'price_asc':
+      return [{ catalogPrice: 'asc' }, { createdAt: 'desc' }];
+    case 'price_desc':
+      return [{ catalogPrice: 'desc' }, { createdAt: 'desc' }];
+    case 'newest':
+    default:
+      return [{ createdAt: 'desc' }];
+  }
+}
+
+export async function listAdminVehicles(query: AdminVehicleQuery) {
+  const where: Prisma.VehicleWhereInput = {
+    ...(query.includeArchived ? {} : { isArchived: false }),
+    ...(query.status ? { status: query.status } : {}),
+    ...(query.category ? { category: { equals: query.category, mode: 'insensitive' } } : {}),
+    ...(query.condition ? { condition: query.condition } : {}),
+    ...(query.isFeatured !== undefined ? { isFeatured: query.isFeatured } : {}),
+    ...(query.search
+      ? {
+          OR: [
+            { name: { contains: query.search, mode: 'insensitive' } },
+            { brand: { contains: query.search, mode: 'insensitive' } },
+            { model: { contains: query.search, mode: 'insensitive' } },
+            { category: { contains: query.search, mode: 'insensitive' } },
+          ],
+        }
+      : {}),
+  };
+
+  const skip = (query.page - 1) * query.limit;
+
+  const [items, total] = await Promise.all([
+    prisma.vehicle.findMany({
+      where,
+      orderBy: resolveOrderBy(query.sort),
+      skip,
+      take: query.limit,
+      include: {
+        media: {
+          orderBy: [{ sortOrder: 'asc' }, { createdAt: 'asc' }],
+        },
+      },
+    }),
+    prisma.vehicle.count({ where }),
+  ]);
+
+  return {
+    items: items.map(serializeVehicle),
+    pagination: {
+      page: query.page,
+      limit: query.limit,
+      total,
+      totalPages: Math.max(1, Math.ceil(total / query.limit)),
+    },
+  };
+}
+
+export async function getAdminVehicleById(id: string) {
+  const vehicle = await prisma.vehicle.findUnique({
+    where: { id },
+    include: {
+      media: {
+        orderBy: [{ sortOrder: 'asc' }, { createdAt: 'asc' }],
+      },
+      _count: {
+        select: { salesRecords: true },
+      },
+    },
+  });
+
+  if (!vehicle) {
+    throw new AppError('Kendaraan tidak ditemukan', 404, 'VEHICLE_NOT_FOUND');
+  }
+
+  return {
+    ...serializeVehicle(vehicle),
+    salesCount: vehicle._count.salesRecords,
+  };
+}
+
+export async function createVehicle(
+  input: CreateVehicleBody,
+  actor: AuthenticatedAdmin
+): Promise<SerializedVehicle> {
+  const created = await prisma.$transaction(async (tx) => {
+    const slug = await generateUniqueVehicleSlug(tx, input.name);
+
+    const vehicle = await tx.vehicle.create({
+      data: {
+        name: input.name,
+        slug,
+        brand: input.brand,
+        model: input.model,
+        year: input.year,
+        category: input.category,
+        condition: input.condition,
+        catalogPrice: input.catalogPrice,
+        status: input.status,
+        isFeatured: input.isFeatured,
+        transmission: input.transmission ?? null,
+        fuelType: input.fuelType ?? null,
+        mileage: input.mileage ?? null,
+        color: input.color ?? null,
+        engineCapacity: input.engineCapacity ?? null,
+        description: input.description ?? null,
+        specifications:
+          input.specifications === undefined
+            ? undefined
+            : input.specifications === null
+              ? Prisma.JsonNull
+              : (input.specifications as Prisma.InputJsonValue),
+      },
+      include: {
+        media: {
+          orderBy: [{ sortOrder: 'asc' }, { createdAt: 'asc' }],
+        },
+      },
+    });
+
+    const serialized = serializeVehicle(vehicle);
+
+    await recordAuditLog(tx, {
+      actorId: actor.id,
+      actorName: actor.name,
+      action: 'VEHICLE_CREATED',
+      entity: 'Vehicle',
+      entityId: vehicle.id,
+      afterData: {
+        name: serialized.name,
+        slug: serialized.slug,
+        category: serialized.category,
+        condition: serialized.condition,
+        catalogPrice: serialized.catalogPrice,
+        status: serialized.status,
+      },
+    });
+
+    return serialized;
+  });
+
+  return created;
+}
+
+export async function updateVehicle(
+  id: string,
+  input: UpdateVehicleBody,
+  actor: AuthenticatedAdmin
+): Promise<SerializedVehicle> {
+  return prisma.$transaction(async (tx) => {
+    await tx.$queryRaw`SELECT "id" FROM "Vehicle" WHERE "id" = ${id} FOR UPDATE`;
+
+    const existing = await tx.vehicle.findUnique({ where: { id } });
+    if (!existing) {
+      throw new AppError('Kendaraan tidak ditemukan', 404, 'VEHICLE_NOT_FOUND');
+    }
+
+    if (existing.isArchived) {
+      throw new AppError('Kendaraan yang diarsipkan tidak dapat diubah', 409, 'VEHICLE_ARCHIVED');
+    }
+
+    const updateData: Prisma.VehicleUpdateInput = {};
+    if (input.name !== undefined) updateData.name = input.name;
+    if (input.brand !== undefined) updateData.brand = input.brand;
+    if (input.model !== undefined) updateData.model = input.model;
+    if (input.year !== undefined) updateData.year = input.year;
+    if (input.category !== undefined) updateData.category = input.category;
+    if (input.condition !== undefined) updateData.condition = input.condition;
+    if (input.catalogPrice !== undefined) updateData.catalogPrice = input.catalogPrice;
+    if (input.isFeatured !== undefined) updateData.isFeatured = input.isFeatured;
+    if (input.transmission !== undefined) updateData.transmission = input.transmission;
+    if (input.fuelType !== undefined) updateData.fuelType = input.fuelType;
+    if (input.mileage !== undefined) updateData.mileage = input.mileage;
+    if (input.color !== undefined) updateData.color = input.color;
+    if (input.engineCapacity !== undefined) updateData.engineCapacity = input.engineCapacity;
+    if (input.description !== undefined) updateData.description = input.description;
+    if (input.specifications !== undefined) {
+      updateData.specifications =
+        input.specifications === null
+          ? Prisma.JsonNull
+          : (input.specifications as Prisma.InputJsonValue);
+    }
+
+    const updated = await tx.vehicle.update({
+      where: { id },
+      data: updateData,
+      include: {
+        media: {
+          orderBy: [{ sortOrder: 'asc' }, { createdAt: 'asc' }],
+        },
+      },
+    });
+
+    const priceChanged =
+      input.catalogPrice !== undefined &&
+      formatDecimalToString(existing.catalogPrice) !== formatDecimalToString(updated.catalogPrice);
+
+    await recordAuditLog(tx, {
+      actorId: actor.id,
+      actorName: actor.name,
+      action: priceChanged ? 'VEHICLE_PRICE_UPDATED' : 'VEHICLE_UPDATED',
+      entity: 'Vehicle',
+      entityId: id,
+      beforeData: {
+        name: existing.name,
+        brand: existing.brand,
+        model: existing.model,
+        year: existing.year,
+        category: existing.category,
+        condition: existing.condition,
+        catalogPrice: formatDecimalToString(existing.catalogPrice),
+        isFeatured: existing.isFeatured,
+      },
+      afterData: {
+        name: updated.name,
+        brand: updated.brand,
+        model: updated.model,
+        year: updated.year,
+        category: updated.category,
+        condition: updated.condition,
+        catalogPrice: formatDecimalToString(updated.catalogPrice),
+        isFeatured: updated.isFeatured,
+      },
+    });
+
+    return serializeVehicle(updated);
+  });
+}
+
+export async function updateVehicleStatus(
+  id: string,
+  input: UpdateVehicleStatusBody,
+  actor: AuthenticatedAdmin
+): Promise<SerializedVehicle> {
+  if (input.status === 'SOLD') {
+    throw new AppError(
+      'Perubahan status ke SOLD wajib melalui endpoint Sales Closing dengan Actual Selling Price',
+      400,
+      'USE_SALES_CLOSING_WORKFLOW'
+    );
+  }
+
+  return prisma.$transaction(async (tx) => {
+    await tx.$queryRaw`SELECT "id" FROM "Vehicle" WHERE "id" = ${id} FOR UPDATE`;
+
+    const existing = await tx.vehicle.findUnique({
+      where: { id },
+      include: {
+        media: {
+          orderBy: [{ sortOrder: 'asc' }, { createdAt: 'asc' }],
+        },
+      },
+    });
+
+    if (!existing) {
+      throw new AppError('Kendaraan tidak ditemukan', 404, 'VEHICLE_NOT_FOUND');
+    }
+
+    if (existing.isArchived) {
+      throw new AppError('Kendaraan yang diarsipkan tidak dapat diubah statusnya', 409, 'VEHICLE_ARCHIVED');
+    }
+
+    if (existing.status === 'SOLD') {
+      throw new AppError(
+        'Kendaraan yang sudah SOLD tidak dapat diubah statusnya',
+        409,
+        'VEHICLE_ALREADY_SOLD'
+      );
+    }
+
+    if (existing.status === input.status) {
+      return serializeVehicle(existing);
+    }
+
+    const updated = await tx.vehicle.update({
+      where: { id },
+      data: { status: input.status },
+      include: {
+        media: {
+          orderBy: [{ sortOrder: 'asc' }, { createdAt: 'asc' }],
+        },
+      },
+    });
+
+    await recordAuditLog(tx, {
+      actorId: actor.id,
+      actorName: actor.name,
+      action: 'VEHICLE_STATUS_UPDATED',
+      entity: 'Vehicle',
+      entityId: id,
+      beforeData: { status: existing.status },
+      afterData: { status: updated.status },
+    });
+
+    return serializeVehicle(updated);
+  });
+}
+
+export interface DeleteVehicleResult {
+  action: 'ARCHIVED' | 'DELETED';
+  vehicleId: string;
+  enqueuedCleanupCount: number;
+}
+
+export async function deleteOrArchiveVehicle(
+  id: string,
+  actor: AuthenticatedAdmin
+): Promise<DeleteVehicleResult> {
+  return prisma.$transaction(async (tx) => {
+    await tx.$queryRaw`SELECT "id" FROM "Vehicle" WHERE "id" = ${id} FOR UPDATE`;
+
+    const existing = await tx.vehicle.findUnique({
+      where: { id },
+      include: {
+        media: {
+          select: { id: true, storagePath: true },
+        },
+        _count: {
+          select: { salesRecords: true },
+        },
+      },
+    });
+
+    if (!existing) {
+      throw new AppError('Kendaraan tidak ditemukan', 404, 'VEHICLE_NOT_FOUND');
+    }
+
+    if (existing._count.salesRecords > 0) {
+      if (!existing.isArchived) {
+        await tx.vehicle.update({
+          where: { id },
+          data: { isArchived: true },
+        });
+
+        await recordAuditLog(tx, {
+          actorId: actor.id,
+          actorName: actor.name,
+          action: 'VEHICLE_ARCHIVED',
+          entity: 'Vehicle',
+          entityId: id,
+          beforeData: { isArchived: false, status: existing.status },
+          afterData: { isArchived: true, status: existing.status },
+        });
+      }
+
+      return {
+        action: 'ARCHIVED',
+        vehicleId: id,
+        enqueuedCleanupCount: 0,
+      };
+    }
+
+    const storagePaths = existing.media.map((m) => m.storagePath);
+
+    await tx.vehicle.delete({ where: { id } });
+
+    const enqueuedCleanupCount = await enqueueStorageCleanupJobs(
+      tx,
+      storagePaths,
+      CleanupReason.VEHICLE_DELETED
+    );
+
+    await recordAuditLog(tx, {
+      actorId: actor.id,
+      actorName: actor.name,
+      action: 'VEHICLE_DELETED',
+      entity: 'Vehicle',
+      entityId: id,
+      beforeData: {
+        name: existing.name,
+        slug: existing.slug,
+        status: existing.status,
+        catalogPrice: formatDecimalToString(existing.catalogPrice),
+        mediaCount: existing.media.length,
+      },
+    });
+
+    return {
+      action: 'DELETED',
+      vehicleId: id,
+      enqueuedCleanupCount,
+    };
+  });
+}
+
+export async function listPublicVehicles(query: PublicVehicleQuery) {
+  const allowedStatuses = query.status ? [query.status] : (['AVAILABLE', 'BOOKING'] as const);
+
+  const where: Prisma.VehicleWhereInput = {
+    isArchived: false,
+    status: { in: [...allowedStatuses] },
+    ...(query.category ? { category: { equals: query.category, mode: 'insensitive' } } : {}),
+    ...(query.condition ? { condition: query.condition } : {}),
+    ...(query.featured !== undefined ? { isFeatured: query.featured } : {}),
+    ...(query.search
+      ? {
+          OR: [
+            { name: { contains: query.search, mode: 'insensitive' } },
+            { brand: { contains: query.search, mode: 'insensitive' } },
+            { model: { contains: query.search, mode: 'insensitive' } },
+            { category: { contains: query.search, mode: 'insensitive' } },
+          ],
+        }
+      : {}),
+  };
+
+  const skip = (query.page - 1) * query.limit;
+
+  const [items, total] = await Promise.all([
+    prisma.vehicle.findMany({
+      where,
+      orderBy: resolveOrderBy(query.sort),
+      skip,
+      take: query.limit,
+      include: {
+        media: {
+          orderBy: [{ sortOrder: 'asc' }, { createdAt: 'asc' }],
+        },
+      },
+    }),
+    prisma.vehicle.count({ where }),
+  ]);
+
+  return {
+    items: items.map(serializeVehicle),
+    pagination: {
+      page: query.page,
+      limit: query.limit,
+      total,
+      totalPages: Math.max(1, Math.ceil(total / query.limit)),
+    },
+  };
+}
+
+export async function getPublicVehicleByIdOrSlug(idOrSlug: string): Promise<SerializedVehicle> {
+  const isUuid = UUID_REGEX.test(idOrSlug);
+
+  const vehicle = await prisma.vehicle.findFirst({
+    where: {
+      isArchived: false,
+      status: { in: ['AVAILABLE', 'BOOKING'] },
+      OR: isUuid ? [{ id: idOrSlug }, { slug: idOrSlug }] : [{ slug: idOrSlug }],
+    },
+    include: {
+      media: {
+        orderBy: [{ sortOrder: 'asc' }, { createdAt: 'asc' }],
+      },
+    },
+  });
+
+  if (!vehicle) {
+    throw new AppError('Kendaraan tidak ditemukan', 404, 'VEHICLE_NOT_FOUND');
+  }
+
+  return serializeVehicle(vehicle);
+}

@@ -1,5 +1,6 @@
 import { NextFunction, Request, Response } from 'express';
 import { Prisma } from '@prisma/client';
+import multer from 'multer';
 import { ZodError } from 'zod';
 import { AppError } from '../utils/AppError';
 import { env } from '../config/env';
@@ -33,6 +34,17 @@ export function errorHandler(
         code: 'VALIDATION_ERROR',
         message: 'Invalid request payload',
         details: err.flatten(),
+      },
+    });
+    return;
+  }
+
+  if (err instanceof multer.MulterError) {
+    res.status(400).json({
+      success: false,
+      error: {
+        code: 'FILE_UPLOAD_ERROR',
+        message: err.message,
       },
     });
     return;

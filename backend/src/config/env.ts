@@ -10,6 +10,11 @@ const booleanStringSchema = (defaultValue: boolean) =>
     .optional()
     .transform((value) => (value === undefined ? defaultValue : value === 'true'));
 
+const optionalNonEmptyString = z
+  .string()
+  .optional()
+  .transform((v) => (v && v.trim().length > 0 ? v.trim() : undefined));
+
 const envSchema = z
   .object({
     NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
@@ -21,9 +26,7 @@ const envSchema = z
     ADMIN_SEED_PASSWORD: z.string().min(1).optional(),
     ADMIN_SEED_NAME: z.string().min(1).default('Administrator Mustika 88'),
     BCRYPT_SALT_ROUNDS: z.coerce.number().int().min(10).max(15).default(12),
-    JWT_SECRET: z
-      .string()
-      .min(32, 'JWT_SECRET must be at least 32 characters long'),
+    JWT_SECRET: z.string().min(32, 'JWT_SECRET must be at least 32 characters long'),
     JWT_EXPIRES_IN: z
       .string()
       .regex(/^\d+[smhd]$/i, 'JWT_EXPIRES_IN must match <number><s|m|h|d>, e.g. 1d')
@@ -31,13 +34,15 @@ const envSchema = z
     COOKIE_SECURE: booleanStringSchema(false),
     AUTH_COOKIE_NAME: z.string().min(1).default('mustika88_auth'),
     CSRF_COOKIE_NAME: z.string().min(1).default('mustika88_csrf'),
-    CSRF_SECRET: z
-      .string()
-      .optional()
-      .transform((v) => (v && v.trim().length > 0 ? v.trim() : undefined)),
+    CSRF_SECRET: optionalNonEmptyString,
     RATE_LIMIT_WINDOW_MS: z.coerce.number().int().positive().default(15 * 60 * 1000),
     LOGIN_RATE_LIMIT_MAX: z.coerce.number().int().positive().default(10),
     LEAD_RATE_LIMIT_MAX: z.coerce.number().int().positive().default(20),
+    SUPABASE_URL: optionalNonEmptyString,
+    SUPABASE_SERVICE_ROLE_KEY: optionalNonEmptyString,
+    SUPABASE_STORAGE_BUCKET: z.string().min(1).default('vehicle-media'),
+    MAX_IMAGE_FILE_SIZE_MB: z.coerce.number().int().positive().max(25).default(5),
+    MAX_IMAGES_PER_UPLOAD: z.coerce.number().int().positive().max(20).default(10),
   })
   .superRefine((data, ctx) => {
     if (data.NODE_ENV === 'production' && data.JWT_SECRET.startsWith('CHANGE_ME')) {
@@ -53,6 +58,16 @@ const envSchema = z
         path: ['CSRF_SECRET'],
         message: 'CSRF_SECRET must be at least 32 characters when provided',
       });
+    }
+    if (data.SUPABASE_URL) {
+      const urlCheck = z.string().url().safeParse(data.SUPABASE_URL);
+      if (!urlCheck.success) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ['SUPABASE_URL'],
+          message: 'SUPABASE_URL must be a valid URL when provided',
+        });
+      }
     }
   });
 

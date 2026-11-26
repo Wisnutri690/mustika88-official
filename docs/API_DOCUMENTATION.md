@@ -125,3 +125,46 @@ Mencatat aktivitas `ADMIN_LOGOUT` pada `AuditLog` dan menghapus cookie autentika
   }
   ```
 - **Error Responses**: `401 UNAUTHORIZED`, `403 CSRF_INVALID`.
+
+---
+
+## Phase 2B — Vehicle Management, Public Catalog & Media Management
+
+*Seluruh nominal Rupiah (`catalogPrice`) selalu dikirim sebagai `String` (PRD 11.1).*
+
+### Public Vehicle Endpoints
+
+#### `GET /api/public/vehicles`
+Menampilkan katalog kendaraan publik (hanya `status IN ('AVAILABLE', 'BOOKING')` dan `isArchived = false`).
+- **Access:** Public
+- **Query Params:** `search`, `category`, `condition` (`NEW` | `USED`), `status` (`AVAILABLE` | `BOOKING`), `featured` (`true` | `false`), `sort` (`newest` | `price_asc` | `price_desc`), `page` (default `1`), `limit` (default `12`, max `50`).
+- **Response `200 OK`:** `{ success: true, data: { items: Vehicle[], pagination: { page, limit, total, totalPages } } }`.
+
+#### `GET /api/public/vehicles/:idOrSlug`
+Menampilkan detail kendaraan publik beserta `media` (`IMAGE` & `VIDEO`). Unit `DRAFT`, `SOLD`, dan `isArchived = true` mengembalikan `404 VEHICLE_NOT_FOUND`.
+- **Access:** Public
+- **Response `200 OK`:** `{ success: true, data: { vehicle } }`.
+
+---
+
+### Admin Vehicle Endpoints (`/api/admin/vehicles/*`)
+
+*Semua endpoint membutuhkan cookie `mustika88_auth`, dan metode mutasi wajib membawa cookie & header `X-CSRF-Token`.*
+
+- `GET /api/admin/vehicles` — List semua kendaraan (filter `search`, `category`, `condition`, `status`, `includeArchived`, `isFeatured`, `sort`, `page`, `limit`).
+- `GET /api/admin/vehicles/:id` — Detail kendaraan + `media` + `salesCount`.
+- `POST /api/admin/vehicles` — Tambah kendaraan (`status`: `DRAFT` | `AVAILABLE` | `BOOKING`, `catalogPrice` string/integer positif) + `AuditLog` (`VEHICLE_CREATED`).
+- `PUT /api/admin/vehicles/:id` — Update detail/harga kendaraan (ditolak jika `isArchived = true`) + `AuditLog` (`VEHICLE_PRICE_UPDATED` / `VEHICLE_UPDATED`).
+- `PATCH /api/admin/vehicles/:id/status` — Update status (`DRAFT` | `AVAILABLE` | `BOOKING`). Menolak `SOLD` langsung (`400 USE_SALES_CLOSING_WORKFLOW`) serta menolak perubahan unit yang sudah `SOLD` (`409 VEHICLE_ALREADY_SOLD`) atau `isArchived` (`409 VEHICLE_ARCHIVED`).
+- `DELETE /api/admin/vehicles/:id` — Soft delete (`isArchived = true`) jika memiliki `SalesRecord`, atau hard delete (mengunci row `FOR UPDATE`, cascade `VehicleMedia`, enqueue seluruh `storagePath` ke `StorageCleanupJob(VEHICLE_DELETED)`) + `AuditLog`.
+
+---
+
+### Admin Vehicle Media Endpoints
+
+- `POST /api/admin/vehicles/:id/media/images` — Upload multiple gambar (`multipart/form-data`, field `images`, `image/jpeg` | `image/png` | `image/webp` + verifikasi magic bytes). Jika upload sebagian gagal atau transaksi DB gagal, file terunggah otomatis di-enqueue ke `StorageCleanupJob(UPLOAD_ROLLBACK)`.
+- `PATCH /api/admin/vehicles/:id/media/reorder` — Body `{ orderedMediaIds: string[] }`.
+- `PATCH /api/admin/vehicles/:id/media/:mediaId/primary` — Set 1 primary image secara atomik (`type = IMAGE` saja).
+- `POST /api/admin/vehicles/:id/media/videos` — Tambah video external URL (`http`/`https`, `storagePath = null`).
+- `PATCH /api/admin/vehicles/:id/media/:mediaId` — Update `url` / `sortOrder` video.
+- `DELETE /api/admin/vehicles/:id/media/:mediaId` — Hapus media di DB, auto-promote gambar tersisa (`sortOrder` terkecil) bila primary image dihapus, dan enqueue `storagePath` ke `StorageCleanupJob(MEDIA_DELETED)`.

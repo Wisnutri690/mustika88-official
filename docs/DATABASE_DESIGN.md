@@ -48,3 +48,11 @@ Didefinisikan via custom SQL di `migration.sql` (karena Prisma schema belum mend
 - `Admin`: Upsert berdasarkan `ADMIN_SEED_EMAIL` dengan `ADMIN_SEED_PASSWORD` (hash `bcrypt`) dari `backend/.env`.
 - `RoundRobinState`: Upsert singleton `id = 1`.
 - `WebsiteSetting`: Upsert singleton `id = 1`.
+
+---
+
+## Perubahan Schema (Workstream 2B)
+
+- **Migration `20261126063500_vehicle_category_to_string`**:
+  - Mengubah kolom `"Vehicle"."category"` dari enum `"VehicleCategory"` menjadi `TEXT` (`ALTER TABLE "Vehicle" ALTER COLUMN "category" TYPE TEXT USING "category"::TEXT;`) dan menghapus enum `"VehicleCategory"` (`DROP TYPE "VehicleCategory";`) agar fleksibel menunggu finalisasi master data kategori Mustika 88.
+  - Index `"Vehicle_category_idx"` serta ketiga partial unique indexes (`idx_unique_primary_image_per_vehicle`, `idx_unique_active_sale_per_vehicle`, `idx_unique_active_cleanup_per_path`) tetap dipertahankan.

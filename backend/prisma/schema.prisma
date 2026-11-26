@@ -15,16 +15,6 @@ enum AdminRole {
   ADMIN
 }
 
-enum VehicleCategory {
-  MOBIL_KELUARGA
-  SUV
-  MPV
-  PICKUP
-  NIAGA_RINGAN
-  TRUK
-  DUMP_TRUCK
-}
-
 enum VehicleCondition {
   NEW
   USED
@@ -145,7 +135,7 @@ model Vehicle {
   brand          String
   model          String
   year           Int
-  category       VehicleCategory
+  category       String
   condition      VehicleCondition
   catalogPrice   Decimal          @db.Decimal(15, 0)
   status         VehicleStatus    @default(DRAFT)
