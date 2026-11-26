@@ -147,3 +147,26 @@
   - `tests/phase2.sales.test.ts`: `6 passed`
   - `tests/phase2.marketing-leads.test.ts`: `7 passed` (auth/CSRF/privacy & schema, marketing CRUD & performa, settings & refleksi publik, `409 NO_ACTIVE_MARKETING`, sequential Round Robin `Promise.all` & `DailySequence >= 10000`, concurrent `Idempotency-Key` `P2002` -> `200 OK` & rate limiter `429`, serta admin notifications + `read`).
 - **Backend Typecheck & Build**: `npm.cmd run typecheck`, `npm.cmd run build`, serta `tsc --noEmit` untuk `prisma/seed.ts` dan seluruh 5 file test lulus (`exit code 0`).
+
+---
+
+## Phase 3 — Workstream 3A: Admin Auth, CSRF Layer, AdminLayout & Dashboard Overview
+
+**Tanggal:** 2026-11-26  
+**Branch:** `feature/admin-workspace` *(bercabang dari `feature/marketing-management` commit `12f0f6d`)*  
+**Status:** Selesai & Tervalidasi (`typecheck` & `build`); menunggu review sebelum lanjut ke Workstream 3B (`/admin/vehicles` & `/admin/media`).
+
+### 1. Ringkasan Pekerjaan
+
+- Memperbarui [api.ts](file:///c:/Mustika88-Marketing-Center/frontend/src/services/api.ts) dengan `withCredentials: true`, in-memory CSRF token store, single-flight `refreshCsrfToken`, request interceptor `X-CSRF-Token` pada mutasi (`POST`/`PUT`/`PATCH`/`DELETE`), penghapusan otomatis header `Content-Type` untuk `FormData`, auto-retry 1x pada `403 CSRF_INVALID`, reset sesi pada `401` (di luar `/auth/login` & `/auth/me`), serta helper `extractApiError()`.
+- Menambahkan [auth.service.ts](file:///c:/Mustika88-Marketing-Center/frontend/src/services/auth.service.ts), [dashboard.service.ts](file:///c:/Mustika88-Marketing-Center/frontend/src/services/dashboard.service.ts), [AuthContext.tsx](file:///c:/Mustika88-Marketing-Center/frontend/src/contexts/AuthContext.tsx), [ProtectedAdminRoute.tsx](file:///c:/Mustika88-Marketing-Center/frontend/src/components/auth/ProtectedAdminRoute.tsx), serta definisi tipe (`types/api.ts`, `types/auth.ts`, `types/dashboard.ts`).
+- Mengimplementasikan portal masuk khusus Admin di [LoginPage.tsx](file:///c:/Mustika88-Marketing-Center/frontend/src/pages/public/LoginPage.tsx) dan memproteksi seluruh route `/admin/*` di [AppRouter.tsx](file:///c:/Mustika88-Marketing-Center/frontend/src/routes/AppRouter.tsx).
+- Melengkapi [AdminLayout.tsx](file:///c:/Mustika88-Marketing-Center/frontend/src/layouts/AdminLayout.tsx) (tetap mempertahankan strict desktop-only `min-w-[1240px]` + fixed left sidebar `250px`) dengan profil admin aktif, tombol Logout (`POST /api/auth/logout`), dan badge `unreadCount` dari `GET /api/admin/notifications?limit=1`.
+- Membangun reusable UI primitives di `frontend/src/components/ui/` (`StatusBadge`, `LoadingState`, `ErrorAlert`, `EmptyState`, `DataTable`, `Pagination`, `Modal`, `ConfirmDialog`, `RupiahInput`) dan utilitas tanggal WIB [formatDate.ts](file:///c:/Mustika88-Marketing-Center/frontend/src/utils/formatDate.ts).
+- Mengimplementasikan [DashboardOverviewPage.tsx](file:///c:/Mustika88-Marketing-Center/frontend/src/pages/admin/DashboardOverviewPage.tsx) dan grafik SVG kustom 6 bulan [MonthlyAnalyticsChart.tsx](file:///c:/Mustika88-Marketing-Center/frontend/src/components/admin/MonthlyAnalyticsChart.tsx) (tanpa dependency eksternal baru) yang terhubung ke `GET /api/admin/dashboard/overview` dengan serialisasi Rupiah string-safe.
+- Menjaga `backend/`, `schema.prisma`, `HomePage.tsx`, `PublicLayout.tsx`, serta `frontend/package.json` tetap tidak berubah.
+
+### 2. Hasil Verifikasi & Validasi Aktual
+
+- **Frontend Typecheck (`npm.cmd run typecheck`):** Lulus (`tsc --noEmit`, exit code `0`).
+- **Frontend Production Build (`npm.cmd run build`):** Lulus (`tsc --noEmit && vite build`, `1684 modules transformed`, `dist/assets/index-CKrOMzu0.js 298.63 kB`, exit code `0`).
