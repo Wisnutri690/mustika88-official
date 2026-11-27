@@ -18,10 +18,10 @@ import { useSearchParams } from 'react-router-dom';
 import { BlueprintBackdrop } from '../../components/public/BlueprintBackdrop';
 import { PublicPagination } from '../../components/public/PublicPagination';
 import { PublicVehicleCard } from '../../components/public/PublicVehicleCard';
+import { ShowroomWhatsappButton } from '../../components/public/ShowroomWhatsappButton';
 import { EmptyState } from '../../components/ui/EmptyState';
 import { ErrorAlert } from '../../components/ui/ErrorAlert';
 import { LoadingState } from '../../components/ui/LoadingState';
-import { usePublicSettings } from '../../contexts/PublicSettingsContext';
 import { extractApiError } from '../../services/api';
 import { listPublicVehicles } from '../../services/public.service';
 import type { PaginationMeta } from '../../types/api';
@@ -69,7 +69,6 @@ function parsePageParam(value: string | null): number {
 
 export function PublicCatalogPage() {
   const [searchParams, setSearchParams] = useSearchParams();
-  const { openWhatsappLead } = usePublicSettings();
 
   const urlSearch = searchParams.get('search') ?? '';
   const urlCategory = searchParams.get('category') ?? '';
@@ -292,14 +291,12 @@ export function PublicCatalogPage() {
             </p>
           </div>
 
-          <button
-            type="button"
-            onClick={() => openWhatsappLead({ leadSource: 'WEBSITE_CATALOG' })}
+          <ShowroomWhatsappButton
             className="inline-flex shrink-0 items-center justify-center gap-2 self-start rounded-lg bg-[#15803D] px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-white shadow-sm transition-colors hover:bg-[#166534] sm:self-auto"
           >
             <MessageCircle className="h-4 w-4" />
             <span>Tanya Rekomendasi Unit</span>
-          </button>
+          </ShowroomWhatsappButton>
         </div>
 
         {/* Search + Filter Toolbar */}
@@ -579,16 +576,12 @@ export function PublicCatalogPage() {
                     <span>Reset Semua Filter</span>
                   </button>
                 ) : (
-                  <button
-                    type="button"
-                    onClick={() =>
-                      openWhatsappLead({ leadSource: 'WEBSITE_CATALOG' })
-                    }
+                  <ShowroomWhatsappButton
                     className="inline-flex items-center gap-1.5 rounded-lg bg-[#15803D] px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-white hover:bg-[#166534]"
                   >
                     <MessageCircle className="h-3.5 w-3.5" />
                     <span>Tanya Ketersediaan Stok</span>
-                  </button>
+                  </ShowroomWhatsappButton>
                 )
               }
             />

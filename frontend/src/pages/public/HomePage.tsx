@@ -24,6 +24,7 @@ import {
   HeroTruckBackdrop,
 } from '../../components/public/BlueprintBackdrop';
 import { PublicVehicleCard } from '../../components/public/PublicVehicleCard';
+import { ShowroomWhatsappButton } from '../../components/public/ShowroomWhatsappButton';
 import { EmptyState } from '../../components/ui/EmptyState';
 import { ErrorAlert } from '../../components/ui/ErrorAlert';
 import { LoadingState } from '../../components/ui/LoadingState';
@@ -279,14 +280,12 @@ export function HomePage() {
                   <span>Lihat Semua Katalog</span>
                 </Link>
 
-                <button
-                  type="button"
-                  onClick={() => openWhatsappLead({ leadSource: 'FLOATING_WA' })}
+                <ShowroomWhatsappButton
                   className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#15803D] px-5 py-3 text-xs font-bold uppercase tracking-wider text-white shadow-sm transition-colors hover:bg-[#166534]"
                 >
                   <MessageCircle className="h-4 w-4" />
                   <span>Konsultasi WhatsApp</span>
-                </button>
+                </ShowroomWhatsappButton>
               </div>
             </div>
 
@@ -422,14 +421,12 @@ export function HomePage() {
                 title="Belum Ada Unit Aktif Saat Ini"
                 description="Koleksi kendaraan showroom sedang diperbarui. Hubungi tim marketing kami via WhatsApp untuk informasi stok terkini."
                 action={
-                  <button
-                    type="button"
-                    onClick={() => openWhatsappLead({ leadSource: 'FLOATING_WA' })}
+                  <ShowroomWhatsappButton
                     className="inline-flex items-center gap-2 rounded-lg bg-[#15803D] px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-white hover:bg-[#166534]"
                   >
                     <MessageCircle className="h-4 w-4" />
-                    <span>Tanya Stok ke Marketing</span>
-                  </button>
+                    <span>Tanya Stok ke Admin</span>
+                  </ShowroomWhatsappButton>
                 }
               />
             ) : (
@@ -607,14 +604,12 @@ export function HomePage() {
                 title="Tim Marketing Belum Ditampilkan"
                 description="Anda tetap dapat menghubungi WhatsApp resmi showroom kami untuk informasi unit."
                 action={
-                  <button
-                    type="button"
-                    onClick={() => openWhatsappLead({ leadSource: 'FLOATING_WA' })}
+                  <ShowroomWhatsappButton
                     className="inline-flex items-center gap-2 rounded-lg bg-[#15803D] px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-white hover:bg-[#166534]"
                   >
                     <MessageCircle className="h-4 w-4" />
                     <span>Hubungi Showroom</span>
-                  </button>
+                  </ShowroomWhatsappButton>
                 }
               />
             ) : (
@@ -766,14 +761,13 @@ export function HomePage() {
                       <ExternalLink className="h-3.5 w-3.5" />
                     </a>
                   )}
-                  <button
-                    type="button"
-                    onClick={() => openWhatsappLead({ leadSource: 'FLOATING_WA' })}
+                  <ShowroomWhatsappButton
+                    message="Halo Admin Mustika 88, saya melihat website resmi Mustika 88 dan ingin berkonsultasi mengenai ketersediaan unit truk serta menjadwalkan kunjungan showroom."
                     className="inline-flex flex-1 items-center justify-center gap-2 rounded-lg bg-[#15803D] px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-white transition-colors hover:bg-[#166534]"
                   >
                     <MessageCircle className="h-3.5 w-3.5" />
                     <span>Janji Kunjungan</span>
-                  </button>
+                  </ShowroomWhatsappButton>
                 </div>
               </div>
             </div>

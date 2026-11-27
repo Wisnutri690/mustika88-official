@@ -534,7 +534,11 @@ describe('Phase 2D — Marketing Management, Settings, Round Robin, DailySequenc
       const expectedPrefix = expectedRedirectPrefix.get(lead.assignedMarketing.id);
       expect(expectedPrefix).toBeDefined();
       expect(lead.whatsappRedirectUrl).toContain(expectedPrefix!);
-      expect(decodeURIComponent(lead.whatsappRedirectUrl)).toContain(`[Ref: ${lead.leadCode}]`);
+      const decodedWaText = decodeURIComponent(lead.whatsappRedirectUrl);
+      expect(decodedWaText).toContain(availVehicle.name);
+      expect(decodedWaText).toContain('(2024)');
+      expect(decodedWaText).toContain('Rp 215.000.000');
+      expect(decodedWaText).toContain(`[Ref: ${lead.leadCode}]`);
       expect(lead.vehicleCatalogPrice).toBe('215000000');
 
       const dbLead = await prisma.leadNotification.findUnique({ where: { id: lead.id } });

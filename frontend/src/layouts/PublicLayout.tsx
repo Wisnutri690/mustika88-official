@@ -14,6 +14,7 @@ import {
   BlueprintBackdrop,
   FleetStripeDivider,
 } from '../components/public/BlueprintBackdrop';
+import { ShowroomWhatsappButton } from '../components/public/ShowroomWhatsappButton';
 import { WhatsappLeadModal } from '../components/public/WhatsappLeadModal';
 import {
   PublicSettingsProvider,
@@ -46,7 +47,7 @@ function isSafeHttpUrl(value: string | null | undefined): value is string {
 }
 
 function PublicLayoutShell() {
-  const { settings, openWhatsappLead } = usePublicSettings();
+  const { settings } = usePublicSettings();
   const location = useLocation();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
@@ -148,14 +149,12 @@ function PublicLayoutShell() {
           </nav>
 
           <div className="hidden items-center gap-2 md:flex">
-            <button
-              type="button"
-              onClick={() => openWhatsappLead({ leadSource: 'FLOATING_WA' })}
+            <ShowroomWhatsappButton
               className="inline-flex items-center gap-1.5 rounded-lg bg-[#15803D] px-4 py-2 text-xs font-semibold uppercase tracking-wider text-white transition-colors hover:bg-[#166534]"
             >
               <MessageCircle className="h-3.5 w-3.5" />
-              <span>Hubungi Kami</span>
-            </button>
+              <span>Hubungi WhatsApp</span>
+            </ShowroomWhatsappButton>
           </div>
 
           <button
@@ -246,17 +245,13 @@ function PublicLayoutShell() {
             </nav>
 
             <div className="border-t border-slate-200 p-4">
-              <button
-                type="button"
-                onClick={() => {
-                  setMobileMenuOpen(false);
-                  openWhatsappLead({ leadSource: 'FLOATING_WA' });
-                }}
+              <ShowroomWhatsappButton
+                onClick={() => setMobileMenuOpen(false)}
                 className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[#15803D] px-4 py-3 text-xs font-bold uppercase tracking-wider text-white hover:bg-[#166534]"
               >
                 <MessageCircle className="h-4 w-4" />
-                <span>Konsultasi WhatsApp</span>
-              </button>
+                <span>Hubungi WhatsApp</span>
+              </ShowroomWhatsappButton>
             </div>
           </div>
         </div>
@@ -372,9 +367,9 @@ function PublicLayoutShell() {
                 {settings.officialWhatsappNumber && (
                   <li className="flex items-center gap-2.5">
                     <MessageCircle className="h-4 w-4 shrink-0 text-[#15803D]" />
-                    <span className="font-mono font-medium tabular-nums">
+                    <ShowroomWhatsappButton className="font-mono font-medium tabular-nums text-[#15803D] hover:underline">
                       WA Resmi: {settings.officialWhatsappNumber}
-                    </span>
+                    </ShowroomWhatsappButton>
                   </li>
                 )}
                 {settings.contactPhone && (
@@ -391,8 +386,15 @@ function PublicLayoutShell() {
                     <span className="break-all">{settings.contactEmail}</span>
                   </li>
                 )}
-                {isSafeHttpUrl(settings.googleMapsUrl) && (
-                  <li className="pt-1">
+                <li className="flex flex-wrap items-center gap-3 pt-1">
+                  <ShowroomWhatsappButton
+                    className="inline-flex items-center gap-1.5 rounded-lg bg-[#15803D] px-3 py-1.5 text-[11px] font-bold uppercase tracking-wider text-white transition-colors hover:bg-[#166534]"
+                  >
+                    <MessageCircle className="h-3.5 w-3.5" />
+                    <span>Hubungi WhatsApp</span>
+                  </ShowroomWhatsappButton>
+
+                  {isSafeHttpUrl(settings.googleMapsUrl) && (
                     <a
                       href={settings.googleMapsUrl}
                       target="_blank"
@@ -402,8 +404,8 @@ function PublicLayoutShell() {
                       <span>Buka Petunjuk Arah</span>
                       <ExternalLink className="h-3.5 w-3.5" />
                     </a>
-                  </li>
-                )}
+                  )}
+                </li>
               </ul>
             </div>
 
@@ -446,17 +448,15 @@ function PublicLayoutShell() {
       </footer>
 
       {!isLoginPage && (
-        <button
-          type="button"
-          onClick={() => openWhatsappLead({ leadSource: 'FLOATING_WA' })}
-          aria-label="Konsultasi via WhatsApp"
+        <ShowroomWhatsappButton
+          ariaLabel="Konsultasi via WhatsApp"
           className={`${
             isVehicleDetailPage ? 'hidden lg:inline-flex' : 'inline-flex'
           } fixed bottom-5 right-5 z-30 items-center gap-2 rounded-lg border border-[#14532D] bg-[#15803D] px-4 py-3 text-xs font-bold uppercase tracking-wider text-white shadow-md transition-colors hover:bg-[#166534]`}
         >
           <MessageCircle className="h-4 w-4 shrink-0" />
           <span className="hidden sm:inline">Konsultasi WhatsApp</span>
-        </button>
+        </ShowroomWhatsappButton>
       )}
 
       <WhatsappLeadModal />

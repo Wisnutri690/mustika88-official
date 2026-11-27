@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import { Link, useParams } from 'react-router-dom';
 import { BlueprintBackdrop } from '../../components/public/BlueprintBackdrop';
+import { ShowroomWhatsappButton } from '../../components/public/ShowroomWhatsappButton';
 import { EmptyState } from '../../components/ui/EmptyState';
 import { ErrorAlert } from '../../components/ui/ErrorAlert';
 import { LoadingState } from '../../components/ui/LoadingState';
@@ -205,14 +206,13 @@ export function PublicVehicleDetailPage() {
                   <ArrowLeft className="h-3.5 w-3.5" />
                   <span>Kembali ke Katalog</span>
                 </Link>
-                <button
-                  type="button"
-                  onClick={() => openWhatsappLead({ leadSource: 'WEBSITE_DETAIL' })}
+                <ShowroomWhatsappButton
+                  message="Halo Admin Mustika 88, saya melihat website resmi Mustika 88 dan ingin menanyakan ketersediaan unit truk serupa."
                   className="inline-flex items-center gap-2 rounded-lg bg-[#15803D] px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-white hover:bg-[#166534]"
                 >
                   <MessageCircle className="h-3.5 w-3.5" />
                   <span>Tanya Unit Serupa</span>
-                </button>
+                </ShowroomWhatsappButton>
               </div>
             }
           />

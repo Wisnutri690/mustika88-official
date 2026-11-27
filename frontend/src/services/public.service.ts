@@ -68,12 +68,26 @@ export async function createPublicWhatsappLead(
   return response.data.data;
 }
 
+export const DEFAULT_SHOWROOM_WA_MESSAGE =
+  'Halo Admin Mustika 88, saya melihat website resmi Mustika 88 dan ingin berkonsultasi mengenai ketersediaan unit truk.';
+
 export function normalizeWhatsappDigits(phone: string): string {
   const digits = phone.replace(/\D/g, '');
   if (digits.startsWith('0')) {
     return `62${digits.slice(1)}`;
   }
   return digits;
+}
+
+export function buildShowroomAdminWhatsappUrl(
+  officialWhatsappNumber: string | null | undefined,
+  message: string = DEFAULT_SHOWROOM_WA_MESSAGE
+): string | null {
+  const waDigits = normalizeWhatsappDigits(officialWhatsappNumber ?? '');
+  if (!waDigits) {
+    return null;
+  }
+  return `https://wa.me/${waDigits}?text=${encodeURIComponent(message)}`;
 }
 
 export function buildFallbackWhatsappUrl(
