@@ -289,3 +289,22 @@
   - [PublicLayout.tsx](file:///c:/Mustika88-Marketing-Center/frontend/src/layouts/PublicLayout.tsx), [PublicVehicleCard.tsx](file:///c:/Mustika88-Marketing-Center/frontend/src/components/public/PublicVehicleCard.tsx), [PublicPagination.tsx](file:///c:/Mustika88-Marketing-Center/frontend/src/components/public/PublicPagination.tsx), & [WhatsappLeadModal.tsx](file:///c:/Mustika88-Marketing-Center/frontend/src/components/public/WhatsappLeadModal.tsx): Mengganti styling menjadi *Fleet Ledger* berborder `1px` tajam, tombol WA hijau `#15803D`, `tabular-nums`, dan foto kartu unit bersih tanpa tumpukan badge.
   - [HomePage.tsx](file:///c:/Mustika88-Marketing-Center/frontend/src/pages/public/HomePage.tsx), [PublicCatalogPage.tsx](file:///c:/Mustika88-Marketing-Center/frontend/src/pages/public/PublicCatalogPage.tsx), & [PublicVehicleDetailPage.tsx](file:///c:/Mustika88-Marketing-Center/frontend/src/pages/public/PublicVehicleDetailPage.tsx): Menggunakan Hero terang berbasis blueprint grid (tanpa blok hitam dominan), tabel kategori/prosedur/spesifikasi bersekat garis `1px`, chip filter persegi tajam `#1E3A8A`/`#EA580C`, serta latar blueprint + siluet truk sepanjang scroll.
 - **Validasi:** `npm.cmd --prefix frontend run typecheck` dan `npm.cmd --prefix frontend run build` lulus (`1707 modules transformed`, `dist/assets/index-TS8JqxCd.css 41.11 kB`, `dist/assets/index-D9sP0Ja-.js 529.75 kB`, exit code `0`).
+
+---
+
+## Phase 4 — Revisi Alur WhatsApp Lead: Direct Redirect ke Marketing & Penghapusan Friction `customerPhone` (`feature/official-website`)
+
+**Tanggal:** 2026-11-27  
+**Branch:** `feature/official-website` *(lanjutan dari commit `de38795`)*  
+**Status:** Selesai & Tervalidasi (`42/42` test backend lulus, `typecheck` & `build` frontend lulus; `schema.prisma` dan `package.json` tidak berubah).
+
+- **Backend (`POST /api/public/leads/whatsapp`):**
+  - [lead.service.ts](file:///c:/Mustika88-Marketing-Center/backend/src/services/lead.service.ts): Mengarahkan `whatsappRedirectUrl` langsung ke nomor WhatsApp marketing yang ditugaskan (`marketing.phone`, dinormalisasi untuk `wa.me`), dengan fallback otomatis ke `officialWhatsappNumber` bila nomor marketing kosong atau pada respons `409 NO_ACTIVE_MARKETING` / `MARKETING_NOT_ELIGIBLE`; tetap menjaga `assignedMarketing` dan `GET /api/public/marketings` bebas dari nomor telepon pribadi.
+  - [lead.validator.ts](file:///c:/Mustika88-Marketing-Center/backend/src/validators/lead.validator.ts) & [lead.service.ts](file:///c:/Mustika88-Marketing-Center/backend/src/services/lead.service.ts): Menjadikan `customerPhone` opsional dan menyimpan nilai default aman `"-"` di database saat tidak dikirim (tanpa mengubah `schema.prisma`).
+  - [phase2.marketing-leads.test.ts](file:///c:/Mustika88-Marketing-Center/backend/tests/phase2.marketing-leads.test.ts): Memperbarui skenario integrasi untuk verifikasi redirect per marketing, normalisasi `+62`/spasi/`-`, fallback nomor showroom saat `marketing.phone` kosong, penyimpanan `customerPhone: "-"`, serta inisialisasi `DailySequence` yang aman terhadap lead yang sudah ada di DB.
+- **Frontend:**
+  - [WhatsappLeadModal.tsx](file:///c:/Mustika88-Marketing-Center/frontend/src/components/public/WhatsappLeadModal.tsx) & [public.ts](file:///c:/Mustika88-Marketing-Center/frontend/src/types/public.ts): Menghapus input nomor WhatsApp pengunjung dan menjadikan `customerPhone` opsional pada payload sehingga pengunjung cukup memilih **Hubungi Cepat** atau **Pilih Marketing** lalu klik **Lanjut ke WhatsApp** sambil tetap menjaga guard `Idempotency-Key`.
+  - [NotificationsLogPage.tsx](file:///c:/Mustika88-Marketing-Center/frontend/src/pages/admin/NotificationsLogPage.tsx): Menampilkan label ramah `Tidak dicantumkan (-)` saat `customerPhone` bernilai `"-"`.
+- **Validasi:**
+  - `npm.cmd --prefix backend run typecheck` (exit code `0`) dan `npm.cmd --prefix backend test` (`5 test files`, `42/42` test lulus, exit code `0`).
+  - `npm.cmd --prefix frontend run typecheck` dan `npm.cmd --prefix frontend run build` (`1707 modules transformed`, `dist/assets/index-DGmHnaOv.css 40.98 kB`, `dist/assets/index-C2EfWbIv.js 528.51 kB`, exit code `0`).

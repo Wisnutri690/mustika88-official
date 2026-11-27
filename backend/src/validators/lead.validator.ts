@@ -9,14 +9,28 @@ export const leadIdParamSchema = z.object({
   id: z.string().uuid('Notification ID harus berupa UUID yang valid'),
 });
 
+const optionalCustomerPhoneSchema = z.preprocess(
+  (value) => {
+    if (value === undefined || value === null) {
+      return undefined;
+    }
+    if (typeof value === 'string') {
+      const trimmed = value.trim();
+      return trimmed.length === 0 ? undefined : trimmed;
+    }
+    return value;
+  },
+  z
+    .string()
+    .min(7, 'Nomor telepon customer minimal 7 karakter')
+    .max(25, 'Nomor telepon customer maksimal 25 karakter')
+    .regex(/^[+\d\s()-]+$/, 'Format nomor telepon customer tidak valid')
+    .optional()
+);
+
 export const createWhatsappLeadBodySchema = z
   .object({
-    customerPhone: z
-      .string()
-      .trim()
-      .min(7, 'Nomor telepon customer minimal 7 karakter')
-      .max(25, 'Nomor telepon customer maksimal 25 karakter')
-      .regex(/^[+\d\s()-]+$/, 'Format nomor telepon customer tidak valid'),
+    customerPhone: optionalCustomerPhoneSchema,
     vehicleId: z.string().uuid('Vehicle ID harus berupa UUID yang valid').optional().nullable(),
     assignmentType: z
       .enum(['AUTO_ROUND_ROBIN', 'MANUAL_SELECTION', 'MANUAL'])

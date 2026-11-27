@@ -63,7 +63,7 @@ export type PublicLeadSource =
   | 'FLOATING_WA';
 
 export interface CreatePublicWhatsappLeadPayload {
-  customerPhone: string;
+  customerPhone?: string;
   vehicleId?: string | null;
   assignmentType: PublicAssignmentType;
   marketingId?: string | null;

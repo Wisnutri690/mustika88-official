@@ -402,15 +402,21 @@ describe('Phase 2D — Marketing Management, Settings, Round Robin, DailySequenc
       data: { name: `RR-1 ${suffix}`, phone: '08990001', status: 'ACTIVE', isActive: true, sortOrder: 10 },
     });
     const rrM2 = await prisma.marketing.create({
-      data: { name: `RR-2 ${suffix}`, phone: '08990002', status: 'ACTIVE', isActive: true, sortOrder: 20 },
+      data: { name: `RR-2 ${suffix}`, phone: '+62 899-0002', status: 'ACTIVE', isActive: true, sortOrder: 20 },
     });
     const rrM3 = await prisma.marketing.create({
-      data: { name: `RR-3 ${suffix}`, phone: '08990003', status: 'ACTIVE', isActive: true, sortOrder: 30 },
+      data: { name: `RR-3 ${suffix}`, phone: '0899-0003', status: 'ACTIVE', isActive: true, sortOrder: 30 },
     });
     const rrOffline = await prisma.marketing.create({
       data: { name: `RR-Off ${suffix}`, phone: '08990004', status: 'OFFLINE', isActive: true, sortOrder: 5 },
     });
     createdMarketingIds.push(rrM1.id, rrM2.id, rrM3.id, rrOffline.id);
+
+    const expectedRedirectPrefix = new Map<string, string>([
+      [rrM1.id, 'https://wa.me/628990001?text='],
+      [rrM2.id, 'https://wa.me/628990002?text='],
+      [rrM3.id, 'https://wa.me/628990003?text='],
+    ]);
 
     await prisma.roundRobinState.update({ where: { id: 1 }, data: { lastMarketingId: null } });
 
@@ -442,12 +448,22 @@ describe('Phase 2D — Marketing Management, Settings, Round Robin, DailySequenc
     });
     createdVehicleIds.push(availVehicle.id, draftVehicle.id);
 
-    // Tolak vehicle DRAFT dan manual marketing OFFLINE
+    // Tolak customerPhone tidak valid jika dikirim, vehicle DRAFT, dan manual marketing OFFLINE
+    const invalidPhoneRes = await request(app)
+      .post('/api/public/leads/whatsapp')
+      .set('Idempotency-Key', `idem-bad-phone-${suffix}`)
+      .send({
+        customerPhone: '12',
+        vehicleId: availVehicle.id,
+        assignmentType: 'AUTO_ROUND_ROBIN',
+        leadSource: 'WEBSITE_DETAIL',
+      });
+    expect(invalidPhoneRes.status).toBe(400);
+
     const draftLeadRes = await request(app)
       .post('/api/public/leads/whatsapp')
       .set('Idempotency-Key', `idem-draft-${suffix}`)
       .send({
-        customerPhone: '081200001111',
         vehicleId: draftVehicle.id,
         assignmentType: 'AUTO_ROUND_ROBIN',
         leadSource: 'WEBSITE_DETAIL',
@@ -459,7 +475,6 @@ describe('Phase 2D — Marketing Management, Settings, Round Robin, DailySequenc
       .post('/api/public/leads/whatsapp')
       .set('Idempotency-Key', `idem-offline-mkt-${suffix}`)
       .send({
-        customerPhone: '081200001112',
         vehicleId: availVehicle.id,
         assignmentType: 'MANUAL',
         marketingId: rrOffline.id,
@@ -468,20 +483,34 @@ describe('Phase 2D — Marketing Management, Settings, Round Robin, DailySequenc
     expect(manualOfflineRes.status).toBe(409);
     expect(manualOfflineRes.body.error.code).toBe('MARKETING_NOT_ELIGIBLE');
 
-    // Reset DailySequence hari ini untuk verifikasi format 0001.. lalu uji 6 concurrent requests
+    // Pastikan DailySequence hari ini aman di atas lead yang sudah ada sebelum 6 concurrent requests TANPA customerPhone
     const todayKey = getWibDateKey();
-    await prisma.dailySequence.deleteMany({ where: { dateKey: todayKey } });
+    const existingTodayLeads = await prisma.leadNotification.findMany({
+      where: { leadCode: { startsWith: `LD-${todayKey}-` } },
+      select: { leadCode: true },
+    });
+    let maxExistingSeq = originalDailySeq?.lastSeq ?? 0;
+    for (const row of existingTodayLeads) {
+      const parsedSeq = Number.parseInt(row.leadCode.slice(`LD-${todayKey}-`.length), 10);
+      if (Number.isFinite(parsedSeq) && parsedSeq > maxExistingSeq) {
+        maxExistingSeq = parsedSeq;
+      }
+    }
+    await prisma.dailySequence.upsert({
+      where: { dateKey: todayKey },
+      update: { lastSeq: maxExistingSeq },
+      create: { dateKey: todayKey, lastSeq: maxExistingSeq },
+    });
 
     const concurrentKeys = Array.from({ length: 6 }, (_, i) => `idem-rr-${suffix}-${i}`);
     createdIdempotencyKeys.push(...concurrentKeys);
 
     const responses = await Promise.all(
-      concurrentKeys.map((key, idx) =>
+      concurrentKeys.map((key) =>
         request(app)
           .post('/api/public/leads/whatsapp')
           .set('Idempotency-Key', key)
           .send({
-            customerPhone: `0812999000${idx}`,
             vehicleId: availVehicle.id,
             assignmentType: 'AUTO_ROUND_ROBIN',
             leadSource: 'WEBSITE_DETAIL',
@@ -499,12 +528,17 @@ describe('Phase 2D — Marketing Management, Settings, Round Robin, DailySequenc
       createdLeadIds.push(lead.id);
       leadCodes.add(lead.leadCode);
 
-      // Pastikan phone marketing TIDAK pernah bocor & redirect URL ke 1 nomor WA resmi + [Ref: ...]
+      // Pastikan phone marketing TIDAK pernah bocor & redirect URL mengarah langsung ke nomor WA marketing terkait + [Ref: ...]
       expect(lead.assignedMarketing.phone).toBeUndefined();
       expect(lead.assignedMarketing.id).not.toBe(rrOffline.id);
-      expect(lead.whatsappRedirectUrl).toContain('https://wa.me/6281299998888?text=');
+      const expectedPrefix = expectedRedirectPrefix.get(lead.assignedMarketing.id);
+      expect(expectedPrefix).toBeDefined();
+      expect(lead.whatsappRedirectUrl).toContain(expectedPrefix!);
       expect(decodeURIComponent(lead.whatsappRedirectUrl)).toContain(`[Ref: ${lead.leadCode}]`);
       expect(lead.vehicleCatalogPrice).toBe('215000000');
+
+      const dbLead = await prisma.leadNotification.findUnique({ where: { id: lead.id } });
+      expect(dbLead?.customerPhone).toBe('-');
 
       const prev = counts.get(lead.assignedMarketing.id) ?? 0;
       counts.set(lead.assignedMarketing.id, prev + 1);
@@ -524,21 +558,45 @@ describe('Phase 2D — Marketing Management, Settings, Round Robin, DailySequenc
     expect(counts.get(rrM2.id)).toBe(2);
     expect(counts.get(rrM3.id)).toBe(2);
 
-    // Uji manual selection valid
+    // Uji manual selection valid tanpa customerPhone -> langsung redirect ke nomor WA rrM2 yang dinormalisasi
     const manualKey = `idem-manual-ok-${suffix}`;
     createdIdempotencyKeys.push(manualKey);
     const manualRes = await request(app)
       .post('/api/public/leads/whatsapp')
       .set('Idempotency-Key', manualKey)
       .send({
-        customerPhone: '081277776666',
+        customerPhone: '',
         assignmentType: 'MANUAL_SELECTION',
         marketingId: rrM2.id,
         leadSource: 'FLOATING_WA',
       });
     expect(manualRes.status).toBe(201);
     expect(manualRes.body.data.lead.assignedMarketing.id).toBe(rrM2.id);
+    expect(manualRes.body.data.lead.assignedMarketing.phone).toBeUndefined();
+    expect(manualRes.body.data.lead.whatsappRedirectUrl).toContain('https://wa.me/628990002?text=');
     createdLeadIds.push(manualRes.body.data.lead.id);
+
+    // Uji fallback ke officialWhatsappNumber jika marketing aktif belum memiliki nomor phone
+    const rrNoPhone = await prisma.marketing.create({
+      data: { name: `RR-NoPhone ${suffix}`, phone: null, status: 'ACTIVE', isActive: true, sortOrder: 40 },
+    });
+    createdMarketingIds.push(rrNoPhone.id);
+    const fallbackKey = `idem-fallback-phone-${suffix}`;
+    createdIdempotencyKeys.push(fallbackKey);
+    const fallbackPhoneRes = await request(app)
+      .post('/api/public/leads/whatsapp')
+      .set('Idempotency-Key', fallbackKey)
+      .send({
+        assignmentType: 'MANUAL_SELECTION',
+        marketingId: rrNoPhone.id,
+        leadSource: 'FLOATING_WA',
+      });
+    expect(fallbackPhoneRes.status).toBe(201);
+    expect(fallbackPhoneRes.body.data.lead.whatsappRedirectUrl).toContain(
+      'https://wa.me/6281299998888?text='
+    );
+    createdLeadIds.push(fallbackPhoneRes.body.data.lead.id);
+    await prisma.marketing.update({ where: { id: rrNoPhone.id }, data: { isActive: false } });
 
     // Uji DailySequence uncapped padding: 9999 -> 10000
     await prisma.dailySequence.upsert({
@@ -552,7 +610,6 @@ describe('Phase 2D — Marketing Management, Settings, Round Robin, DailySequenc
       .post('/api/public/leads/whatsapp')
       .set('Idempotency-Key', uncappedKey)
       .send({
-        customerPhone: '081288880000',
         assignmentType: 'AUTO_ROUND_ROBIN',
         leadSource: 'WEBSITE_CATALOG',
       });
@@ -572,7 +629,6 @@ describe('Phase 2D — Marketing Management, Settings, Round Robin, DailySequenc
           .post('/api/public/leads/whatsapp')
           .set('Idempotency-Key', sharedKey)
           .send({
-            customerPhone: '081255554444',
             assignmentType: 'AUTO_ROUND_ROBIN',
             leadSource: 'WEBSITE_CATALOG',
           })
@@ -588,18 +644,21 @@ describe('Phase 2D — Marketing Management, Settings, Round Robin, DailySequenc
     expect(distinctLeadIds.size).toBe(1);
     expect(distinctLeadCodes.size).toBe(1);
 
-    // Sequential replay juga wajib mengembalikan 200 OK & leadCode identik
+    // Sequential replay juga wajib mengembalikan 200 OK, leadCode & redirectUrl identik
     const replayRes = await request(app)
       .post('/api/public/leads/whatsapp')
       .set('Idempotency-Key', sharedKey)
       .send({
-        customerPhone: '081255554444',
         assignmentType: 'AUTO_ROUND_ROBIN',
         leadSource: 'WEBSITE_CATALOG',
       });
     expect(replayRes.status).toBe(200);
     expect(replayRes.body.data.isIdempotentReplay).toBe(true);
     expect(replayRes.body.data.lead.leadCode).toBe([...distinctLeadCodes][0]);
+    expect(replayRes.body.data.lead.whatsappRedirectUrl).toBe(
+      parallelResponses[0].body.data.lead.whatsappRedirectUrl
+    );
+    expect(replayRes.body.data.lead.assignedMarketing.phone).toBeUndefined();
 
     const dbCount = await prisma.leadNotification.count({
       where: { idempotencyKey: sharedKey },

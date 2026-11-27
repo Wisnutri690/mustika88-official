@@ -224,11 +224,21 @@ export function NotificationsLogPage() {
     {
       key: 'customerPhone',
       header: 'Nomor WA Customer',
-      render: (row) => (
-        <span className="font-mono text-xs font-semibold text-slate-800">
-          {row.customerPhone}
-        </span>
-      ),
+      render: (row) => {
+        const value = row.customerPhone?.trim();
+        if (!value || value === '-' || value === 'Tidak dicantumkan') {
+          return (
+            <span className="text-xs italic text-slate-400">
+              Tidak dicantumkan (-)
+            </span>
+          );
+        }
+        return (
+          <span className="font-mono text-xs font-semibold text-slate-800">
+            {value}
+          </span>
+        );
+      },
     },
     {
       key: 'vehicleContext',

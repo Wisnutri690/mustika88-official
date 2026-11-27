@@ -13,7 +13,6 @@ import {
   ExternalLink,
   Loader2,
   MessageCircle,
-  Phone,
   UserCheck,
   Users,
   X,
@@ -78,27 +77,6 @@ function getInitials(name: string): string {
   return `${parts[0][0]}${parts[1][0]}`.toUpperCase();
 }
 
-function validateCustomerPhone(rawValue: string): string | null {
-  const trimmed = rawValue.trim();
-  if (!trimmed) {
-    return 'Nomor WhatsApp Anda wajib diisi.';
-  }
-  if (trimmed.length < 7) {
-    return 'Nomor WhatsApp minimal 7 karakter.';
-  }
-  if (trimmed.length > 25) {
-    return 'Nomor WhatsApp maksimal 25 karakter.';
-  }
-  if (!/^[+\d\s()-]+$/.test(trimmed)) {
-    return 'Gunakan hanya angka, spasi, +, atau tanda hubung (-).';
-  }
-  const digitCount = trimmed.replace(/\D/g, '').length;
-  if (digitCount < 7) {
-    return 'Nomor WhatsApp minimal terdiri dari 7 digit angka.';
-  }
-  return null;
-}
-
 function extractOfficialWhatsappFromErrorDetails(
   details: unknown,
   fallbackNumber: string,
@@ -119,8 +97,6 @@ export function WhatsappLeadModal() {
   const [assignmentType, setAssignmentType] =
     useState<PublicAssignmentType>('AUTO_ROUND_ROBIN');
   const [selectedMarketingId, setSelectedMarketingId] = useState<string>('');
-  const [customerPhone, setCustomerPhone] = useState('');
-  const [phoneError, setPhoneError] = useState<string | null>(null);
   const [marketingFieldError, setMarketingFieldError] = useState<string | null>(
     null,
   );
@@ -172,13 +148,11 @@ export function WhatsappLeadModal() {
     setApiError(null);
     setFallbackNotice(null);
     setSuccessResult(null);
-    setPhoneError(null);
     setMarketingFieldError(null);
 
     if (!whatsappTrigger) {
       setAssignmentType('AUTO_ROUND_ROBIN');
       setSelectedMarketingId('');
-      setCustomerPhone('');
       return;
     }
 
@@ -200,7 +174,6 @@ export function WhatsappLeadModal() {
     whatsappTrigger?.leadSource,
     assignmentType,
     selectedMarketingId,
-    customerPhone,
   ]);
 
   useEffect(() => {
@@ -256,19 +229,13 @@ export function WhatsappLeadModal() {
       return;
     }
 
-    const phoneValidationError = validateCustomerPhone(customerPhone);
-    setPhoneError(phoneValidationError);
-
-    let marketingValidationError: string | null = null;
     if (assignmentType === 'MANUAL_SELECTION' && !selectedMarketingId.trim()) {
-      marketingValidationError =
-        'Silakan pilih salah satu konsultan marketing atau gunakan Hubungi Cepat.';
-    }
-    setMarketingFieldError(marketingValidationError);
-
-    if (phoneValidationError || marketingValidationError) {
+      setMarketingFieldError(
+        'Silakan pilih salah satu konsultan marketing atau gunakan Hubungi Cepat.',
+      );
       return;
     }
+    setMarketingFieldError(null);
 
     if (!idempotencyKeyRef.current) {
       idempotencyKeyRef.current = generateIdempotencyKey();
@@ -282,7 +249,6 @@ export function WhatsappLeadModal() {
     try {
       const response = await createPublicWhatsappLead(
         {
-          customerPhone: customerPhone.trim(),
           vehicleId: whatsappTrigger.vehicleId ?? null,
           assignmentType,
           marketingId:
@@ -320,9 +286,6 @@ export function WhatsappLeadModal() {
           officialWhatsappNumber,
         });
       } else {
-        if (parsed.fieldErrors?.customerPhone?.[0]) {
-          setPhoneError(parsed.fieldErrors.customerPhone[0]);
-        }
         if (parsed.fieldErrors?.marketingId?.[0]) {
           setMarketingFieldError(parsed.fieldErrors.marketingId[0]);
         }
@@ -374,7 +337,7 @@ export function WhatsappLeadModal() {
                 Konsultasi WhatsApp {settings.companyName}
               </h2>
               <p className="truncate font-mono text-[11px] uppercase tracking-wider text-[#1E3A8A]">
-                Terhubung dengan Tim Marketing Resmi
+                Terhubung Langsung dengan Marketing Resmi
               </p>
             </div>
           </div>
@@ -441,8 +404,8 @@ export function WhatsappLeadModal() {
                       {successResult.isIdempotentReplay
                         ? 'Data permintaan sebelumnya digunakan kembali tanpa duplikasi. '
                         : ''}
-                      Anda akan diarahkan ke WhatsApp resmi showroom dengan
-                      referensi konsultan marketing di bawah ini.
+                      Anda langsung diarahkan ke WhatsApp konsultan marketing yang
+                      ditugaskan di bawah ini.
                     </p>
                   </div>
                 </div>
@@ -555,7 +518,7 @@ export function WhatsappLeadModal() {
                         Hubungi Cepat
                       </div>
                       <div className="mt-0.5 text-[11px] leading-snug text-slate-600">
-                        Penugasan otomatis ke marketing aktif berikutnya
+                        Langsung sambungkan ke marketing aktif giliran berikutnya
                       </div>
                     </div>
                   </button>
@@ -625,7 +588,7 @@ export function WhatsappLeadModal() {
                       WhatsApp resmi showroom.
                     </div>
                   ) : (
-                    <div className="max-h-52 divide-y divide-slate-200 overflow-y-auto rounded-sm border border-slate-300 bg-white">
+                    <div className="max-h-56 divide-y divide-slate-200 overflow-y-auto rounded-sm border border-slate-300 bg-white">
                       {marketings.map((marketing) => {
                         const isSelected = selectedMarketingId === marketing.id;
                         return (
@@ -688,48 +651,11 @@ export function WhatsappLeadModal() {
                 </div>
               )}
 
-              {/* Customer WhatsApp Number */}
-              <div>
-                <label
-                  htmlFor="wa-customer-phone"
-                  className="mb-1.5 block font-mono text-[11px] font-semibold uppercase tracking-wider text-[#1E3A8A]"
-                >
-                  Nomor WhatsApp Anda <span className="text-rose-600">*</span>
-                </label>
-                <div className="relative">
-                  <Phone className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-                  <input
-                    id="wa-customer-phone"
-                    type="tel"
-                    inputMode="tel"
-                    autoComplete="tel"
-                    disabled={submitting}
-                    value={customerPhone}
-                    onChange={(event) => {
-                      setCustomerPhone(event.target.value);
-                      if (phoneError) {
-                        setPhoneError(null);
-                      }
-                    }}
-                    placeholder="Contoh: 081234567890"
-                    className={`w-full rounded-sm border py-2.5 pl-10 pr-3.5 font-mono text-sm text-[#0F172A] placeholder:text-slate-400 focus:outline-none focus:ring-1 ${
-                      phoneError
-                        ? 'border-rose-400 bg-rose-50/40 focus:border-rose-500 focus:ring-rose-500'
-                        : 'border-slate-300 bg-white focus:border-[#1E3A8A] focus:ring-[#1E3A8A]'
-                    }`}
-                  />
-                </div>
-                {phoneError ? (
-                  <p className="mt-1 text-xs font-medium text-rose-600">
-                    {phoneError}
-                  </p>
-                ) : (
-                  <p className="mt-1 text-[11px] text-slate-500">
-                    Nomor digunakan untuk kode referensi konsultasi showroom &amp;
-                    koordinasi WhatsApp.
-                  </p>
-                )}
-              </div>
+              <p className="rounded-sm border border-slate-200 bg-[#F8FAFC] px-3 py-2.5 text-[11px] leading-relaxed text-slate-600">
+                Klik <strong>Lanjut ke WhatsApp</strong> untuk langsung membuka
+                ruang obrolan WhatsApp bersama marketing showroom dengan pesan
+                otomatis berisi referensi unit.
+              </p>
 
               {/* 409 Fallback Notice */}
               {fallbackNotice && (

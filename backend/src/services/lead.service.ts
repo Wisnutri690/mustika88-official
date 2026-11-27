@@ -20,6 +20,10 @@ export interface PublicMarketingSummary {
   bio: string | null;
 }
 
+interface InternalMarketingWithPhone extends PublicMarketingSummary {
+  phone: string | null;
+}
+
 export interface PublicWhatsappLeadResponse {
   id: string;
   leadCode: string;
@@ -48,12 +52,22 @@ function normalizeWhatsappDigits(phone: string): string {
   return digits;
 }
 
+function resolveTargetWhatsappNumber(
+  marketingPhone: string | null | undefined,
+  officialWhatsappNumber: string
+): string {
+  if (marketingPhone && normalizeWhatsappDigits(marketingPhone).length > 0) {
+    return marketingPhone;
+  }
+  return officialWhatsappNumber;
+}
+
 export function buildWhatsappRedirectUrl(
-  officialWhatsappNumber: string,
+  targetWhatsappNumber: string,
   leadCode: string,
   vehicleName?: string | null
 ): string {
-  const waDigits = normalizeWhatsappDigits(officialWhatsappNumber);
+  const waDigits = normalizeWhatsappDigits(targetWhatsappNumber);
   const message = vehicleName
     ? `Halo Mustika 88, saya tertarik dengan kendaraan ${vehicleName}. Apakah unit ini masih tersedia? [Ref: ${leadCode}]`
     : `Halo Mustika 88, saya ingin berkonsultasi mengenai kendaraan di Mustika 88. [Ref: ${leadCode}]`;
@@ -77,7 +91,7 @@ function isIdempotencyKeyP2002(err: unknown): boolean {
 
 function serializePublicLead(
   lead: LeadNotification & {
-    marketing?: PublicMarketingSummary | null;
+    marketing?: InternalMarketingWithPhone | null;
     vehicle?: { catalogPrice: { toString(): string } } | null;
   },
   officialWhatsappNumber: string,
@@ -106,6 +120,11 @@ function serializePublicLead(
         }
       : null;
 
+  const redirectTargetNumber = resolveTargetWhatsappNumber(
+    lead.marketing?.phone,
+    officialWhatsappNumber
+  );
+
   return {
     id: lead.id,
     leadCode: lead.leadCode,
@@ -117,7 +136,7 @@ function serializePublicLead(
     vehicleCatalogPrice,
     assignedMarketing,
     whatsappRedirectUrl: buildWhatsappRedirectUrl(
-      officialWhatsappNumber,
+      redirectTargetNumber,
       lead.leadCode,
       lead.vehicleNameSnapshot
     ),
@@ -137,6 +156,7 @@ async function fetchExistingLeadByIdempotencyKey(
           select: {
             id: true,
             name: true,
+            phone: true,
             photoUrl: true,
             bio: true,
           },
@@ -236,7 +256,7 @@ export async function createPublicWhatsappLead(
         vehicleCatalogPrice = formatDecimalToString(vehicle.catalogPrice);
       }
 
-      let selectedMarketing: PublicMarketingSummary;
+      let selectedMarketing: InternalMarketingWithPhone;
 
       if (input.assignmentType === 'MANUAL_SELECTION') {
         const manualMarketing = await tx.marketing.findUnique({
@@ -244,6 +264,7 @@ export async function createPublicWhatsappLead(
           select: {
             id: true,
             name: true,
+            phone: true,
             photoUrl: true,
             bio: true,
             status: true,
@@ -267,6 +288,7 @@ export async function createPublicWhatsappLead(
         selectedMarketing = {
           id: manualMarketing.id,
           name: manualMarketing.name,
+          phone: manualMarketing.phone,
           photoUrl: manualMarketing.photoUrl,
           bio: manualMarketing.bio,
         };
@@ -280,6 +302,7 @@ export async function createPublicWhatsappLead(
           select: {
             id: true,
             name: true,
+            phone: true,
             photoUrl: true,
             bio: true,
             sortOrder: true,
@@ -333,6 +356,7 @@ export async function createPublicWhatsappLead(
         selectedMarketing = {
           id: nextCandidate.id,
           name: nextCandidate.name,
+          phone: nextCandidate.phone,
           photoUrl: nextCandidate.photoUrl,
           bio: nextCandidate.bio,
         };
@@ -353,12 +377,17 @@ export async function createPublicWhatsappLead(
       const sequenceNumber = Number(seqRows[0].lastSeq);
       const leadCode = formatLeadCode(dateKey, sequenceNumber);
 
+      const resolvedCustomerPhone =
+        input.customerPhone && input.customerPhone.trim().length > 0
+          ? input.customerPhone.trim()
+          : '-';
+
       // LeadNotification hanya menyimpan metadata (tanpa isi percakapan WA - PRD Section 8)
       const lead = await tx.leadNotification.create({
         data: {
           leadCode,
           idempotencyKey: trimmedKey,
-          customerPhone: input.customerPhone,
+          customerPhone: resolvedCustomerPhone,
           vehicleId: input.vehicleId ?? null,
           vehicleNameSnapshot,
           marketingId: selectedMarketing.id,
