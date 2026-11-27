@@ -12,9 +12,10 @@ import {
   RotateCcw,
   Search,
   SlidersHorizontal,
-  Sparkles,
+  Tag,
 } from 'lucide-react';
 import { useSearchParams } from 'react-router-dom';
+import { BlueprintBackdrop } from '../../components/public/BlueprintBackdrop';
 import { PublicPagination } from '../../components/public/PublicPagination';
 import { PublicVehicleCard } from '../../components/public/PublicVehicleCard';
 import { EmptyState } from '../../components/ui/EmptyState';
@@ -111,7 +112,6 @@ export function PublicCatalogPage() {
     [setSearchParams],
   );
 
-  // Debounce keyword search -> URL search param
   useEffect(() => {
     const trimmedInput = searchInput.trim();
     if (trimmedInput === urlSearch.trim()) {
@@ -137,7 +137,6 @@ export function PublicCatalogPage() {
     };
   }, [searchInput, urlSearch, updateParams]);
 
-  // Load distinct category choices from active public units once
   useEffect(() => {
     let active = true;
     listPublicVehicles({ limit: 50 })
@@ -155,7 +154,7 @@ export function PublicCatalogPage() {
         setAvailableCategories(unique);
       })
       .catch(() => {
-        // Non-critical enhancement; active category from URL remains usable
+        // Non-critical enhancement; active URL category stays usable
       });
 
     return () => {
@@ -261,35 +260,42 @@ export function PublicCatalogPage() {
   };
 
   return (
-    <div className="bg-slate-50 py-8 sm:py-12">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    <div className="relative min-h-full overflow-hidden bg-blueprint-grid py-8 sm:py-12">
+      <BlueprintBackdrop
+        position="top-right"
+        tag="MUSTIKA 88 // KATALOG INVENTORI"
+      />
+
+      <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         {/* Page Header */}
-        <div className="flex flex-col gap-4 border-b border-slate-200 pb-6 sm:flex-row sm:items-end sm:justify-between">
+        <div className="flex flex-col gap-4 border-b border-slate-300 pb-6 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <span className="text-xs font-bold uppercase tracking-wider text-amber-700">
-              Showroom Inventory
-            </span>
-            <h1 className="mt-1 text-2xl font-extrabold tracking-tight text-slate-950 sm:text-3xl">
+            <div className="border-l-4 border-[#EA580C] pl-3">
+              <span className="font-mono text-xs font-bold uppercase tracking-[0.16em] text-[#1E3A8A]">
+                Showroom Inventory Ledger
+              </span>
+            </div>
+            <h1 className="mt-2 font-display text-3xl font-extrabold uppercase tracking-tight text-[#0F172A] sm:text-4xl">
               Katalog Kendaraan
             </h1>
-            <p className="mt-1.5 text-sm text-slate-600">
-              Temukan unit kendaraan baru dan bekas terkurasi dengan harga
-              transparan dan status terkini.
+            <p className="mt-1 text-sm text-[#334155]">
+              Cari unit kendaraan baru maupun bekas berdasarkan kategori, kondisi,
+              status ketersediaan, dan urutan harga.
             </p>
           </div>
 
           <button
             type="button"
             onClick={() => openWhatsappLead({ leadSource: 'WEBSITE_CATALOG' })}
-            className="inline-flex shrink-0 items-center justify-center gap-2 self-start rounded-xl bg-emerald-600 px-4 py-2.5 text-xs font-semibold text-white shadow-xs transition-colors hover:bg-emerald-700 sm:self-auto"
+            className="inline-flex shrink-0 items-center justify-center gap-2 self-start rounded-sm bg-[#15803D] px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-white transition-colors hover:bg-[#166534] sm:self-auto"
           >
             <MessageCircle className="h-4 w-4" />
             <span>Tanya Rekomendasi Unit</span>
           </button>
         </div>
 
-        {/* Search + Filter Panel */}
-        <div className="mt-6 rounded-2xl border border-slate-200 bg-white p-4 shadow-xs sm:p-5">
+        {/* Search + Filter Toolbar */}
+        <div className="mt-6 rounded-md border border-slate-300 bg-white p-4 sm:p-5">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
             <form
               onSubmit={handleSearchSubmit}
@@ -302,7 +308,7 @@ export function PublicCatalogPage() {
                 onChange={(event) => setSearchInput(event.target.value)}
                 placeholder="Cari merek, model, tahun, atau nama unit..."
                 aria-label="Cari kendaraan"
-                className="w-full rounded-xl border border-slate-300 bg-slate-50 py-2.5 pl-10 pr-4 text-sm text-slate-900 placeholder:text-slate-400 focus:border-amber-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-amber-500/20"
+                className="w-full rounded-sm border border-slate-300 bg-[#F8FAFC] py-2.5 pl-10 pr-4 text-sm text-[#0F172A] placeholder:text-slate-400 focus:border-[#1E3A8A] focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#1E3A8A]"
               />
             </form>
 
@@ -311,12 +317,12 @@ export function PublicCatalogPage() {
                 type="button"
                 onClick={() => setMobileFilterOpen((prev) => !prev)}
                 aria-expanded={mobileFilterOpen}
-                className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 md:hidden"
+                className="inline-flex flex-1 items-center justify-center gap-2 rounded-sm border border-slate-300 bg-white px-3.5 py-2.5 text-xs font-semibold uppercase tracking-wider text-[#334155] hover:border-[#1E3A8A] md:hidden"
               >
                 <SlidersHorizontal className="h-4 w-4" />
-                <span>Filter & Urutkan</span>
+                <span>Filter &amp; Urutkan</span>
                 {activeFilterCount > 0 && (
-                  <span className="rounded-full bg-amber-600 px-1.5 py-0.5 text-[10px] font-bold text-white">
+                  <span className="rounded-sm bg-[#EA580C] px-1.5 py-0.5 font-mono text-[10px] font-bold tabular-nums text-white">
                     {activeFilterCount}
                   </span>
                 )}
@@ -326,7 +332,7 @@ export function PublicCatalogPage() {
                 <button
                   type="button"
                   onClick={handleResetFilters}
-                  className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                  className="inline-flex items-center justify-center gap-1.5 rounded-sm border border-slate-300 bg-white px-3.5 py-2.5 text-xs font-semibold uppercase tracking-wider text-[#334155] hover:border-[#EA580C] hover:text-[#EA580C]"
                 >
                   <RotateCcw className="h-3.5 w-3.5" />
                   <span>Reset</span>
@@ -335,16 +341,15 @@ export function PublicCatalogPage() {
             </div>
           </div>
 
-          {/* Filter Grid (collapsible on mobile, always visible on md+) */}
           <div
-            className={`mt-4 grid grid-cols-1 gap-3 border-t border-slate-100 pt-4 sm:grid-cols-2 lg:grid-cols-5 ${
+            className={`mt-4 grid grid-cols-1 gap-3 border-t border-slate-200 pt-4 sm:grid-cols-2 lg:grid-cols-5 ${
               mobileFilterOpen ? 'grid' : 'hidden md:grid'
             }`}
           >
             <div>
               <label
                 htmlFor="filter-category"
-                className="mb-1 block text-[11px] font-semibold uppercase tracking-wide text-slate-500"
+                className="mb-1 block font-mono text-[11px] font-semibold uppercase tracking-wider text-[#1E3A8A]"
               >
                 Kategori
               </label>
@@ -359,7 +364,7 @@ export function PublicCatalogPage() {
                     next.delete('page');
                   })
                 }
-                className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-medium text-slate-800 focus:border-amber-500 focus:outline-none"
+                className="w-full rounded-sm border border-slate-300 bg-white px-3 py-2 text-xs font-medium text-[#0F172A] focus:border-[#1E3A8A] focus:outline-none"
               >
                 <option value="">Semua Kategori</option>
                 {mergedCategories.map((cat) => (
@@ -373,7 +378,7 @@ export function PublicCatalogPage() {
             <div>
               <label
                 htmlFor="filter-condition"
-                className="mb-1 block text-[11px] font-semibold uppercase tracking-wide text-slate-500"
+                className="mb-1 block font-mono text-[11px] font-semibold uppercase tracking-wider text-[#1E3A8A]"
               >
                 Kondisi
               </label>
@@ -388,7 +393,7 @@ export function PublicCatalogPage() {
                     next.delete('page');
                   })
                 }
-                className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-medium text-slate-800 focus:border-amber-500 focus:outline-none"
+                className="w-full rounded-sm border border-slate-300 bg-white px-3 py-2 text-xs font-medium text-[#0F172A] focus:border-[#1E3A8A] focus:outline-none"
               >
                 <option value="">Semua Kondisi</option>
                 <option value="NEW">Baru (NEW)</option>
@@ -399,7 +404,7 @@ export function PublicCatalogPage() {
             <div>
               <label
                 htmlFor="filter-status"
-                className="mb-1 block text-[11px] font-semibold uppercase tracking-wide text-slate-500"
+                className="mb-1 block font-mono text-[11px] font-semibold uppercase tracking-wider text-[#1E3A8A]"
               >
                 Status Unit
               </label>
@@ -414,9 +419,9 @@ export function PublicCatalogPage() {
                     next.delete('page');
                   })
                 }
-                className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-medium text-slate-800 focus:border-amber-500 focus:outline-none"
+                className="w-full rounded-sm border border-slate-300 bg-white px-3 py-2 text-xs font-medium text-[#0F172A] focus:border-[#1E3A8A] focus:outline-none"
               >
-                <option value="">Tersedia & Booking</option>
+                <option value="">Tersedia &amp; Booking</option>
                 <option value="AVAILABLE">Available (Tersedia)</option>
                 <option value="BOOKING">Booking</option>
               </select>
@@ -425,7 +430,7 @@ export function PublicCatalogPage() {
             <div>
               <label
                 htmlFor="filter-sort"
-                className="mb-1 block text-[11px] font-semibold uppercase tracking-wide text-slate-500"
+                className="mb-1 block font-mono text-[11px] font-semibold uppercase tracking-wider text-[#1E3A8A]"
               >
                 Urutkan
               </label>
@@ -440,7 +445,7 @@ export function PublicCatalogPage() {
                     next.delete('page');
                   })
                 }
-                className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-medium text-slate-800 focus:border-amber-500 focus:outline-none"
+                className="w-full rounded-sm border border-slate-300 bg-white px-3 py-2 text-xs font-medium text-[#0F172A] focus:border-[#1E3A8A] focus:outline-none"
               >
                 <option value="newest">Terbaru Ditambahkan</option>
                 <option value="price_asc">Harga Terendah</option>
@@ -459,23 +464,23 @@ export function PublicCatalogPage() {
                     next.delete('page');
                   })
                 }
-                className={`inline-flex w-full items-center justify-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold transition-colors ${
+                className={`inline-flex w-full items-center justify-center gap-1.5 rounded-sm border px-3 py-2 text-xs font-bold uppercase tracking-wider transition-colors ${
                   urlFeatured
-                    ? 'border-amber-500 bg-amber-50 text-amber-800'
-                    : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-50'
+                    ? 'border-[#EA580C] bg-[#EA580C] text-white'
+                    : 'border-slate-300 bg-white text-[#334155] hover:border-[#EA580C] hover:text-[#EA580C]'
                 }`}
               >
-                <Sparkles className="h-3.5 w-3.5 text-amber-600" />
-                <span>Unit Unggulan Saja</span>
+                <Tag className="h-3.5 w-3.5" />
+                <span>Unit Unggulan</span>
               </button>
             </div>
           </div>
 
           {mergedCategories.length > 0 && (
-            <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-slate-100 pt-3">
-              <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-500">
-                <Filter className="h-3 w-3" />
-                Kategori cepat:
+            <div className="mt-4 flex flex-wrap items-center gap-1.5 border-t border-slate-200 pt-3">
+              <span className="mr-1 inline-flex items-center gap-1 font-mono text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                <Filter className="h-3 w-3 text-[#1E3A8A]" />
+                Kategori:
               </span>
               <button
                 type="button"
@@ -485,10 +490,10 @@ export function PublicCatalogPage() {
                     next.delete('page');
                   })
                 }
-                className={`rounded-full px-3 py-1 text-xs font-medium transition-colors ${
+                className={`rounded-sm border px-2.5 py-1 font-mono text-[11px] font-semibold uppercase transition-colors ${
                   urlCategory === ''
-                    ? 'bg-slate-900 text-white'
-                    : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                    ? 'border-[#1E3A8A] bg-[#1E3A8A] text-white'
+                    : 'border-slate-300 bg-[#F8FAFC] text-[#334155] hover:border-[#1E3A8A]'
                 }`}
               >
                 Semua
@@ -506,10 +511,10 @@ export function PublicCatalogPage() {
                         next.delete('page');
                       })
                     }
-                    className={`rounded-full px-3 py-1 text-xs font-medium transition-colors ${
+                    className={`rounded-sm border px-2.5 py-1 font-mono text-[11px] font-semibold uppercase transition-colors ${
                       active
-                        ? 'bg-amber-600 text-white'
-                        : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                        ? 'border-[#EA580C] bg-[#EA580C] text-white'
+                        : 'border-slate-300 bg-[#F8FAFC] text-[#334155] hover:border-[#1E3A8A]'
                     }`}
                   >
                     {cat}
@@ -520,15 +525,13 @@ export function PublicCatalogPage() {
           )}
         </div>
 
-        {/* Result Count Summary */}
+        {/* Result Count */}
         {!loading && !errorMessage && (
-          <div className="mt-5 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600">
+          <div className="mt-5 flex flex-wrap items-center justify-between gap-2 font-mono text-xs tabular-nums text-[#334155]">
             <div>
-              Ditemukan{' '}
-              <span className="font-bold text-slate-900">
-                {pagination.total}
-              </span>{' '}
-              unit kendaraan sesuai filter Anda.
+              TOTAL HASIL:{' '}
+              <span className="font-bold text-[#0F172A]">{pagination.total}</span>{' '}
+              UNIT
             </div>
           </div>
         )}
@@ -555,7 +558,7 @@ export function PublicCatalogPage() {
                   <button
                     type="button"
                     onClick={handleResetFilters}
-                    className="inline-flex items-center gap-1.5 rounded-xl bg-slate-900 px-4 py-2.5 text-xs font-semibold text-white hover:bg-slate-800"
+                    className="inline-flex items-center gap-1.5 rounded-sm bg-[#1E3A8A] px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-white hover:bg-[#1D4ED8]"
                   >
                     <RotateCcw className="h-3.5 w-3.5" />
                     <span>Reset Semua Filter</span>
@@ -566,7 +569,7 @@ export function PublicCatalogPage() {
                     onClick={() =>
                       openWhatsappLead({ leadSource: 'WEBSITE_CATALOG' })
                     }
-                    className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2.5 text-xs font-semibold text-white hover:bg-emerald-700"
+                    className="inline-flex items-center gap-1.5 rounded-sm bg-[#15803D] px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-white hover:bg-[#166534]"
                   >
                     <MessageCircle className="h-3.5 w-3.5" />
                     <span>Tanya Ketersediaan Stok</span>

@@ -81,35 +81,40 @@ function PublicLayoutShell() {
   );
 
   const navLinkClass = ({ isActive }: { isActive: boolean }) =>
-    `text-sm font-medium transition-colors ${
-      isActive ? 'text-amber-700 font-semibold' : 'text-slate-700 hover:text-slate-950'
+    `border-b-2 py-1 text-xs font-semibold uppercase tracking-wider transition-colors ${
+      isActive
+        ? 'border-[#EA580C] text-[#1E3A8A]'
+        : 'border-transparent text-[#334155] hover:border-slate-300 hover:text-[#1E3A8A]'
     }`;
 
   return (
-    <div className="flex min-h-screen flex-col overflow-x-clip bg-slate-50 text-slate-900">
-      <header className="sticky top-0 z-40 border-b border-slate-200/90 bg-white/95 backdrop-blur">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3.5 sm:px-6 lg:px-8">
-          <Link
-            to="/"
-            className="flex min-w-0 items-center gap-3"
-          >
+    <div className="flex min-h-screen flex-col overflow-x-clip bg-[#F8FAFC] font-sans text-[#0F172A]">
+      {/* Uniform Mustika 88 Signature Top Rule */}
+      <div className="flex h-1 w-full">
+        <div className="w-3/4 bg-[#1E3A8A]" />
+        <div className="w-1/4 bg-[#EA580C]" />
+      </div>
+
+      <header className="sticky top-0 z-40 border-b border-slate-300 bg-white">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
+          <Link to="/" className="flex min-w-0 items-center gap-3">
             {settings.companyLogoUrl ? (
               <img
                 src={settings.companyLogoUrl}
                 alt={settings.companyName}
-                className="h-10 w-10 shrink-0 rounded-xl border border-slate-200 object-cover"
+                className="h-10 w-10 shrink-0 rounded-sm border border-slate-300 object-cover"
               />
             ) : (
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-slate-950 text-xs font-extrabold tracking-tight text-amber-400 shadow-sm">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-sm border border-[#1E3A8A] bg-[#1E3A8A] font-display text-lg font-extrabold tracking-wider text-white">
                 M88
               </div>
             )}
             <div className="min-w-0">
-              <div className="truncate text-sm font-bold tracking-tight text-slate-950 sm:text-base">
+              <div className="truncate font-display text-xl font-bold uppercase tracking-tight text-[#0F172A] sm:text-2xl">
                 {settings.companyName}
               </div>
-              <div className="truncate text-[11px] font-medium text-slate-500">
-                Integrated Showroom
+              <div className="truncate font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-[#1E3A8A]">
+                Commercial Fleet Showroom
               </div>
             </div>
           </Link>
@@ -126,23 +131,23 @@ function PublicLayoutShell() {
             </NavLink>
             <Link
               to="/#tim-marketing"
-              className="text-sm font-medium text-slate-700 transition-colors hover:text-slate-950"
+              className="border-b-2 border-transparent py-1 text-xs font-semibold uppercase tracking-wider text-[#334155] transition-colors hover:border-slate-300 hover:text-[#1E3A8A]"
             >
               Tim Marketing
             </Link>
             <Link
               to="/#lokasi-showroom"
-              className="text-sm font-medium text-slate-700 transition-colors hover:text-slate-950"
+              className="border-b-2 border-transparent py-1 text-xs font-semibold uppercase tracking-wider text-[#334155] transition-colors hover:border-slate-300 hover:text-[#1E3A8A]"
             >
               Lokasi Showroom
             </Link>
           </nav>
 
-          <div className="hidden items-center gap-2.5 md:flex">
+          <div className="hidden items-center gap-2 md:flex">
             <button
               type="button"
               onClick={() => openWhatsappLead({ leadSource: 'FLOATING_WA' })}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-3.5 py-2 text-xs font-semibold text-white shadow-sm transition-colors hover:bg-emerald-700"
+              className="inline-flex items-center gap-1.5 rounded-sm bg-[#15803D] px-3.5 py-2 text-xs font-semibold uppercase tracking-wider text-white transition-colors hover:bg-[#166534]"
             >
               <MessageCircle className="h-3.5 w-3.5" />
               <span>Hubungi Kami</span>
@@ -151,10 +156,10 @@ function PublicLayoutShell() {
             <NavLink
               to="/login"
               className={({ isActive }) =>
-                `inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold transition-colors ${
+                `inline-flex items-center gap-1.5 rounded-sm border px-3 py-2 text-xs font-semibold uppercase tracking-wider transition-colors ${
                   isActive
-                    ? 'border-slate-900 bg-slate-900 text-white'
-                    : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+                    ? 'border-[#1E3A8A] bg-[#1E3A8A] text-white'
+                    : 'border-slate-300 bg-[#F8FAFC] text-[#334155] hover:border-[#1E3A8A] hover:text-[#1E3A8A]'
                 }`
               }
             >
@@ -168,7 +173,7 @@ function PublicLayoutShell() {
             onClick={() => setMobileMenuOpen((prev) => !prev)}
             aria-expanded={mobileMenuOpen}
             aria-label={mobileMenuOpen ? 'Tutup menu navigasi' : 'Buka menu navigasi'}
-            className="inline-flex items-center justify-center rounded-xl border border-slate-200 bg-white p-2 text-slate-700 transition-colors hover:bg-slate-100 md:hidden"
+            className="inline-flex items-center justify-center rounded-sm border border-slate-300 bg-white p-2 text-[#0F172A] transition-colors hover:bg-slate-100 md:hidden"
           >
             {mobileMenuOpen ? (
               <X className="h-5 w-5" />
@@ -187,36 +192,38 @@ function PublicLayoutShell() {
           aria-label="Menu navigasi mobile"
         >
           <div
-            className="fixed inset-0 bg-slate-950/50 backdrop-blur-xs"
+            className="fixed inset-0 bg-[#0F172A]/60"
             onClick={() => setMobileMenuOpen(false)}
           />
-          <div className="fixed inset-y-0 right-0 flex w-72 max-w-[85vw] flex-col bg-white shadow-2xl">
-            <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4">
+          <div className="fixed inset-y-0 right-0 flex w-72 max-w-[85vw] flex-col border-l border-slate-300 bg-white shadow-xl">
+            <div className="flex items-center justify-between border-b border-slate-200 px-5 py-4">
               <div className="min-w-0">
-                <div className="truncate text-sm font-bold text-slate-950">
+                <div className="truncate font-display text-lg font-bold uppercase text-[#0F172A]">
                   {settings.companyName}
                 </div>
-                <div className="text-[11px] text-slate-500">Menu Navigasi</div>
+                <div className="font-mono text-[10px] uppercase tracking-wider text-[#1E3A8A]">
+                  Navigasi Showroom
+                </div>
               </div>
               <button
                 type="button"
                 onClick={() => setMobileMenuOpen(false)}
                 aria-label="Tutup menu"
-                className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 hover:text-slate-900"
+                className="rounded-sm border border-slate-200 p-1.5 text-slate-500 hover:bg-slate-100 hover:text-[#0F172A]"
               >
-                <X className="h-5 w-5" />
+                <X className="h-4 w-4" />
               </button>
             </div>
 
-            <nav className="flex flex-1 flex-col gap-1 p-4">
+            <nav className="flex flex-1 flex-col divide-y divide-slate-200 p-4">
               <NavLink
                 to="/"
                 end
                 className={({ isActive }) =>
-                  `rounded-xl px-3.5 py-2.5 text-sm font-medium ${
+                  `border-l-2 px-3.5 py-3 text-xs font-semibold uppercase tracking-wider ${
                     isActive
-                      ? 'bg-amber-50 font-semibold text-amber-800'
-                      : 'text-slate-700 hover:bg-slate-50'
+                      ? 'border-l-[#EA580C] bg-[#F8FAFC] text-[#1E3A8A]'
+                      : 'border-l-transparent text-[#334155] hover:bg-slate-50'
                   }`
                 }
               >
@@ -225,10 +232,10 @@ function PublicLayoutShell() {
               <NavLink
                 to="/vehicles"
                 className={({ isActive }) =>
-                  `rounded-xl px-3.5 py-2.5 text-sm font-medium ${
+                  `border-l-2 px-3.5 py-3 text-xs font-semibold uppercase tracking-wider ${
                     isActive
-                      ? 'bg-amber-50 font-semibold text-amber-800'
-                      : 'text-slate-700 hover:bg-slate-50'
+                      ? 'border-l-[#EA580C] bg-[#F8FAFC] text-[#1E3A8A]'
+                      : 'border-l-transparent text-[#334155] hover:bg-slate-50'
                   }`
                 }
               >
@@ -236,42 +243,44 @@ function PublicLayoutShell() {
               </NavLink>
               <Link
                 to="/#tim-marketing"
-                className="rounded-xl px-3.5 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50"
+                className="border-l-2 border-l-transparent px-3.5 py-3 text-xs font-semibold uppercase tracking-wider text-[#334155] hover:bg-slate-50"
               >
                 Tim Marketing
               </Link>
               <Link
                 to="/#lokasi-showroom"
-                className="rounded-xl px-3.5 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50"
+                className="border-l-2 border-l-transparent px-3.5 py-3 text-xs font-semibold uppercase tracking-wider text-[#334155] hover:bg-slate-50"
               >
                 Lokasi Showroom
               </Link>
-              <NavLink
-                to="/login"
-                className={({ isActive }) =>
-                  `mt-2 inline-flex items-center gap-2 rounded-xl border px-3.5 py-2.5 text-sm font-medium ${
-                    isActive
-                      ? 'border-slate-900 bg-slate-900 text-white'
-                      : 'border-slate-200 text-slate-700 hover:bg-slate-50'
-                  }`
-                }
-              >
-                <Lock className="h-4 w-4" />
-                <span>Portal Admin</span>
-              </NavLink>
+              <div className="pt-3">
+                <NavLink
+                  to="/login"
+                  className={({ isActive }) =>
+                    `inline-flex w-full items-center gap-2 rounded-sm border px-3.5 py-2.5 text-xs font-semibold uppercase tracking-wider ${
+                      isActive
+                        ? 'border-[#1E3A8A] bg-[#1E3A8A] text-white'
+                        : 'border-slate-300 bg-[#F8FAFC] text-[#334155] hover:border-[#1E3A8A]'
+                    }`
+                  }
+                >
+                  <Lock className="h-4 w-4" />
+                  <span>Portal Admin</span>
+                </NavLink>
+              </div>
             </nav>
 
-            <div className="border-t border-slate-100 p-4">
+            <div className="border-t border-slate-200 p-4">
               <button
                 type="button"
                 onClick={() => {
                   setMobileMenuOpen(false);
                   openWhatsappLead({ leadSource: 'FLOATING_WA' });
                 }}
-                className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-3 text-sm font-semibold text-white hover:bg-emerald-700"
+                className="inline-flex w-full items-center justify-center gap-2 rounded-sm bg-[#15803D] px-4 py-3 text-xs font-bold uppercase tracking-wider text-white hover:bg-[#166534]"
               >
                 <MessageCircle className="h-4 w-4" />
-                <span>Konsultasi via WhatsApp</span>
+                <span>Konsultasi WhatsApp</span>
               </button>
             </div>
           </div>
@@ -282,7 +291,7 @@ function PublicLayoutShell() {
         <Outlet />
       </main>
 
-      <footer className="border-t border-slate-800 bg-slate-950 text-slate-300">
+      <footer className="border-t-4 border-[#1E3A8A] bg-[#F1F5F9] text-[#334155]">
         <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-12">
             <div className="lg:col-span-4">
@@ -291,22 +300,24 @@ function PublicLayoutShell() {
                   <img
                     src={settings.companyLogoUrl}
                     alt={settings.companyName}
-                    className="h-10 w-10 shrink-0 rounded-xl border border-slate-700 object-cover"
+                    className="h-10 w-10 shrink-0 rounded-sm border border-slate-300 bg-white object-cover"
                   />
                 ) : (
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-500 text-xs font-extrabold text-slate-950">
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-sm bg-[#1E3A8A] font-display text-lg font-extrabold tracking-wider text-white">
                     M88
                   </div>
                 )}
                 <div className="min-w-0">
-                  <div className="truncate text-base font-bold text-white">
+                  <div className="truncate font-display text-xl font-bold uppercase tracking-tight text-[#0F172A]">
                     {settings.companyName}
                   </div>
-                  <div className="text-xs text-amber-400">Integrated Showroom</div>
+                  <div className="font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-[#EA580C]">
+                    Official Fleet Showroom
+                  </div>
                 </div>
               </div>
 
-              <p className="mt-4 text-xs leading-relaxed text-slate-400">
+              <p className="mt-4 text-xs leading-relaxed text-slate-600">
                 {settings.companyDescription}
               </p>
 
@@ -318,7 +329,7 @@ function PublicLayoutShell() {
                       href={item.url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 rounded-lg border border-slate-800 bg-slate-900 px-2.5 py-1.5 text-xs font-medium text-slate-300 transition-colors hover:border-amber-500/60 hover:text-white"
+                      className="inline-flex items-center gap-1 rounded-sm border border-slate-300 bg-white px-2.5 py-1.5 font-mono text-[11px] font-semibold uppercase text-[#1E3A8A] transition-colors hover:border-[#1E3A8A] hover:bg-[#1E3A8A] hover:text-white"
                     >
                       <span>{item.label}</span>
                       <ExternalLink className="h-3 w-3" />
@@ -329,19 +340,19 @@ function PublicLayoutShell() {
             </div>
 
             <div className="lg:col-span-2">
-              <h3 className="text-xs font-semibold uppercase tracking-wider text-white">
+              <h3 className="font-mono text-[11px] font-bold uppercase tracking-wider text-[#1E3A8A]">
                 Navigasi
               </h3>
-              <ul className="mt-4 space-y-2.5 text-xs">
+              <ul className="mt-4 space-y-2.5 text-xs font-medium">
                 <li>
-                  <Link to="/" className="text-slate-400 hover:text-amber-400">
+                  <Link to="/" className="text-slate-600 hover:text-[#EA580C]">
                     Beranda
                   </Link>
                 </li>
                 <li>
                   <Link
                     to="/vehicles"
-                    className="text-slate-400 hover:text-amber-400"
+                    className="text-slate-600 hover:text-[#EA580C]"
                   >
                     Katalog Unit
                   </Link>
@@ -349,7 +360,7 @@ function PublicLayoutShell() {
                 <li>
                   <Link
                     to="/#tim-marketing"
-                    className="text-slate-400 hover:text-amber-400"
+                    className="text-slate-600 hover:text-[#EA580C]"
                   >
                     Tim Marketing
                   </Link>
@@ -357,7 +368,7 @@ function PublicLayoutShell() {
                 <li>
                   <Link
                     to="/#lokasi-showroom"
-                    className="text-slate-400 hover:text-amber-400"
+                    className="text-slate-600 hover:text-[#EA580C]"
                   >
                     Lokasi Showroom
                   </Link>
@@ -365,7 +376,7 @@ function PublicLayoutShell() {
                 <li>
                   <Link
                     to="/login"
-                    className="text-slate-400 hover:text-amber-400"
+                    className="text-slate-600 hover:text-[#EA580C]"
                   >
                     Portal Admin
                   </Link>
@@ -374,29 +385,33 @@ function PublicLayoutShell() {
             </div>
 
             <div className="lg:col-span-3">
-              <h3 className="text-xs font-semibold uppercase tracking-wider text-white">
-                Kontak & Alamat Showroom
+              <h3 className="font-mono text-[11px] font-bold uppercase tracking-wider text-[#1E3A8A]">
+                Kontak &amp; Alamat
               </h3>
-              <ul className="mt-4 space-y-3 text-xs text-slate-400">
+              <ul className="mt-4 space-y-3 text-xs text-slate-600">
                 <li className="flex items-start gap-2.5">
-                  <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-amber-400" />
+                  <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#EA580C]" />
                   <span className="leading-relaxed">{settings.showroomAddress}</span>
                 </li>
                 {settings.officialWhatsappNumber && (
                   <li className="flex items-center gap-2.5">
-                    <MessageCircle className="h-4 w-4 shrink-0 text-emerald-400" />
-                    <span>WhatsApp Resmi: {settings.officialWhatsappNumber}</span>
+                    <MessageCircle className="h-4 w-4 shrink-0 text-[#15803D]" />
+                    <span className="font-mono font-medium tabular-nums">
+                      WA Resmi: {settings.officialWhatsappNumber}
+                    </span>
                   </li>
                 )}
                 {settings.contactPhone && (
                   <li className="flex items-center gap-2.5">
-                    <Phone className="h-4 w-4 shrink-0 text-slate-400" />
-                    <span>{settings.contactPhone}</span>
+                    <Phone className="h-4 w-4 shrink-0 text-[#1E3A8A]" />
+                    <span className="font-mono tabular-nums">
+                      {settings.contactPhone}
+                    </span>
                   </li>
                 )}
                 {settings.contactEmail && (
                   <li className="flex items-center gap-2.5">
-                    <Mail className="h-4 w-4 shrink-0 text-slate-400" />
+                    <Mail className="h-4 w-4 shrink-0 text-[#1E3A8A]" />
                     <span className="break-all">{settings.contactEmail}</span>
                   </li>
                 )}
@@ -406,7 +421,7 @@ function PublicLayoutShell() {
                       href={settings.googleMapsUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 font-semibold text-amber-400 hover:text-amber-300"
+                      className="inline-flex items-center gap-1.5 font-semibold text-[#1E3A8A] hover:text-[#EA580C]"
                     >
                       <span>Buka Petunjuk Arah</span>
                       <ExternalLink className="h-3.5 w-3.5" />
@@ -417,20 +432,20 @@ function PublicLayoutShell() {
             </div>
 
             <div className="lg:col-span-3">
-              <h3 className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-white">
-                <Clock className="h-3.5 w-3.5 text-amber-400" />
+              <h3 className="flex items-center gap-2 font-mono text-[11px] font-bold uppercase tracking-wider text-[#1E3A8A]">
+                <Clock className="h-3.5 w-3.5 text-[#EA580C]" />
                 <span>Jam Operasional</span>
               </h3>
-              <dl className="mt-4 space-y-1.5 text-xs">
+              <dl className="mt-4 divide-y divide-slate-300 border-y border-slate-300 bg-white px-3 py-1 text-xs">
                 {OPERATING_DAY_ENTRIES.map((day) => {
                   const hours = settings.operatingHours?.[day.key];
                   return (
                     <div
                       key={day.key}
-                      className="flex items-center justify-between gap-4 border-b border-slate-900 pb-1"
+                      className="flex items-center justify-between gap-4 py-1.5"
                     >
-                      <dt className="text-slate-400">{day.label}</dt>
-                      <dd className="font-medium text-slate-200">
+                      <dt className="font-medium text-slate-600">{day.label}</dt>
+                      <dd className="font-mono font-semibold tabular-nums text-[#0F172A]">
                         {hours || 'Hubungi Showroom'}
                       </dd>
                     </div>
@@ -439,13 +454,17 @@ function PublicLayoutShell() {
               </dl>
             </div>
           </div>
+        </div>
 
-          <div className="mt-10 flex flex-col items-center justify-between gap-2 border-t border-slate-800 pt-6 text-xs text-slate-500 sm:flex-row">
+        <div className="border-t border-slate-300 bg-[#0F172A] px-4 py-4 text-xs text-slate-400 sm:px-6 lg:px-8">
+          <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-2 sm:flex-row">
             <span>
               © {new Date().getFullYear()} {settings.companyName}. Seluruh hak
               cipta dilindungi.
             </span>
-            <span>Official Showroom Website</span>
+            <span className="font-mono text-[11px] uppercase tracking-wider text-slate-300">
+              Mustika 88 Official Website
+            </span>
           </div>
         </div>
       </footer>
@@ -457,9 +476,9 @@ function PublicLayoutShell() {
           aria-label="Konsultasi via WhatsApp"
           className={`${
             isVehicleDetailPage ? 'hidden lg:inline-flex' : 'inline-flex'
-          } fixed bottom-5 right-5 z-30 items-center gap-2 rounded-full bg-emerald-600 px-4 py-3 text-xs font-semibold text-white shadow-lg shadow-emerald-950/30 transition-all hover:scale-105 hover:bg-emerald-700 sm:text-sm`}
+          } fixed bottom-5 right-5 z-30 items-center gap-2 rounded-sm border border-[#14532D] bg-[#15803D] px-4 py-3 text-xs font-bold uppercase tracking-wider text-white shadow-md transition-colors hover:bg-[#166534]`}
         >
-          <MessageCircle className="h-5 w-5 shrink-0" />
+          <MessageCircle className="h-4 w-4 shrink-0" />
           <span className="hidden sm:inline">Konsultasi WhatsApp</span>
         </button>
       )}
