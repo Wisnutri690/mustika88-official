@@ -13,10 +13,10 @@
 .bg-blueprint-grid {
   background-color: #f8fafc;
   background-image:
-    linear-gradient(to right, rgba(30, 58, 138, 0.09) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(30, 58, 138, 0.09) 1px, transparent 1px),
-    linear-gradient(to right, rgba(15, 23, 42, 0.045) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(15, 23, 42, 0.045) 1px, transparent 1px);
+    linear-gradient(to right, rgba(30, 58, 138, 0.1) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(30, 58, 138, 0.1) 1px, transparent 1px),
+    linear-gradient(to right, rgba(15, 23, 42, 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(15, 23, 42, 0.05) 1px, transparent 1px);
   background-size:
     120px 120px,
     120px 120px,
@@ -27,13 +27,41 @@
 .bg-blueprint-grid-white {
   background-color: #ffffff;
   background-image:
-    linear-gradient(to right, rgba(30, 58, 138, 0.075) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(30, 58, 138, 0.075) 1px, transparent 1px),
-    linear-gradient(to right, rgba(15, 23, 42, 0.035) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(15, 23, 42, 0.035) 1px, transparent 1px);
+    linear-gradient(to right, rgba(30, 58, 138, 0.085) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(30, 58, 138, 0.085) 1px, transparent 1px),
+    linear-gradient(to right, rgba(15, 23, 42, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(15, 23, 42, 0.04) 1px, transparent 1px);
   background-size:
     120px 120px,
     120px 120px,
     24px 24px,
     24px 24px;
+}
+
+.bg-fleet-stripes {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    #1e3a8a 0px,
+    #1e3a8a 10px,
+    #1d4ed8 10px,
+    #1d4ed8 16px,
+    #ea580c 16px,
+    #ea580c 26px,
+    #f8fafc 26px,
+    #f8fafc 30px
+  );
+}
+
+.bg-fleet-stripes-subtle {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    rgba(30, 58, 138, 0.08) 0px,
+    rgba(30, 58, 138, 0.08) 12px,
+    transparent 12px,
+    transparent 24px,
+    rgba(234, 88, 12, 0.08) 24px,
+    rgba(234, 88, 12, 0.08) 36px,
+    transparent 36px,
+    transparent 48px
+  );
 }

@@ -264,6 +264,14 @@ export function PublicCatalogPage() {
       <BlueprintBackdrop
         position="top-right"
         tag="MUSTIKA 88 // KATALOG INVENTORI"
+        watermarkText="COMMERCIAL FLEET"
+        variant="cargo-box"
+      />
+      <BlueprintBackdrop
+        position="bottom-left"
+        tag="MUSTIKA 88 // UNIT TERSEDIA"
+        watermarkText="MUSTIKA 88"
+        variant="dump-truck"
       />
 
       <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -271,11 +279,11 @@ export function PublicCatalogPage() {
         <div className="flex flex-col gap-4 border-b border-slate-300 pb-6 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <div className="border-l-4 border-[#EA580C] pl-3">
-              <span className="font-mono text-xs font-bold uppercase tracking-[0.16em] text-[#1E3A8A]">
+              <span className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-[#1E3A8A]">
                 Showroom Inventory Ledger
               </span>
             </div>
-            <h1 className="mt-2 font-display text-3xl font-extrabold uppercase tracking-tight text-[#0F172A] sm:text-4xl">
+            <h1 className="mt-2 font-display text-3xl font-bold uppercase tracking-tight text-[#0F172A] sm:text-4xl">
               Katalog Kendaraan
             </h1>
             <p className="mt-1 text-sm text-[#334155]">
@@ -295,7 +303,13 @@ export function PublicCatalogPage() {
         </div>
 
         {/* Search + Filter Toolbar */}
-        <div className="mt-6 rounded-md border border-slate-300 bg-white p-4 sm:p-5">
+        <div className="mt-6 overflow-hidden rounded-md border border-slate-300 bg-white">
+          <div aria-hidden="true" className="flex h-1 w-full">
+            <div className="w-3/4 bg-[#1E3A8A]" />
+            <div className="w-[12.5%] bg-fleet-stripes" />
+            <div className="w-[12.5%] bg-[#EA580C]" />
+          </div>
+          <div className="p-4 sm:p-5">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
             <form
               onSubmit={handleSearchSubmit}
@@ -523,6 +537,7 @@ export function PublicCatalogPage() {
               })}
             </div>
           )}
+          </div>
         </div>
 
         {/* Result Count */}
@@ -530,7 +545,7 @@ export function PublicCatalogPage() {
           <div className="mt-5 flex flex-wrap items-center justify-between gap-2 font-mono text-xs tabular-nums text-[#334155]">
             <div>
               TOTAL HASIL:{' '}
-              <span className="font-bold text-[#0F172A]">{pagination.total}</span>{' '}
+              <span className="font-semibold text-[#0F172A]">{pagination.total}</span>{' '}
               UNIT
             </div>
           </div>

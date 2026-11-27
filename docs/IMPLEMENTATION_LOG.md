@@ -361,3 +361,19 @@
 - **Validasi:**
   - `npm.cmd --prefix backend run typecheck` (`tsc --noEmit`, exit code `0`) dan `npm.cmd --prefix backend test` (`5 test files`, `44/44` test lulus, exit code `0`).
   - `npm.cmd --prefix frontend run typecheck` (`tsc --noEmit`) dan `npm.cmd --prefix frontend run build` (`1706 modules transformed`, `dist/assets/index-DQ2N-UPC.css 39.77 kB`, `dist/assets/index-DM3aMQHG.js 509.67 kB`, exit code `0`).
+
+---
+
+## Upgrade Visual — Tipografi Otomotif & Latar Truk Publik (`style/automotive-visual-upgrade`)
+
+**Tanggal:** 2026-11-27  
+**Branch:** `style/automotive-visual-upgrade` *(bercabang dari `main` @ `79fdb93`)*  
+**Status:** Selesai & Tervalidasi (`typecheck` & `build` frontend lulus; `backend/`, `schema.prisma`, `package.json`, routing, modal WA lead, dan halaman `/admin/*` tidak berubah).
+
+- **Tipografi & Utilitas CSS ([index.html](file:///c:/Mustika88-Marketing-Center/frontend/index.html), [tailwind.config.ts](file:///c:/Mustika88-Marketing-Center/frontend/tailwind.config.ts), [index.css](file:///c:/Mustika88-Marketing-Center/frontend/src/index.css)):**
+  - Memuat Google Fonts **`Chakra Petch`** (600, 700), **`Plus Jakarta Sans`** (400, 500, 600, 700), dan **`JetBrains Mono`** (500, 600) serta menyelaraskan token `font-display`, `font-sans`, dan `font-mono` (`tabular-nums`).
+  - Memperkuat kontras `.bg-blueprint-grid` / `.bg-blueprint-grid-white` dan menambahkan pola garis diagonal seragam `.bg-fleet-stripes` & `.bg-fleet-stripes-subtle`.
+- **Aksen Truk & Otomotif Berkelanjutan ([BlueprintBackdrop.tsx](file:///c:/Mustika88-Marketing-Center/frontend/src/components/public/BlueprintBackdrop.tsx), [PublicLayout.tsx](file:///c:/Mustika88-Marketing-Center/frontend/src/layouts/PublicLayout.tsx), [HomePage.tsx](file:///c:/Mustika88-Marketing-Center/frontend/src/pages/public/HomePage.tsx), [PublicCatalogPage.tsx](file:///c:/Mustika88-Marketing-Center/frontend/src/pages/public/PublicCatalogPage.tsx), [PublicVehicleDetailPage.tsx](file:///c:/Mustika88-Marketing-Center/frontend/src/pages/public/PublicVehicleDetailPage.tsx), [PublicVehicleCard.tsx](file:///c:/Mustika88-Marketing-Center/frontend/src/components/public/PublicVehicleCard.tsx)):**
+  - Menambahkan `HeroTruckBackdrop` dengan ilustrasi SVG *dump truck* beraksen hidraulik oranye, garis diagonal biru-oranye, *technical grid*, watermark `COMMERCIAL FLEET`, serta *scrim* terang agar teks Hero tetap kontras.
+  - Memperkaya `BlueprintBackdrop` dengan 3 varian siluet truk (`dump-truck`, `cargo-box`, `tractor-head` pada rentang opasitas `0.095–0.135`), watermark `MUSTIKA 88` / `COMMERCIAL FLEET`, serta pemisah `FleetStripeDivider` di seluruh section publik dan header kartu/formulir.
+- **Validasi:** `npm.cmd --prefix frontend run typecheck` (`tsc --noEmit`) dan `npm.cmd --prefix frontend run build` (`vite v6.4.6`, `1706 modules transformed`, `dist/index.html 0.88 kB`, `dist/assets/index-BTNzC_Wn.css 43.75 kB`, `dist/assets/index-DR68Jb46.js 520.51 kB`, exit code `0`).

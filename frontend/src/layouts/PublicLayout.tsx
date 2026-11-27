@@ -10,6 +10,10 @@ import {
   X,
 } from 'lucide-react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
+import {
+  BlueprintBackdrop,
+  FleetStripeDivider,
+} from '../components/public/BlueprintBackdrop';
 import { WhatsappLeadModal } from '../components/public/WhatsappLeadModal';
 import {
   PublicSettingsProvider,
@@ -88,13 +92,14 @@ function PublicLayoutShell() {
 
   return (
     <div className="flex min-h-screen flex-col overflow-x-clip bg-[#F8FAFC] font-sans text-[#0F172A]">
-      {/* Uniform Mustika 88 Signature Top Rule */}
-      <div className="flex h-1 w-full">
-        <div className="w-3/4 bg-[#1E3A8A]" />
-        <div className="w-1/4 bg-[#EA580C]" />
+      {/* Uniform Mustika 88 Signature Fleet Top Rule */}
+      <div aria-hidden="true" className="flex h-1.5 w-full">
+        <div className="w-[70%] bg-[#1E3A8A]" />
+        <div className="w-[15%] bg-fleet-stripes" />
+        <div className="w-[15%] bg-[#EA580C]" />
       </div>
 
-      <header className="sticky top-0 z-40 border-b border-slate-300 bg-white">
+      <header className="sticky top-0 z-40 border-b-2 border-[#1E3A8A] bg-white">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
           <Link to="/" className="flex min-w-0 items-center gap-3">
             {settings.companyLogoUrl ? (
@@ -104,7 +109,7 @@ function PublicLayoutShell() {
                 className="h-10 w-10 shrink-0 rounded-sm border border-slate-300 object-cover"
               />
             ) : (
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-sm border border-[#1E3A8A] bg-[#1E3A8A] font-display text-lg font-extrabold tracking-wider text-white">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-sm border border-[#1E3A8A] border-b-2 border-b-[#EA580C] bg-[#1E3A8A] font-display text-lg font-bold tracking-wider text-white">
                 M88
               </div>
             )}
@@ -261,8 +266,17 @@ function PublicLayoutShell() {
         <Outlet />
       </main>
 
-      <footer className="border-t-4 border-[#1E3A8A] bg-[#F1F5F9] text-[#334155]">
-        <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+      <footer className="relative overflow-hidden bg-blueprint-grid text-[#334155]">
+        <FleetStripeDivider />
+        <BlueprintBackdrop
+          position="bottom-right"
+          tag="MUSTIKA 88 // DEALER RESMI"
+          watermarkText="COMMERCIAL FLEET"
+          variant="tractor-head"
+          density="footer"
+        />
+
+        <div className="relative z-10 mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-12">
             <div className="lg:col-span-4">
               <div className="flex items-center gap-3">
@@ -273,7 +287,7 @@ function PublicLayoutShell() {
                     className="h-10 w-10 shrink-0 rounded-sm border border-slate-300 bg-white object-cover"
                   />
                 ) : (
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-sm bg-[#1E3A8A] font-display text-lg font-extrabold tracking-wider text-white">
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-sm border-b-2 border-[#EA580C] bg-[#1E3A8A] font-display text-lg font-bold tracking-wider text-white">
                     M88
                   </div>
                 )}
@@ -310,7 +324,7 @@ function PublicLayoutShell() {
             </div>
 
             <div className="lg:col-span-2">
-              <h3 className="font-mono text-[11px] font-bold uppercase tracking-wider text-[#1E3A8A]">
+              <h3 className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#1E3A8A]">
                 Navigasi
               </h3>
               <ul className="mt-4 space-y-2.5 text-xs font-medium">
@@ -347,7 +361,7 @@ function PublicLayoutShell() {
             </div>
 
             <div className="lg:col-span-3">
-              <h3 className="font-mono text-[11px] font-bold uppercase tracking-wider text-[#1E3A8A]">
+              <h3 className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#1E3A8A]">
                 Kontak &amp; Alamat
               </h3>
               <ul className="mt-4 space-y-3 text-xs text-slate-600">
@@ -394,11 +408,11 @@ function PublicLayoutShell() {
             </div>
 
             <div className="lg:col-span-3">
-              <h3 className="flex items-center gap-2 font-mono text-[11px] font-bold uppercase tracking-wider text-[#1E3A8A]">
+              <h3 className="flex items-center gap-2 font-mono text-[11px] font-semibold uppercase tracking-wider text-[#1E3A8A]">
                 <Clock className="h-3.5 w-3.5 text-[#EA580C]" />
                 <span>Jam Operasional</span>
               </h3>
-              <dl className="mt-4 divide-y divide-slate-300 border-y border-slate-300 bg-white px-3 py-1 text-xs">
+              <dl className="mt-4 divide-y divide-slate-300 border-y border-slate-300 bg-white/95 px-3 py-1 text-xs">
                 {OPERATING_DAY_ENTRIES.map((day) => {
                   const hours = settings.operatingHours?.[day.key];
                   return (
@@ -418,7 +432,7 @@ function PublicLayoutShell() {
           </div>
         </div>
 
-        <div className="border-t border-slate-300 bg-[#0F172A] px-4 py-4 text-xs text-slate-400 sm:px-6 lg:px-8">
+        <div className="relative z-10 border-t border-slate-300 bg-[#0F172A] px-4 py-4 text-xs text-slate-400 sm:px-6 lg:px-8">
           <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-2 sm:flex-row">
             <span>
               © {new Date().getFullYear()} {settings.companyName}. Seluruh hak

@@ -40,7 +40,14 @@ export function PublicVehicleCard({
   const thumbnailUrl = resolvePrimaryThumbnail(vehicle);
 
   return (
-    <article className="group flex h-full min-w-0 flex-col overflow-hidden rounded-md border border-slate-300 bg-white transition-colors hover:border-[#1E3A8A]">
+    <article className="group flex h-full min-w-0 flex-col overflow-hidden rounded-md border border-slate-300 bg-white transition-all duration-200 hover:-translate-y-0.5 hover:border-[#1E3A8A] hover:shadow-md">
+      {/* Signature Mustika 88 Fleet Livery Top Rule */}
+      <div aria-hidden="true" className="flex h-1 w-full shrink-0">
+        <div className="w-[72%] bg-[#1E3A8A]" />
+        <div className="w-[14%] bg-fleet-stripes" />
+        <div className="w-[14%] bg-[#EA580C]" />
+      </div>
+
       {/* Photography-first frame: minimal single top corner tag only */}
       <Link
         to={detailPath}
@@ -65,7 +72,7 @@ export function PublicVehicleCard({
         <div className="pointer-events-none absolute inset-x-2.5 top-2.5 flex items-start justify-between gap-2">
           <StatusBadge status={vehicle.status} sharp />
           {vehicle.isFeatured && (
-            <span className="rounded-sm bg-[#EA580C] px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-white">
+            <span className="rounded-sm bg-[#EA580C] px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-white">
               UNGGULAN
             </span>
           )}
@@ -93,11 +100,11 @@ export function PublicVehicleCard({
           {vehicle.brand} — {vehicle.model}
         </p>
 
-        <div className="my-3.5 border-l-2 border-[#EA580C] pl-3">
+        <div className="my-3.5 border-l-[3px] border-[#EA580C] bg-[#F8FAFC] py-1.5 pl-3 pr-2">
           <div className="font-mono text-[10px] font-semibold uppercase tracking-wider text-slate-500">
             Harga Katalog
           </div>
-          <div className="font-mono text-lg font-bold tabular-nums tracking-tight text-[#0F172A]">
+          <div className="font-mono text-lg font-semibold tabular-nums tracking-tight text-[#0F172A]">
             {formatRupiah(vehicle.catalogPrice)}
           </div>
         </div>
