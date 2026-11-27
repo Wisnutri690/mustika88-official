@@ -53,14 +53,6 @@ export function HeroTruckBackdrop() {
       <div className="absolute -right-10 top-0 h-full w-24 -skew-x-12 bg-[#1E3A8A]/[0.05] sm:w-36" />
       <div className="absolute right-8 top-0 h-full w-2 -skew-x-12 bg-[#EA580C]/15 sm:right-24 sm:w-3" />
 
-      {/* Minimal showroom header tag & Space Grotesk architectural watermark */}
-      <div className="absolute left-4 top-3 flex items-center gap-2 text-slate-900/40 sm:left-6 lg:left-8">
-        <span className="h-2 w-2 border-l border-t border-[#EA580C]/65" />
-        <span className="font-mono text-[10px] font-medium uppercase tracking-[0.22em]">
-          MUSTIKA 88 // COMMERCIAL TRUCK SHOWROOM
-        </span>
-      </div>
-
       <div className="font-editorial absolute bottom-3 left-4 text-3xl font-bold uppercase text-[#1E3A8A]/[0.045] sm:left-8 sm:text-5xl lg:text-6xl">
         COMMERCIAL FLEET
       </div>

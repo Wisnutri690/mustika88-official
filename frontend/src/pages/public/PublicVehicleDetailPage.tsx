@@ -483,10 +483,10 @@ export function PublicVehicleDetailPage() {
                     01 / LEMBAR TEKNIS
                   </div>
                   <h2 className="mt-1.5 text-[#0F172A]">
-                    <span className="block font-sans text-xs font-medium tracking-normal text-slate-500 sm:text-sm">
+                    <span className="block font-sans text-base font-normal tracking-normal text-slate-600 sm:text-xl">
                       Rincian parameter mesin &amp; bodi —
                     </span>
-                    <span className="font-editorial mt-1 block text-2xl font-bold sm:text-3xl">
+                    <span className="font-editorial mt-1 block text-3xl font-bold sm:text-5xl">
                       Spesifikasi <span className="text-[#1E3A8A]">Utama</span>
                     </span>
                   </h2>
@@ -544,10 +544,10 @@ export function PublicVehicleDetailPage() {
                   02 / CATATAN SHOWROOM
                 </div>
                 <h2 className="mt-1.5 text-[#0F172A]">
-                  <span className="block font-sans text-xs font-medium tracking-normal text-slate-500 sm:text-sm">
+                  <span className="block font-sans text-base font-normal tracking-normal text-slate-600 sm:text-xl">
                     Laporan kelengkapan &amp; inspeksi —
                   </span>
-                  <span className="font-editorial mt-1 block text-2xl font-bold sm:text-3xl">
+                  <span className="font-editorial mt-1 block text-3xl font-bold sm:text-5xl">
                     Kondisi <span className="text-[#EA580C]">Unit</span>
                   </span>
                 </h2>

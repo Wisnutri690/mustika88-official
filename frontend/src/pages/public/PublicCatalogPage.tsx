@@ -280,21 +280,21 @@ export function PublicCatalogPage() {
         <RevealOnScroll initialVisible>
           <div className="grid grid-cols-1 gap-5 border-b border-slate-900/15 pb-6 lg:grid-cols-12 lg:items-end">
             <div className="min-w-0 lg:col-span-7">
-              <div className="font-mono text-xs font-semibold uppercase tracking-[0.18em] text-[#EA580C] tabular-nums">
+              <div className="font-mono text-xs font-medium uppercase tracking-[0.18em] text-[#EA580C] tabular-nums">
                 01 / KATALOG INVENTORI RESMI
               </div>
               <h1 className="mt-2 text-[#0F172A]">
-                <span className="block font-sans text-sm font-medium tracking-normal text-[#334155] sm:text-base">
+                <span className="block font-sans text-base font-normal tracking-normal text-slate-600 sm:text-xl">
                   Telusuri unit tersedia &amp; status booking —
                 </span>
-                <span className="mt-1.5 block font-display text-4xl font-bold tracking-[-0.03em] leading-[0.95] sm:text-6xl lg:text-[64px]">
+                <span className="mt-1 block font-display text-3xl font-bold leading-[0.98] tracking-[-0.03em] sm:text-5xl">
                   Katalog <span className="text-[#1E3A8A]">Kendaraan</span>
                 </span>
               </h1>
             </div>
 
             <div className="flex flex-col items-start gap-3.5 lg:col-span-5 lg:items-end lg:text-right">
-              <p className="max-w-md text-sm leading-relaxed text-[#334155]">
+              <p className="max-w-md font-sans text-sm font-normal leading-relaxed text-slate-600">
                 Cari unit kendaraan baru maupun bekas berdasarkan kategori, kondisi,
                 status ketersediaan, dan urutan harga katalog.
               </p>

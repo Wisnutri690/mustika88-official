@@ -108,22 +108,47 @@ function getInitials(name: string): string {
   return `${parts[0][0]}${parts[1][0]}`.toUpperCase();
 }
 
-function splitKineticHeadline(text: string): { lead: string; accent: string } {
-  const trimmed = text.trim();
-  const words = trimmed.split(/\s+/).filter(Boolean);
-  if (words.length <= 1) {
-    return { lead: '', accent: trimmed };
+function parseHeroHeadline(
+  heroTitle: string,
+  companyName: string,
+): { brandPrefix: string; brandHighlight: string; continuation: string } {
+  const title = heroTitle.trim();
+  const brand = companyName.trim() || 'Mustika 88';
+  const normalizedBrandPattern = brand.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const brandAtStartRegex = new RegExp(
+    `^(mustika\\s*88|${normalizedBrandPattern})\\b([\\s\\-–—:/|•]*)(.*)$`,
+    'i',
+  );
+
+  let brandLine = brand;
+  let continuation = title;
+
+  const startMatch = title.match(brandAtStartRegex);
+  if (startMatch) {
+    brandLine = startMatch[1].trim();
+    const trailing = startMatch[3].trim();
+    continuation = trailing || 'Integrated Showroom';
+  } else if (title.toLowerCase() === brand.toLowerCase() || /^mustika\s*88$/i.test(title)) {
+    brandLine = title;
+    continuation = 'Integrated Showroom';
+  } else if (!title) {
+    brandLine = brand;
+    continuation = 'Integrated Showroom';
   }
-  if (words.length <= 3) {
+
+  const numberAccentMatch = brandLine.match(/^(.*?)\s+(\d+)$/);
+  if (numberAccentMatch) {
     return {
-      lead: words.slice(0, -1).join(' '),
-      accent: words[words.length - 1],
+      brandPrefix: numberAccentMatch[1],
+      brandHighlight: numberAccentMatch[2],
+      continuation,
     };
   }
-  const splitAt = Math.ceil(words.length / 2);
+
   return {
-    lead: words.slice(0, splitAt).join(' '),
-    accent: words.slice(splitAt).join(' '),
+    brandPrefix: '',
+    brandHighlight: brandLine,
+    continuation,
   };
 }
 
@@ -241,7 +266,7 @@ export function HomePage() {
     settings.websiteConfig?.heroTitle?.trim() || settings.companyName;
   const heroSubtitle =
     settings.websiteConfig?.heroSubtitle?.trim() || settings.companyDescription;
-  const heroHeadline = splitKineticHeadline(heroTitle);
+  const heroHeadline = parseHeroHeadline(heroTitle, settings.companyName);
 
   return (
     <div>
@@ -249,30 +274,37 @@ export function HomePage() {
       <section className="relative overflow-hidden border-b border-slate-900/15 bg-white">
         <HeroTruckBackdrop />
 
-        <div className="relative z-10 mx-auto max-w-7xl px-4 pb-14 pt-12 sm:px-6 sm:pb-16 sm:pt-14 lg:px-8 lg:pb-20 lg:pt-16">
+        <div className="relative z-10 mx-auto max-w-7xl px-4 pb-14 pt-10 sm:px-6 sm:pb-16 sm:pt-14 lg:px-8 lg:pb-20 lg:pt-16">
           <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12 lg:gap-10">
             {/* Editorial Headline & Search */}
             <RevealOnScroll initialVisible className="min-w-0 lg:col-span-7">
-              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-900/15 pb-3 font-mono text-[11px] font-semibold uppercase tracking-[0.18em]">
-                <span className="tabular-nums text-[#EA580C]">
-                  00 / OFFICIAL FLEET CATALOG
-                </span>
-                <span className="text-[#1E3A8A]">{settings.companyName}</span>
+              <div className="border-b border-slate-900/15 pb-3 font-mono text-[11px] font-medium uppercase tracking-[0.18em] text-[#EA580C] tabular-nums">
+                00 / OFFICIAL FLEET CATALOG
               </div>
 
-              <h1 className="mt-5 text-[#0F172A]">
-                <span className="block font-sans text-sm font-medium tracking-normal text-[#334155] sm:text-base">
-                  Katalog resmi truk niaga &amp; armada siap kerja —
-                </span>
-                <span className="mt-2 block font-display text-4xl font-bold tracking-[-0.03em] leading-[0.95] sm:text-6xl lg:text-7xl">
-                  {heroHeadline.lead && (
-                    <span className="text-[#0F172A]">{heroHeadline.lead} </span>
+              <h1 className="mt-5 max-w-full text-[#0F172A]">
+                <span className="block break-words font-display text-[3.25rem] font-bold leading-[0.92] tracking-[-0.04em] sm:text-7xl lg:text-[5.5rem]">
+                  {heroHeadline.brandPrefix ? (
+                    <>
+                      <span className="text-[#0F172A]">
+                        {heroHeadline.brandPrefix}{' '}
+                      </span>
+                      <span className="text-[#1E3A8A]">
+                        {heroHeadline.brandHighlight}
+                      </span>
+                    </>
+                  ) : (
+                    <span className="text-[#0F172A]">
+                      {heroHeadline.brandHighlight}
+                    </span>
                   )}
-                  <span className="text-[#1E3A8A]">{heroHeadline.accent}</span>
+                </span>
+                <span className="mt-2.5 block font-display text-xl font-medium leading-tight tracking-[-0.02em] text-[#334155] sm:mt-3 sm:text-3xl lg:text-4xl">
+                  {heroHeadline.continuation}
                 </span>
               </h1>
 
-              <p className="mt-5 max-w-xl text-sm leading-relaxed text-[#334155] sm:text-base">
+              <p className="mt-4 max-w-xl font-sans text-sm font-normal leading-relaxed text-slate-600 sm:mt-5 sm:text-base">
                 {heroSubtitle}
               </p>
 
@@ -421,12 +453,12 @@ export function HomePage() {
                   01 / {isFeaturedFallback ? 'STOK TERSEDIA' : 'STOK PILIHAN'}
                 </div>
                 <h2 className="mt-2 text-[#0F172A]">
-                  <span className="block font-sans text-sm font-medium tracking-normal text-[#334155] sm:text-base">
+                  <span className="block font-sans text-base font-normal tracking-normal text-slate-600 sm:text-xl">
                     {isFeaturedFallback
                       ? 'Koleksi armada masuk terkini —'
                       : 'Pilihan unit operasional terbaik —'}
                   </span>
-                  <span className="mt-1.5 block font-display text-4xl font-bold tracking-[-0.03em] leading-[0.98] sm:text-5xl lg:text-6xl">
+                  <span className="mt-1 block font-display text-3xl font-bold leading-[0.98] tracking-[-0.03em] sm:text-5xl">
                     {isFeaturedFallback ? (
                       <>
                         Stok <span className="text-[#1E3A8A]">Terbaru</span>
@@ -441,7 +473,7 @@ export function HomePage() {
               </div>
 
               <div className="flex flex-col items-start gap-4 lg:col-span-5 lg:items-end lg:text-right">
-                <p className="max-w-md text-sm leading-relaxed text-[#334155]">
+                <p className="max-w-md font-sans text-sm font-normal leading-relaxed text-slate-600">
                   Daftar kendaraan niaga dan operasional yang siap dikonsultasikan
                   transparan bersama konsultan penjualan kami.
                 </p>
@@ -530,17 +562,17 @@ export function HomePage() {
                       02 / KLASIFIKASI ARMADA
                     </div>
                     <h2 className="mt-2 text-[#0F172A]">
-                      <span className="block font-sans text-sm font-medium tracking-normal text-[#334155] sm:text-base">
+                      <span className="block font-sans text-base font-normal tracking-normal text-slate-600 sm:text-xl">
                         Telusuri armada berdasarkan jenis —
                       </span>
-                      <span className="mt-1.5 block font-display text-4xl font-bold tracking-[-0.03em] leading-[0.98] sm:text-5xl">
+                      <span className="mt-1 block font-display text-3xl font-bold leading-[0.98] tracking-[-0.03em] sm:text-5xl">
                         Kategori <span className="text-[#1E3A8A]">Unit</span>
                       </span>
                     </h2>
                   </div>
 
                   <div className="flex flex-col items-start gap-2 lg:col-span-5 lg:items-end lg:text-right">
-                    <p className="max-w-md text-sm text-[#334155]">
+                    <p className="max-w-md font-sans text-sm font-normal text-slate-600">
                       Klasifikasi unit tersusun otomatis sesuai stok aktif showroom.
                     </p>
                     <Link
@@ -604,17 +636,17 @@ export function HomePage() {
                   03 / KEUNGGULAN
                 </div>
                 <h2 className="mt-2 text-[#0F172A]">
-                  <span className="block font-sans text-sm font-medium tracking-normal text-[#334155] sm:text-base">
+                  <span className="block font-sans text-base font-normal tracking-normal text-slate-600 sm:text-xl">
                     Prosedur &amp; transparansi showroom {settings.companyName} —
                   </span>
-                  <span className="mt-1.5 block font-display text-4xl font-bold tracking-[-0.03em] leading-[0.98] sm:text-5xl lg:text-6xl">
+                  <span className="mt-1 block font-display text-3xl font-bold leading-[0.98] tracking-[-0.03em] sm:text-5xl">
                     Standar <span className="text-[#1E3A8A]">Layanan</span>
                   </span>
                 </h2>
               </div>
 
               <div className="lg:col-span-5 lg:text-right">
-                <p className="max-w-md text-sm leading-relaxed text-[#334155] lg:ml-auto">
+                <p className="max-w-md font-sans text-sm font-normal leading-relaxed text-slate-600 lg:ml-auto">
                   Informasi unit yang jujur dan terstruktur untuk membantu keputusan
                   pengadaan armada usaha maupun kendaraan operasional Anda.
                 </p>
@@ -645,7 +677,7 @@ export function HomePage() {
                     <h3 className="font-editorial mt-3 text-xl font-bold text-[#1E3A8A]">
                       {item.title}
                     </h3>
-                    <p className="mt-2 text-xs leading-relaxed text-[#334155]">
+                    <p className="mt-2 font-sans text-xs font-normal leading-relaxed text-slate-600">
                       {item.description}
                     </p>
                   </div>
@@ -678,17 +710,17 @@ export function HomePage() {
                   04 / TIM MARKETING
                 </div>
                 <h2 className="mt-2 text-[#0F172A]">
-                  <span className="block font-sans text-sm font-medium tracking-normal text-[#334155] sm:text-base">
+                  <span className="block font-sans text-base font-normal tracking-normal text-slate-600 sm:text-xl">
                     Konsultasi pengadaan unit langsung bersama —
                   </span>
-                  <span className="mt-1.5 block font-display text-4xl font-bold tracking-[-0.03em] leading-[0.98] sm:text-5xl lg:text-6xl">
+                  <span className="mt-1 block font-display text-3xl font-bold leading-[0.98] tracking-[-0.03em] sm:text-5xl">
                     Konsultan <span className="text-[#EA580C]">Resmi</span>
                   </span>
                 </h2>
               </div>
 
               <div className="flex flex-col items-start gap-3 lg:col-span-5 lg:items-end lg:text-right">
-                <p className="max-w-md text-sm leading-relaxed text-[#334155]">
+                <p className="max-w-md font-sans text-sm font-normal leading-relaxed text-slate-600">
                   Pilih konsultan yang ingin Anda hubungi atau gunakan mode Hubungi
                   Cepat di jendela WhatsApp.
                 </p>
@@ -780,7 +812,7 @@ export function HomePage() {
                             </div>
                           </div>
 
-                          <p className="mt-4 flex-1 text-xs leading-relaxed text-[#334155]">
+                          <p className="mt-4 flex-1 font-sans text-xs font-normal leading-relaxed text-slate-600">
                             {marketing.bio?.trim() ||
                               `Konsultan penjualan resmi ${settings.companyName} yang siap membantu pengecekan kondisi unit dan penawaran resmi showroom.`}
                           </p>
@@ -832,17 +864,17 @@ export function HomePage() {
                   05 / LOKASI SHOWROOM
                 </div>
                 <h2 className="mt-2 text-[#0F172A]">
-                  <span className="block font-sans text-sm font-medium tracking-normal text-[#334155] sm:text-base">
+                  <span className="block font-sans text-base font-normal tracking-normal text-slate-600 sm:text-xl">
                     Survei fisik, cek dokumen, &amp; uji unit langsung di —
                   </span>
-                  <span className="mt-1.5 block font-display text-4xl font-bold tracking-[-0.03em] leading-[0.98] sm:text-5xl lg:text-6xl">
+                  <span className="mt-1 block font-display text-3xl font-bold leading-[0.98] tracking-[-0.03em] sm:text-5xl">
                     Showroom <span className="text-[#1E3A8A]">Resmi</span>
                   </span>
                 </h2>
               </div>
 
               <div className="lg:col-span-5 lg:text-right">
-                <p className="max-w-md text-sm leading-relaxed text-[#334155] lg:ml-auto">
+                <p className="max-w-md font-sans text-sm font-normal leading-relaxed text-slate-600 lg:ml-auto">
                   Jadwalkan kunjungan bersama konsultan kami sesuai jam operasional
                   showroom di bawah ini.
                 </p>

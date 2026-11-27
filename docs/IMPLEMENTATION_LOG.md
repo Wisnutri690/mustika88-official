@@ -446,3 +446,20 @@
   - Memperbarui [PublicVehicleCard.tsx](file:///c:/Mustika88-Marketing-Center/frontend/src/components/public/PublicVehicleCard.tsx) sehingga foto unit bersih tanpa badge menumpuk di atas foto, disertai judul `Space Grotesk`, kisi hairline spesifikasi, dan blok harga `JetBrains Mono` (`tabular-nums`).
 - **Validasi:**
   - `npm.cmd --prefix frontend run typecheck` (`tsc --noEmit`, exit code `0`) dan `npm.cmd --prefix frontend run build` (`vite v6.4.6`, `1708 modules transformed`, `dist/index.html 0.88 kB`, `dist/assets/index-CNKO-DIz.css 48.96 kB`, `dist/assets/index-D5YniCUh.js 525.08 kB`, exit code `0`).
+
+---
+
+## Penekanan Skala Hero "Mustika 88" & Kontras Bobot Font (`style/automotive-visual-upgrade`)
+
+**Tanggal:** 2026-11-27  
+**Branch:** `style/automotive-visual-upgrade` *(lanjutan dari commit `6b448c8`)*  
+**Status:** Selesai & Tervalidasi (`typecheck` & `build` frontend lulus; `backend/`, `schema.prisma`, `package.json`, `vite.config.ts`, dan `/admin/*` tidak berubah).
+
+- **Hero Focal Point "Mustika 88" ([HomePage.tsx](file:///c:/Mustika88-Marketing-Center/frontend/src/pages/public/HomePage.tsx), [BlueprintBackdrop.tsx](file:///c:/Mustika88-Marketing-Center/frontend/src/components/public/BlueprintBackdrop.tsx)):**
+  - Memisahkan judul hero melalui `parseHeroHeadline` sehingga **`Mustika 88`** tampil pada baris tersendiri berukuran `text-[3.25rem] sm:text-7xl lg:text-[5.5rem]`, `font-display font-bold` (`700`), `leading-[0.92]`, `tracking-[-0.04em]` dengan aksen `#1E3A8A` pada angka `88`, sedangkan lanjutan judul tampil di baris bawah dengan `text-xl sm:text-3xl lg:text-4xl font-medium`.
+  - Menghapus duplikasi label mikro pada area atas Hero sehingga tersisa satu baris ringkas `00 / OFFICIAL FLEET CATALOG` serta deskripsi `font-sans font-normal text-slate-600`, dengan proteksi anti-overflow `375px`.
+- **Bobot Font & Hierarki Seksi ([index.html](file:///c:/Mustika88-Marketing-Center/frontend/index.html), [HomePage.tsx](file:///c:/Mustika88-Marketing-Center/frontend/src/pages/public/HomePage.tsx), [PublicCatalogPage.tsx](file:///c:/Mustika88-Marketing-Center/frontend/src/pages/public/PublicCatalogPage.tsx), [PublicVehicleDetailPage.tsx](file:///c:/Mustika88-Marketing-Center/frontend/src/pages/public/PublicVehicleDetailPage.tsx)):**
+  - Memuat bobot Google Fonts **`Space Grotesk`** (`400;500;600;700`) bersama `Plus Jakarta Sans` (`400;500;600;700`) dan `JetBrains Mono` (`500;600`).
+  - Menyeragamkan judul seksi dengan sub-frasa `text-base sm:text-xl font-normal` dan kata kunci display `font-display font-bold text-3xl sm:text-5xl`.
+- **Validasi:**
+  - `npm.cmd --prefix frontend run typecheck` (`tsc --noEmit`, exit code `0`) dan `npm.cmd --prefix frontend run build` (`vite v6.4.6`, `1708 modules transformed`, `dist/index.html 0.89 kB`, `dist/assets/index-DW-agx5Y.css 49.07 kB`, `dist/assets/index-BIHil93V.js 525.15 kB`, exit code `0`).
