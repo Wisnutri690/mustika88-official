@@ -1,0 +1,672 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  ArrowLeft,
+  CarFront,
+  ChevronRight,
+  ExternalLink,
+  Image as ImageIcon,
+  MapPin,
+  MessageCircle,
+  PlayCircle,
+} from 'lucide-react';
+import { Link, useParams } from 'react-router-dom';
+import { BlueprintBackdrop } from '../../components/public/BlueprintBackdrop';
+import { EmptyState } from '../../components/ui/EmptyState';
+import { ErrorAlert } from '../../components/ui/ErrorAlert';
+import { LoadingState } from '../../components/ui/LoadingState';
+import { StatusBadge } from '../../components/ui/StatusBadge';
+import { usePublicSettings } from '../../contexts/PublicSettingsContext';
+import { extractApiError } from '../../services/api';
+import {
+  extractSafeVideoEmbedUrl,
+  getPublicVehicleByIdOrSlug,
+} from '../../services/public.service';
+import type { VehicleMediaItem } from '../../types/media';
+import type { PublicVehicleItem } from '../../types/public';
+import { formatRupiah } from '../../utils/formatRupiah';
+
+function isSafeHttpUrl(value: string | null | undefined): value is string {
+  if (!value) {
+    return false;
+  }
+  const trimmed = value.trim();
+  return trimmed.startsWith('https://') || trimmed.startsWith('http://');
+}
+
+function formatSpecLabel(key: string): string {
+  return key
+    .replace(/([a-z0-9])([A-Z])/g, '$1 $2')
+    .replace(/[_-]+/g, ' ')
+    .replace(/\b\w/g, (char) => char.toUpperCase());
+}
+
+function formatSpecValue(value: unknown): string {
+  if (value === null || value === undefined || value === '') {
+    return '-';
+  }
+  if (typeof value === 'boolean') {
+    return value ? 'Ya' : 'Tidak';
+  }
+  if (Array.isArray(value)) {
+    return value.map((entry) => String(entry)).join(', ');
+  }
+  if (typeof value === 'object') {
+    return JSON.stringify(value);
+  }
+  return String(value);
+}
+
+export function PublicVehicleDetailPage() {
+  const { idOrSlug = '' } = useParams<{ idOrSlug: string }>();
+  const { settings, openWhatsappLead } = usePublicSettings();
+
+  const [vehicle, setVehicle] = useState<PublicVehicleItem | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [notFound, setNotFound] = useState(false);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+
+  const [activeMediaTab, setActiveMediaTab] = useState<'photos' | 'videos'>(
+    'photos',
+  );
+  const [selectedImageIndex, setSelectedImageIndex] = useState(0);
+  const [selectedVideoIndex, setSelectedVideoIndex] = useState(0);
+
+  const requestIdRef = useRef(0);
+
+  const fetchVehicle = useCallback(async () => {
+    if (!idOrSlug.trim()) {
+      setNotFound(true);
+      setLoading(false);
+      return;
+    }
+
+    const requestId = ++requestIdRef.current;
+    setLoading(true);
+    setNotFound(false);
+    setErrorMessage(null);
+
+    try {
+      const detail = await getPublicVehicleByIdOrSlug(idOrSlug);
+      if (requestId !== requestIdRef.current) {
+        return;
+      }
+      setVehicle(detail);
+      setSelectedImageIndex(0);
+      setSelectedVideoIndex(0);
+      setActiveMediaTab('photos');
+    } catch (error) {
+      if (requestId !== requestIdRef.current) {
+        return;
+      }
+      const parsed = extractApiError(error);
+      setVehicle(null);
+      if (parsed.status === 404 || parsed.code === 'VEHICLE_NOT_FOUND') {
+        setNotFound(true);
+      } else {
+        setErrorMessage(parsed.message);
+      }
+    } finally {
+      if (requestId === requestIdRef.current) {
+        setLoading(false);
+      }
+    }
+  }, [idOrSlug]);
+
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    void fetchVehicle();
+  }, [fetchVehicle]);
+
+  const photoItems = useMemo<
+    Array<{ id: string; url: string; isPrimary: boolean }>
+  >(() => {
+    if (!vehicle) {
+      return [];
+    }
+    const images = (vehicle.media ?? [])
+      .filter((item): item is VehicleMediaItem => item.type === 'IMAGE')
+      .slice()
+      .sort((a, b) => {
+        if (a.isPrimary !== b.isPrimary) {
+          return a.isPrimary ? -1 : 1;
+        }
+        return a.sortOrder - b.sortOrder;
+      })
+      .map((item) => ({
+        id: item.id,
+        url: item.url,
+        isPrimary: item.isPrimary,
+      }));
+
+    if (images.length === 0 && vehicle.primaryImageUrl) {
+      return [
+        {
+          id: 'primary-fallback',
+          url: vehicle.primaryImageUrl,
+          isPrimary: true,
+        },
+      ];
+    }
+    return images;
+  }, [vehicle]);
+
+  const videoItems = useMemo<VehicleMediaItem[]>(() => {
+    if (!vehicle) {
+      return [];
+    }
+    return (vehicle.media ?? [])
+      .filter((item) => item.type === 'VIDEO')
+      .slice()
+      .sort((a, b) => a.sortOrder - b.sortOrder);
+  }, [vehicle]);
+
+  const specificationEntries = useMemo(() => {
+    if (!vehicle?.specifications || typeof vehicle.specifications !== 'object') {
+      return [];
+    }
+    return Object.entries(vehicle.specifications).filter(
+      ([, value]) => value !== null && value !== undefined && value !== '',
+    );
+  }, [vehicle]);
+
+  const activePhoto = photoItems[selectedImageIndex] ?? photoItems[0] ?? null;
+  const activeVideo = videoItems[selectedVideoIndex] ?? videoItems[0] ?? null;
+  const activeVideoEmbedUrl = activeVideo
+    ? extractSafeVideoEmbedUrl(activeVideo.url)
+    : null;
+
+  if (loading) {
+    return (
+      <div className="bg-blueprint-grid py-10">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <LoadingState
+            message="Memuat informasi detail kendaraan..."
+            variant="card"
+          />
+        </div>
+      </div>
+    );
+  }
+
+  if (notFound) {
+    return (
+      <div className="bg-blueprint-grid py-12">
+        <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
+          <EmptyState
+            icon={<CarFront className="h-6 w-6" />}
+            title="Unit Kendaraan Tidak Ditemukan"
+            description="Unit yang Anda cari mungkin sudah terjual, diarsipkan, atau tautan yang dibuka sudah tidak tersedia di katalog publik."
+            action={
+              <div className="flex flex-wrap items-center justify-center gap-3">
+                <Link
+                  to="/vehicles"
+                  className="inline-flex items-center gap-2 rounded-sm bg-[#1E3A8A] px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-white hover:bg-[#1D4ED8]"
+                >
+                  <ArrowLeft className="h-3.5 w-3.5" />
+                  <span>Kembali ke Katalog</span>
+                </Link>
+                <button
+                  type="button"
+                  onClick={() => openWhatsappLead({ leadSource: 'WEBSITE_DETAIL' })}
+                  className="inline-flex items-center gap-2 rounded-sm bg-[#15803D] px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-white hover:bg-[#166534]"
+                >
+                  <MessageCircle className="h-3.5 w-3.5" />
+                  <span>Tanya Unit Serupa</span>
+                </button>
+              </div>
+            }
+          />
+        </div>
+      </div>
+    );
+  }
+
+  if (errorMessage || !vehicle) {
+    return (
+      <div className="bg-blueprint-grid py-12">
+        <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
+          <ErrorAlert
+            title="Gagal Memuat Detail Kendaraan"
+            message={errorMessage ?? 'Data unit gagal dimuat.'}
+            onRetry={() => void fetchVehicle()}
+          />
+        </div>
+      </div>
+    );
+  }
+
+  const primaryUnitImageUrl =
+    photoItems[0]?.url ?? vehicle.primaryImageUrl ?? null;
+
+  const coreSpecs = [
+    { label: 'Merek', value: vehicle.brand, numeric: false },
+    { label: 'Model', value: vehicle.model, numeric: false },
+    { label: 'Tahun', value: String(vehicle.year), numeric: true },
+    { label: 'Kategori', value: vehicle.category, numeric: false },
+    { label: 'Transmisi', value: vehicle.transmission || '-', numeric: false },
+    { label: 'Bahan Bakar', value: vehicle.fuelType || '-', numeric: false },
+    {
+      label: 'Kilometer',
+      value:
+        vehicle.mileage !== null && vehicle.mileage !== undefined
+          ? `${vehicle.mileage.toLocaleString('id-ID')} km`
+          : '-',
+      numeric: true,
+    },
+    { label: 'Warna', value: vehicle.color || '-', numeric: false },
+    {
+      label: 'Kapasitas Mesin',
+      value: vehicle.engineCapacity || '-',
+      numeric: true,
+    },
+  ];
+
+  return (
+    <div className="relative overflow-hidden bg-blueprint-grid pb-24 pt-6 sm:pb-14 sm:pt-8">
+      <BlueprintBackdrop
+        position="bottom-right"
+        tag="MUSTIKA 88 // LEMBAR SPESIFIKASI"
+      />
+
+      <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        {/* Breadcrumb */}
+        <nav
+          aria-label="Breadcrumb"
+          className="mb-6 flex flex-wrap items-center gap-1.5 font-mono text-xs text-slate-500"
+        >
+          <Link to="/" className="hover:text-[#1E3A8A]">
+            Beranda
+          </Link>
+          <ChevronRight className="h-3.5 w-3.5 shrink-0" />
+          <Link to="/vehicles" className="hover:text-[#1E3A8A]">
+            Katalog Unit
+          </Link>
+          <ChevronRight className="h-3.5 w-3.5 shrink-0" />
+          <span className="truncate font-semibold text-[#0F172A]">
+            {vehicle.name}
+          </span>
+        </nav>
+
+        <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
+          {/* Left Column: Media Gallery + Specs Ledger + Description */}
+          <div className="min-w-0 space-y-6 lg:col-span-7">
+            <div className="overflow-hidden rounded-md border border-slate-300 bg-white">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 bg-[#F8FAFC] px-4 py-3 sm:px-5">
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setActiveMediaTab('photos')}
+                    className={`inline-flex items-center gap-1.5 rounded-sm border px-3 py-1.5 font-mono text-xs font-semibold uppercase tracking-wider transition-colors ${
+                      activeMediaTab === 'photos'
+                        ? 'border-[#1E3A8A] bg-[#1E3A8A] text-white'
+                        : 'border-slate-300 bg-white text-[#334155] hover:border-[#1E3A8A]'
+                    }`}
+                  >
+                    <ImageIcon className="h-3.5 w-3.5" />
+                    <span className="tabular-nums">
+                      Foto Unit ({photoItems.length})
+                    </span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => setActiveMediaTab('videos')}
+                    className={`inline-flex items-center gap-1.5 rounded-sm border px-3 py-1.5 font-mono text-xs font-semibold uppercase tracking-wider transition-colors ${
+                      activeMediaTab === 'videos'
+                        ? 'border-[#1E3A8A] bg-[#1E3A8A] text-white'
+                        : 'border-slate-300 bg-white text-[#334155] hover:border-[#1E3A8A]'
+                    }`}
+                  >
+                    <PlayCircle className="h-3.5 w-3.5" />
+                    <span className="tabular-nums">
+                      Video ({videoItems.length})
+                    </span>
+                  </button>
+                </div>
+
+                <Link
+                  to="/vehicles"
+                  className="inline-flex items-center gap-1 font-mono text-xs font-semibold uppercase tracking-wider text-slate-500 hover:text-[#1E3A8A]"
+                >
+                  <ArrowLeft className="h-3.5 w-3.5" />
+                  <span>Katalog</span>
+                </Link>
+              </div>
+
+              {activeMediaTab === 'photos' ? (
+                <div className="p-4 sm:p-5">
+                  <div className="aspect-[16/10] overflow-hidden rounded-sm border border-slate-200 bg-slate-100">
+                    {activePhoto ? (
+                      <img
+                        src={activePhoto.url}
+                        alt={vehicle.name}
+                        className="h-full w-full object-cover"
+                      />
+                    ) : (
+                      <div className="flex h-full w-full flex-col items-center justify-center gap-2 text-slate-400">
+                        <CarFront className="h-12 w-12" />
+                        <span className="font-mono text-xs uppercase text-slate-500">
+                          Foto unit belum tersedia
+                        </span>
+                      </div>
+                    )}
+                  </div>
+
+                  {photoItems.length > 1 && (
+                    <div className="mt-3 grid grid-cols-4 gap-2 sm:grid-cols-6">
+                      {photoItems.map((photo, index) => {
+                        const selected = index === selectedImageIndex;
+                        return (
+                          <button
+                            key={photo.id}
+                            type="button"
+                            onClick={() => setSelectedImageIndex(index)}
+                            aria-label={`Lihat foto ${index + 1}`}
+                            className={`aspect-[4/3] overflow-hidden rounded-sm border-2 transition-all ${
+                              selected
+                                ? 'border-[#EA580C]'
+                                : 'border-slate-200 opacity-75 hover:border-[#1E3A8A] hover:opacity-100'
+                            }`}
+                          >
+                            <img
+                              src={photo.url}
+                              alt={`${vehicle.name} foto ${index + 1}`}
+                              className="h-full w-full object-cover"
+                            />
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+              ) : (
+                <div className="p-4 sm:p-5">
+                  {videoItems.length === 0 ? (
+                    <div className="flex aspect-video flex-col items-center justify-center rounded-sm border border-dashed border-slate-300 bg-[#F8FAFC] p-6 text-center">
+                      <PlayCircle className="h-10 w-10 text-slate-400" />
+                      <p className="mt-2 text-sm font-bold text-[#0F172A]">
+                        Belum Ada Video Unit
+                      </p>
+                      <p className="mt-1 text-xs text-slate-500">
+                        Anda dapat meminta video walkaround unit langsung melalui
+                        WhatsApp tim marketing kami.
+                      </p>
+                    </div>
+                  ) : (
+                    <>
+                      <div className="aspect-video overflow-hidden rounded-sm border border-slate-300 bg-[#0F172A]">
+                        {activeVideoEmbedUrl ? (
+                          <iframe
+                            title={`Video ${vehicle.name}`}
+                            src={activeVideoEmbedUrl}
+                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                            allowFullScreen
+                            loading="lazy"
+                            className="h-full w-full border-0"
+                          />
+                        ) : activeVideo && isSafeHttpUrl(activeVideo.url) ? (
+                          <div className="flex h-full flex-col items-center justify-center p-6 text-center text-white">
+                            <PlayCircle className="h-10 w-10 text-[#EA580C]" />
+                            <p className="mt-3 text-xs text-slate-300">
+                              Tautan video eksternal tersedia untuk diputar di tab
+                              baru.
+                            </p>
+                            <a
+                              href={activeVideo.url}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="mt-4 inline-flex items-center gap-1.5 rounded-sm bg-[#EA580C] px-4 py-2 text-xs font-bold uppercase tracking-wider text-white hover:bg-[#C2410C]"
+                            >
+                              <span>Putar Video Unit</span>
+                              <ExternalLink className="h-3.5 w-3.5" />
+                            </a>
+                          </div>
+                        ) : (
+                          <div className="flex h-full items-center justify-center text-xs text-slate-400">
+                            URL video tidak valid.
+                          </div>
+                        )}
+                      </div>
+
+                      {videoItems.length > 1 && (
+                        <div className="mt-3 flex flex-wrap gap-2">
+                          {videoItems.map((video, index) => (
+                            <button
+                              key={video.id}
+                              type="button"
+                              onClick={() => setSelectedVideoIndex(index)}
+                              className={`inline-flex items-center gap-1.5 rounded-sm border px-3 py-2 font-mono text-xs font-semibold ${
+                                index === selectedVideoIndex
+                                  ? 'border-[#EA580C] bg-orange-50 text-[#EA580C]'
+                                  : 'border-slate-300 bg-white text-[#334155] hover:border-[#1E3A8A]'
+                              }`}
+                            >
+                              <PlayCircle className="h-3.5 w-3.5" />
+                              <span>VIDEO #{index + 1}</span>
+                            </button>
+                          ))}
+                        </div>
+                      )}
+                    </>
+                  )}
+                </div>
+              )}
+            </div>
+
+            {/* Technical Spec Table (Border Grid, zero card soup) */}
+            <section className="overflow-hidden rounded-md border border-slate-300 bg-white">
+              <div className="border-b border-slate-300 bg-[#F8FAFC] px-5 py-3.5">
+                <div className="font-mono text-[11px] font-bold uppercase tracking-wider text-[#1E3A8A]">
+                  Lembar Teknis
+                </div>
+                <h2 className="mt-0.5 font-display text-xl font-bold uppercase tracking-tight text-[#0F172A]">
+                  Spesifikasi Utama Kendaraan
+                </h2>
+              </div>
+
+              <dl className="grid grid-cols-1 border-l border-t border-slate-200 sm:grid-cols-2 lg:grid-cols-3">
+                {coreSpecs.map((spec) => (
+                  <div
+                    key={spec.label}
+                    className="min-w-0 border-b border-r border-slate-200 p-4"
+                  >
+                    <dt className="font-mono text-[10px] font-semibold uppercase tracking-wider text-slate-500">
+                      {spec.label}
+                    </dt>
+                    <dd
+                      className={`mt-1 truncate text-sm font-bold text-[#0F172A] ${
+                        spec.numeric ? 'font-mono tabular-nums' : ''
+                      }`}
+                    >
+                      {spec.value}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+
+              {specificationEntries.length > 0 && (
+                <div className="border-t border-slate-300 p-5">
+                  <h3 className="font-mono text-[11px] font-bold uppercase tracking-wider text-[#1E3A8A]">
+                    Detail Spesifikasi Tambahan
+                  </h3>
+                  <dl className="mt-3 divide-y divide-slate-200 rounded-sm border border-slate-200">
+                    {specificationEntries.map(([key, value]) => (
+                      <div
+                        key={key}
+                        className="flex items-center justify-between gap-4 bg-[#F8FAFC] px-3.5 py-2.5 text-xs odd:bg-white"
+                      >
+                        <dt className="font-medium text-slate-600">
+                          {formatSpecLabel(key)}
+                        </dt>
+                        <dd className="text-right font-mono font-semibold text-[#0F172A]">
+                          {formatSpecValue(value)}
+                        </dd>
+                      </div>
+                    ))}
+                  </dl>
+                </div>
+              )}
+            </section>
+
+            {/* Vehicle Description */}
+            <section className="rounded-md border border-slate-300 bg-white p-5 sm:p-6">
+              <div className="font-mono text-[11px] font-bold uppercase tracking-wider text-[#1E3A8A]">
+                Catatan Showroom
+              </div>
+              <h2 className="mt-0.5 font-display text-xl font-bold uppercase tracking-tight text-[#0F172A]">
+                Deskripsi &amp; Kondisi Unit
+              </h2>
+              {vehicle.description?.trim() ? (
+                <p className="mt-3 whitespace-pre-line text-sm leading-relaxed text-[#334155]">
+                  {vehicle.description}
+                </p>
+              ) : (
+                <p className="mt-3 text-sm text-slate-500">
+                  Unit {vehicle.name} siap ditinjau langsung di showroom{' '}
+                  {settings.companyName}. Hubungi tim marketing kami untuk informasi
+                  kelengkapan surat, riwayat unit, dan penawaran terbaik.
+                </p>
+              )}
+            </section>
+          </div>
+
+          {/* Right Column: Price Summary & Consultation Sheet */}
+          <div className="min-w-0 space-y-5 lg:col-span-5">
+            <div className="rounded-md border border-slate-300 border-t-4 border-t-[#1E3A8A] bg-white p-5 sm:p-6 lg:sticky lg:top-24">
+              <div className="flex flex-wrap items-center gap-2">
+                <StatusBadge status={vehicle.status} size="md" sharp />
+                <StatusBadge
+                  status={vehicle.condition}
+                  label={vehicle.condition === 'NEW' ? 'Unit Baru' : 'Unit Bekas'}
+                  size="md"
+                  sharp
+                />
+                {vehicle.isFeatured && (
+                  <span className="rounded-sm bg-[#EA580C] px-2.5 py-1 font-mono text-[11px] font-bold uppercase tracking-wider text-white">
+                    UNGGULAN
+                  </span>
+                )}
+              </div>
+
+              <h1 className="mt-4 font-display text-3xl font-extrabold uppercase leading-tight tracking-tight text-[#0F172A]">
+                {vehicle.name}
+              </h1>
+              <p className="mt-1 font-mono text-xs font-medium uppercase tracking-wider text-slate-500">
+                {vehicle.brand} • {vehicle.model} • {vehicle.year} •{' '}
+                {vehicle.category}
+              </p>
+
+              <div className="mt-5 border-y border-r border-slate-200 border-l-4 border-l-[#EA580C] bg-[#F8FAFC] p-4">
+                <div className="font-mono text-[10px] font-bold uppercase tracking-wider text-[#1E3A8A]">
+                  Harga Katalog Showroom
+                </div>
+                <div className="mt-1 font-mono text-2xl font-bold tabular-nums tracking-tight text-[#0F172A] sm:text-3xl">
+                  {formatRupiah(vehicle.catalogPrice)}
+                </div>
+                <p className="mt-1 text-[11px] text-slate-600">
+                  Negosiasi harga final dan pemeriksaan unit dilakukan langsung
+                  bersama marketing resmi {settings.companyName}.
+                </p>
+              </div>
+
+              {vehicle.status === 'BOOKING' && (
+                <div className="mt-4 rounded-sm border border-amber-300 border-l-4 border-l-amber-600 bg-amber-50 px-4 py-3 text-xs leading-relaxed text-amber-950">
+                  Unit ini berstatus <strong>BOOKING</strong>. Anda tetap dapat
+                  menghubungi tim marketing kami untuk informasi status antrean atau
+                  alternatif unit serupa yang tersedia.
+                </div>
+              )}
+
+              <div className="mt-5 space-y-2.5">
+                <button
+                  type="button"
+                  onClick={() =>
+                    openWhatsappLead({
+                      vehicleId: vehicle.id,
+                      vehicleName: vehicle.name,
+                      vehicleCatalogPrice: vehicle.catalogPrice,
+                      vehicleStatus: vehicle.status,
+                      vehicleImageUrl: primaryUnitImageUrl,
+                      leadSource: 'WEBSITE_DETAIL',
+                    })
+                  }
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-sm bg-[#15803D] px-5 py-3.5 text-xs font-bold uppercase tracking-wider text-white transition-colors hover:bg-[#166534]"
+                >
+                  <MessageCircle className="h-4 w-4" />
+                  <span>Konsultasi Unit via WhatsApp</span>
+                </button>
+
+                <Link
+                  to="/vehicles"
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-sm border border-[#1E3A8A] bg-white px-5 py-3 text-xs font-bold uppercase tracking-wider text-[#1E3A8A] transition-colors hover:bg-[#1E3A8A] hover:text-white"
+                >
+                  <ArrowLeft className="h-4 w-4" />
+                  <span>Lihat Pilihan Unit Lainnya</span>
+                </Link>
+              </div>
+
+              <div className="mt-6 border-t border-slate-200 pt-5">
+                <div className="font-mono text-[11px] font-bold uppercase tracking-wider text-[#1E3A8A]">
+                  Lokasi Showroom
+                </div>
+                <div className="mt-3 flex items-start gap-2.5 text-xs text-slate-600">
+                  <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#EA580C]" />
+                  <div>
+                    <div className="font-bold text-[#0F172A]">
+                      {settings.companyName}
+                    </div>
+                    <p className="mt-0.5 leading-relaxed">
+                      {settings.showroomAddress}
+                    </p>
+                    {isSafeHttpUrl(settings.googleMapsUrl) && (
+                      <a
+                        href={settings.googleMapsUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="mt-2 inline-flex items-center gap-1 font-mono text-[11px] font-bold uppercase tracking-wider text-[#1E3A8A] hover:text-[#EA580C]"
+                      >
+                        <span>Buka Google Maps</span>
+                        <ExternalLink className="h-3 w-3" />
+                      </a>
+                    )}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Mobile Sticky Bottom Unit CTA */}
+      <div className="fixed inset-x-0 bottom-0 z-20 border-t-2 border-[#1E3A8A] bg-white px-4 py-3 shadow-lg lg:hidden">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-3">
+          <div className="min-w-0">
+            <div className="truncate text-[11px] font-semibold uppercase text-slate-500">
+              {vehicle.name}
+            </div>
+            <div className="truncate font-mono text-sm font-bold tabular-nums text-[#0F172A]">
+              {formatRupiah(vehicle.catalogPrice)}
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={() =>
+              openWhatsappLead({
+                vehicleId: vehicle.id,
+                vehicleName: vehicle.name,
+                vehicleCatalogPrice: vehicle.catalogPrice,
+                vehicleStatus: vehicle.status,
+                vehicleImageUrl: primaryUnitImageUrl,
+                leadSource: 'WEBSITE_DETAIL',
+              })
+            }
+            className="inline-flex shrink-0 items-center gap-1.5 rounded-sm bg-[#15803D] px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-white hover:bg-[#166534]"
+          >
+            <MessageCircle className="h-4 w-4" />
+            <span>Tanya Unit</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}

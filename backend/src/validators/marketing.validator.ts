@@ -1,0 +1,74 @@
+import { z } from 'zod';
+
+const optionalNullableString = (maxLen: number) =>
+  z
+    .string()
+    .trim()
+    .max(maxLen)
+    .optional()
+    .nullable()
+    .transform((v) => (v && v.length > 0 ? v : null));
+
+const optionalNullableHttpUrl = z
+  .union([z.string().trim().max(1000), z.null()])
+  .optional()
+  .transform((value, ctx) => {
+    if (value === undefined || value === null || value.length === 0) {
+      return value === undefined ? undefined : null;
+    }
+    try {
+      const parsed = new URL(value);
+      if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: 'URL harus menggunakan protokol http atau https',
+        });
+        return z.NEVER;
+      }
+      return value;
+    } catch {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: 'Format URL tidak valid',
+      });
+      return z.NEVER;
+    }
+  });
+
+export const marketingStatusSchema = z.enum(['ACTIVE', 'OFFLINE', 'ON_LEAVE']);
+
+export const marketingIdParamSchema = z.object({
+  id: z.string().uuid('Marketing ID harus berupa UUID yang valid'),
+});
+
+export const createMarketingBodySchema = z.object({
+  name: z.string().trim().min(2, 'Nama marketing minimal 2 karakter').max(120),
+  phone: optionalNullableString(30),
+  photoUrl: optionalNullableHttpUrl,
+  bio: optionalNullableString(1000),
+  status: marketingStatusSchema.default('ACTIVE'),
+  isActive: z.boolean().optional().default(true),
+  sortOrder: z.coerce.number().int().min(0).max(10000).default(0),
+});
+
+export const updateMarketingBodySchema = z
+  .object({
+    name: z.string().trim().min(2).max(120).optional(),
+    phone: optionalNullableString(30),
+    photoUrl: optionalNullableHttpUrl,
+    bio: optionalNullableString(1000),
+    status: marketingStatusSchema.optional(),
+    isActive: z.boolean().optional(),
+    sortOrder: z.coerce.number().int().min(0).max(10000).optional(),
+  })
+  .refine((data) => Object.keys(data).length > 0, {
+    message: 'Minimal satu field harus dikirim untuk memperbarui data marketing',
+  });
+
+export const updateMarketingStatusBodySchema = z.object({
+  status: marketingStatusSchema,
+});
+
+export type CreateMarketingBody = z.infer<typeof createMarketingBodySchema>;
+export type UpdateMarketingBody = z.infer<typeof updateMarketingBodySchema>;
+export type UpdateMarketingStatusBody = z.infer<typeof updateMarketingStatusBodySchema>;
