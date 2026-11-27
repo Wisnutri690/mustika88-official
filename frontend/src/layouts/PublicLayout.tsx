@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react';
 import {
   Clock,
   ExternalLink,
-  Lock,
   Mail,
   MapPin,
   Menu,
@@ -152,20 +151,6 @@ function PublicLayoutShell() {
               <MessageCircle className="h-3.5 w-3.5" />
               <span>Hubungi Kami</span>
             </button>
-
-            <NavLink
-              to="/login"
-              className={({ isActive }) =>
-                `inline-flex items-center gap-1.5 rounded-sm border px-3 py-2 text-xs font-semibold uppercase tracking-wider transition-colors ${
-                  isActive
-                    ? 'border-[#1E3A8A] bg-[#1E3A8A] text-white'
-                    : 'border-slate-300 bg-[#F8FAFC] text-[#334155] hover:border-[#1E3A8A] hover:text-[#1E3A8A]'
-                }`
-              }
-            >
-              <Lock className="h-3.5 w-3.5" />
-              <span>Admin</span>
-            </NavLink>
           </div>
 
           <button
@@ -253,21 +238,6 @@ function PublicLayoutShell() {
               >
                 Lokasi Showroom
               </Link>
-              <div className="pt-3">
-                <NavLink
-                  to="/login"
-                  className={({ isActive }) =>
-                    `inline-flex w-full items-center gap-2 rounded-sm border px-3.5 py-2.5 text-xs font-semibold uppercase tracking-wider ${
-                      isActive
-                        ? 'border-[#1E3A8A] bg-[#1E3A8A] text-white'
-                        : 'border-slate-300 bg-[#F8FAFC] text-[#334155] hover:border-[#1E3A8A]'
-                    }`
-                  }
-                >
-                  <Lock className="h-4 w-4" />
-                  <span>Portal Admin</span>
-                </NavLink>
-              </div>
             </nav>
 
             <div className="border-t border-slate-200 p-4">
@@ -371,14 +341,6 @@ function PublicLayoutShell() {
                     className="text-slate-600 hover:text-[#EA580C]"
                   >
                     Lokasi Showroom
-                  </Link>
-                </li>
-                <li>
-                  <Link
-                    to="/login"
-                    className="text-slate-600 hover:text-[#EA580C]"
-                  >
-                    Portal Admin
                   </Link>
                 </li>
               </ul>

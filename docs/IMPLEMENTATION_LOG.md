@@ -327,3 +327,16 @@
   - [NotificationsLogPage.tsx](file:///c:/Mustika88-Marketing-Center/frontend/src/pages/admin/NotificationsLogPage.tsx): Filter 1 baris simpel, 6 kolom bersih (*Waktu*, *Kode Ref*, *Unit*, *Marketing*, *Status*, *Aksi* Detail & Tandai Dibaca), serta modal detail lead.
   - [SalesMonitoringPage.tsx](file:///c:/Mustika88-Marketing-Center/frontend/src/pages/admin/SalesMonitoringPage.tsx), [SaleDetailModal.tsx](file:///c:/Mustika88-Marketing-Center/frontend/src/components/admin/sales/SaleDetailModal.tsx), & [WebsiteSettingsPage.tsx](file:///c:/Mustika88-Marketing-Center/frontend/src/pages/admin/WebsiteSettingsPage.tsx): Ringkasan 4 angka penjualan tanpa *card soup* dan pengelompokan pengaturan menjadi *Info Showroom*, *Kontak & WA Resmi*, *Jam Operasional*, serta *Beranda & Media Sosial*.
 - **Validasi:** `npm.cmd --prefix frontend run typecheck` dan `npm.cmd --prefix frontend run build` lulus (`1706 modules transformed`, `dist/assets/index-C_K5zGDU.css 39.66 kB`, `dist/assets/index-BozPuUUh.js 507.56 kB`, exit code `0`).
+
+---
+
+## Phase 4 — Penghapusan Tautan Portal Admin dari Navigasi Publik (`feature/official-website`)
+
+**Tanggal:** 2026-11-27  
+**Branch:** `feature/official-website` *(lanjutan dari commit `a5043c9`)*  
+**Status:** Selesai & Tervalidasi (`typecheck` & `build` frontend lulus; `backend/`, `schema.prisma`, `package.json`, dan `/admin/*` tidak berubah).
+
+- **Navigasi Publik ([PublicLayout.tsx](file:///c:/Mustika88-Marketing-Center/frontend/src/layouts/PublicLayout.tsx)):**
+  - Menghapus tombol/tautan `Admin` / `Portal Admin` menuju `/login` dari Navbar desktop, Mobile drawer, dan Footer agar pengunjung publik tidak melihat pintu masuk admin, serta membersihkan impor ikon `Lock` yang tidak lagi digunakan.
+  - Akses langsung melalui URL `/login` dan `/admin/*` pada [AppRouter.tsx](file:///c:/Mustika88-Marketing-Center/frontend/src/routes/AppRouter.tsx) (beserta redirect `/admin` → `/login` di [ProtectedAdminRoute.tsx](file:///c:/Mustika88-Marketing-Center/frontend/src/components/auth/ProtectedAdminRoute.tsx) saat belum terautentikasi) tetap berjalan tanpa perubahan.
+- **Validasi:** `npm.cmd --prefix frontend run typecheck` (`tsc --noEmit`) dan `npm.cmd --prefix frontend run build` lulus (`1706 modules transformed`, `dist/assets/index-C_K5zGDU.css 39.66 kB`, `dist/assets/index-CrnsZi_3.js 506.63 kB`, exit code `0`).
