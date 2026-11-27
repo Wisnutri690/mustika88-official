@@ -258,3 +258,74 @@ export async function getSalesRecordById(id: string): Promise<SerializedSalesRec
 
   return serializeSalesRecord(record);
 }
+
+export interface DeleteSaleResult {
+  deletedId: string;
+  vehicleId: string;
+  revertedVehicleStatus: 'AVAILABLE' | null;
+}
+
+export async function deleteSalesRecord(
+  id: string,
+  actor: AuthenticatedAdmin
+): Promise<DeleteSaleResult> {
+  return prisma.$transaction(async (tx) => {
+    const existing = await tx.salesRecord.findUnique({ where: { id } });
+    if (!existing) {
+      throw new AppError('Data penjualan tidak ditemukan', 404, 'SALE_NOT_FOUND');
+    }
+
+    await tx.$queryRaw`SELECT "id" FROM "Vehicle" WHERE "id" = ${existing.vehicleId} FOR UPDATE`;
+    const vehicle = await tx.vehicle.findUnique({
+      where: { id: existing.vehicleId },
+      select: { id: true, status: true },
+    });
+
+    await tx.salesRecord.delete({ where: { id } });
+
+    const remainingActiveSale = await tx.salesRecord.findFirst({
+      where: { vehicleId: existing.vehicleId, status: 'COMPLETED' },
+      select: { id: true },
+    });
+
+    let revertedVehicleStatus: 'AVAILABLE' | null = null;
+    if (vehicle && vehicle.status === 'SOLD' && !remainingActiveSale) {
+      await tx.vehicle.update({
+        where: { id: vehicle.id },
+        data: { status: 'AVAILABLE' },
+      });
+      revertedVehicleStatus = 'AVAILABLE';
+    }
+
+    await recordAuditLog(tx, {
+      actorId: actor.id,
+      actorName: actor.name,
+      action: 'SALE_DELETED',
+      entity: 'SalesRecord',
+      entityId: id,
+      beforeData: {
+        vehicleId: existing.vehicleId,
+        marketingId: existing.marketingId,
+        vehicleNameSnapshot: existing.vehicleNameSnapshot,
+        marketingNameSnapshot: existing.marketingNameSnapshot,
+        catalogPriceSnapshot: formatDecimalToString(existing.catalogPriceSnapshot),
+        actualSellingPrice: formatDecimalToString(existing.actualSellingPrice),
+        negotiationDiff: formatDecimalToString(existing.negotiationDiff),
+      },
+      ...(revertedVehicleStatus
+        ? {
+            afterData: {
+              vehicleId: existing.vehicleId,
+              vehicleStatus: revertedVehicleStatus,
+            },
+          }
+        : {}),
+    });
+
+    return {
+      deletedId: id,
+      vehicleId: existing.vehicleId,
+      revertedVehicleStatus,
+    };
+  });
+}

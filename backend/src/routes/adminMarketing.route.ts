@@ -26,5 +26,10 @@ router.patch(
   validateRequest({ params: marketingIdParamSchema, body: updateMarketingStatusBodySchema }),
   marketingController.updateMarketingStatus
 );
+router.delete(
+  '/:id',
+  validateRequest({ params: marketingIdParamSchema }),
+  marketingController.deleteMarketing
+);
 
 export default router;

@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Eye, RefreshCw, RotateCcw } from 'lucide-react';
+import { CheckCircle2, Eye, RefreshCw, RotateCcw, Trash2 } from 'lucide-react';
 import { SaleDetailModal } from '../../components/admin/sales/SaleDetailModal';
 import {
+  ConfirmDialog,
   DataTable,
   ErrorAlert,
   Pagination,
@@ -9,7 +10,7 @@ import {
 } from '../../components/ui';
 import { extractApiError } from '../../services/api';
 import { listAdminMarketings } from '../../services/marketing.service';
-import { listAdminSales } from '../../services/sales.service';
+import { deleteAdminSale, listAdminSales } from '../../services/sales.service';
 import { listAdminVehicles } from '../../services/vehicle.service';
 import type { PaginationMeta } from '../../types/api';
 import type { MarketingItem } from '../../types/marketing';
@@ -50,6 +51,10 @@ export function SalesMonitoringPage() {
   const [page, setPage] = useState(1);
 
   const [detailSaleId, setDetailSaleId] = useState<string | null>(null);
+  const [successMessage, setSuccessMessage] = useState<string | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<SalesRecordItem | null>(null);
+  const [deleting, setDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
   const requestIdRef = useRef(0);
 
   useEffect(() => {
@@ -136,6 +141,41 @@ export function SalesMonitoringPage() {
     setPage(1);
   };
 
+  const handleConfirmDelete = async () => {
+    if (!deleteTarget) {
+      return;
+    }
+    setDeleting(true);
+    setDeleteError(null);
+    setSuccessMessage(null);
+
+    try {
+      const targetName = deleteTarget.vehicleNameSnapshot;
+      const deletedId = deleteTarget.id;
+      const result = await deleteAdminSale(deletedId);
+      setDeleteTarget(null);
+      if (detailSaleId === deletedId) {
+        setDetailSaleId(null);
+      }
+      setSuccessMessage(
+        result.revertedVehicleStatus === 'AVAILABLE'
+          ? `Riwayat penjualan "${targetName}" dihapus permanen dan status unit dikembalikan ke AVAILABLE.`
+          : `Riwayat penjualan "${targetName}" berhasil dihapus permanen.`,
+      );
+      if (items.length === 1 && page > 1) {
+        setPage((prev) => Math.max(1, prev - 1));
+      } else {
+        void fetchSales();
+      }
+    } catch (err) {
+      setDeleteError(
+        extractApiError(err, 'Gagal menghapus riwayat penjualan.').message,
+      );
+    } finally {
+      setDeleting(false);
+    }
+  };
+
   const columns: DataTableColumn<SalesRecordItem>[] = [
     {
       key: 'vehicle',
@@ -206,17 +246,32 @@ export function SalesMonitoringPage() {
       header: 'Aksi',
       align: 'right',
       render: (row) => (
-        <button
-          type="button"
-          onClick={(e) => {
-            e.stopPropagation();
-            setDetailSaleId(row.id);
-          }}
-          className="inline-flex items-center gap-1 rounded-sm border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-[#334155] hover:border-[#1E3A8A] hover:text-[#1E3A8A]"
-        >
-          <Eye className="h-3.5 w-3.5" />
-          Detail
-        </button>
+        <div className="flex items-center justify-end gap-2">
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              setDetailSaleId(row.id);
+            }}
+            className="inline-flex items-center gap-1 rounded-sm border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-[#334155] hover:border-[#1E3A8A] hover:text-[#1E3A8A]"
+          >
+            <Eye className="h-3.5 w-3.5" />
+            Detail
+          </button>
+
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              setDeleteError(null);
+              setDeleteTarget(row);
+            }}
+            className="inline-flex items-center gap-1 rounded-sm border border-rose-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-rose-600 hover:bg-rose-50"
+          >
+            <Trash2 className="h-3.5 w-3.5" />
+            <span>Hapus</span>
+          </button>
+        </div>
       ),
     },
   ];
@@ -383,6 +438,22 @@ export function SalesMonitoringPage() {
         )}
       </div>
 
+      {successMessage && (
+        <div className="flex items-center justify-between rounded-sm border border-emerald-300 border-l-4 border-l-[#15803D] bg-emerald-50 px-4 py-3 text-sm text-emerald-950">
+          <div className="flex items-center gap-2">
+            <CheckCircle2 className="h-4 w-4 shrink-0 text-[#15803D]" />
+            <span>{successMessage}</span>
+          </div>
+          <button
+            type="button"
+            onClick={() => setSuccessMessage(null)}
+            className="text-xs font-bold text-[#15803D] hover:underline"
+          >
+            Tutup
+          </button>
+        </div>
+      )}
+
       {errorMessage && (
         <ErrorAlert
           message={errorMessage}
@@ -415,6 +486,29 @@ export function SalesMonitoringPage() {
       <SaleDetailModal
         saleId={detailSaleId}
         onClose={() => setDetailSaleId(null)}
+      />
+
+      <ConfirmDialog
+        isOpen={deleteTarget !== null}
+        onClose={() => setDeleteTarget(null)}
+        onConfirm={handleConfirmDelete}
+        title="Hapus Riwayat Penjualan"
+        variant="danger"
+        loading={deleting}
+        errorMessage={deleteError}
+        confirmLabel="Hapus Permanen"
+        description={
+          deleteTarget ? (
+            <p>
+              Anda akan menghapus permanen riwayat penjualan unit{' '}
+              <span className="font-bold text-[#0F172A]">
+                {deleteTarget.vehicleNameSnapshot}
+              </span>
+              . Jika unit terkait masih ada dan berstatus SOLD, status unit akan
+              otomatis dikembalikan ke AVAILABLE.
+            </p>
+          ) : null
+        }
       />
     </div>
   );

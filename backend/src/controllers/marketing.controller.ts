@@ -83,3 +83,19 @@ export async function updateMarketingStatus(
     next(err);
   }
 }
+
+export async function deleteMarketing(
+  req: Request,
+  res: Response,
+  next: NextFunction
+): Promise<void> {
+  try {
+    if (!req.admin) {
+      throw new AppError('Authentication required', 401, 'UNAUTHORIZED');
+    }
+    const result = await marketingService.deleteMarketing(req.params.id, req.admin);
+    res.status(200).json({ success: true, data: result });
+  } catch (err) {
+    next(err);
+  }
+}

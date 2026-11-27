@@ -475,6 +475,19 @@ describe('Phase 2B — Vehicle Management, Public Catalog, Media & StorageProvid
     // Simulasi jika path sudah punya job aktif terlebih dahulu -> hapus kendaraan tetap harus aman (ON CONFLICT DO NOTHING)
     await enqueueStorageCleanupJobs(prisma, [storagePath], 'ORPHAN_RECONCILIATION');
 
+    // Buat LeadNotification yang terikat ke vehicleId -> harus dilepas (vehicleId = null) saat vehicle dihapus
+    const lead = await prisma.leadNotification.create({
+      data: {
+        leadCode: `LD-VDEL-${suffix}`,
+        idempotencyKey: `idem-vdel-${suffix}`,
+        customerPhone: '-',
+        vehicleId,
+        vehicleNameSnapshot: `HardDelete Unit ${suffix}`,
+        assignmentType: 'AUTO_ROUND_ROBIN',
+        leadSource: 'WEBSITE_DETAIL',
+      },
+    });
+
     const deleteRes = await request(app)
       .delete(`/api/admin/vehicles/${vehicleId}`)
       .set('Cookie', adminAuthHeaders().Cookie)
@@ -485,6 +498,15 @@ describe('Phase 2B — Vehicle Management, Public Catalog, Media & StorageProvid
 
     const exists = await prisma.vehicle.findUnique({ where: { id: vehicleId } });
     expect(exists).toBeNull();
+
+    const mediaRemaining = await prisma.vehicleMedia.count({ where: { vehicleId } });
+    expect(mediaRemaining).toBe(0);
+
+    const leadAfter = await prisma.leadNotification.findUnique({ where: { id: lead.id } });
+    expect(leadAfter?.vehicleId).toBeNull();
+    expect(leadAfter?.vehicleNameSnapshot).toBe(`HardDelete Unit ${suffix}`);
+
+    await prisma.leadNotification.deleteMany({ where: { id: lead.id } });
   });
 
   it('soft-deletes (isArchived=true) vehicle with SalesRecord and blocks status changes on SOLD/archived vehicles', async () => {

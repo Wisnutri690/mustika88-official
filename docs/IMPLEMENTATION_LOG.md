@@ -340,3 +340,24 @@
   - Menghapus tombol/tautan `Admin` / `Portal Admin` menuju `/login` dari Navbar desktop, Mobile drawer, dan Footer agar pengunjung publik tidak melihat pintu masuk admin, serta membersihkan impor ikon `Lock` yang tidak lagi digunakan.
   - Akses langsung melalui URL `/login` dan `/admin/*` pada [AppRouter.tsx](file:///c:/Mustika88-Marketing-Center/frontend/src/routes/AppRouter.tsx) (beserta redirect `/admin` → `/login` di [ProtectedAdminRoute.tsx](file:///c:/Mustika88-Marketing-Center/frontend/src/components/auth/ProtectedAdminRoute.tsx) saat belum terautentikasi) tetap berjalan tanpa perubahan.
 - **Validasi:** `npm.cmd --prefix frontend run typecheck` (`tsc --noEmit`) dan `npm.cmd --prefix frontend run build` lulus (`1706 modules transformed`, `dist/assets/index-C_K5zGDU.css 39.66 kB`, `dist/assets/index-CrnsZi_3.js 506.63 kB`, exit code `0`).
+
+---
+
+## Phase 4 — Hapus Permanen Marketing & Penjualan + Pembersihan Data Contoh DB (`feature/official-website`)
+
+**Tanggal:** 2026-11-27  
+**Branch:** `feature/official-website` *(lanjutan dari commit `e6963a2`)*  
+**Status:** Selesai & Tervalidasi (`44/44` test backend lulus, `typecheck` & `build` frontend lulus; `schema.prisma` dan `package.json` tidak berubah).
+
+- **Backend:**
+  - `DELETE /api/admin/marketings/:id` ([adminMarketing.route.ts](file:///c:/Mustika88-Marketing-Center/backend/src/routes/adminMarketing.route.ts), [marketing.controller.ts](file:///c:/Mustika88-Marketing-Center/backend/src/controllers/marketing.controller.ts), [marketing.service.ts](file:///c:/Mustika88-Marketing-Center/backend/src/services/marketing.service.ts)): Menghapus marketing secara permanen dalam `prisma.$transaction`, melepaskan relasi nullable (`RoundRobinState.lastMarketingId`, `SalesRecord.marketingId`, `LeadNotification.marketingId` menjadi `null`) agar snapshot histori penjualan & lead tetap utuh, serta mencatat `AuditLog` (`MARKETING_DELETED`).
+  - `DELETE /api/admin/sales/:id` ([adminSales.route.ts](file:///c:/Mustika88-Marketing-Center/backend/src/routes/adminSales.route.ts), [sales.controller.ts](file:///c:/Mustika88-Marketing-Center/backend/src/controllers/sales.controller.ts), [sales.service.ts](file:///c:/Mustika88-Marketing-Center/backend/src/services/sales.service.ts)): Menghapus `SalesRecord` dalam transaksi, mengembalikan status `Vehicle` dari `SOLD` ke `AVAILABLE` bila unit masih ada & tidak memiliki penjualan aktif lain, dan mencatat `AuditLog` (`SALE_DELETED`).
+  - `DELETE /api/admin/vehicles/:id` ([vehicle.service.ts](file:///c:/Mustika88-Marketing-Center/backend/src/services/vehicle.service.ts)): Memastikan pembersihan eksplisit `LeadNotification.vehicleId` (`null`) dan `VehicleMedia` di dalam transaksi saat hard-delete unit tanpa transaksi penjualan (unit bertransaksi tetap diarsipkan agar `SalesRecord` tidak yatim).
+  - Menambahkan skenario integrasi pada [phase2.marketing-leads.test.ts](file:///c:/Mustika88-Marketing-Center/backend/tests/phase2.marketing-leads.test.ts), [phase2.sales.test.ts](file:///c:/Mustika88-Marketing-Center/backend/tests/phase2.sales.test.ts), dan [phase2.vehicle-media.test.ts](file:///c:/Mustika88-Marketing-Center/backend/tests/phase2.vehicle-media.test.ts).
+- **Frontend:**
+  - [marketing.service.ts](file:///c:/Mustika88-Marketing-Center/frontend/src/services/marketing.service.ts) & [MarketingManagementPage.tsx](file:///c:/Mustika88-Marketing-Center/frontend/src/pages/admin/MarketingManagementPage.tsx): Menambahkan tombol **Hapus** permanen beserta `ConfirmDialog` di samping `Edit` dan `Nonaktifkan`/`Aktifkan`.
+  - [sales.service.ts](file:///c:/Mustika88-Marketing-Center/frontend/src/services/sales.service.ts) & [SalesMonitoringPage.tsx](file:///c:/Mustika88-Marketing-Center/frontend/src/pages/admin/SalesMonitoringPage.tsx): Menambahkan tombol **Hapus** + `ConfirmDialog` pada tiap baris riwayat penjualan dan menyegarkan tabel & ringkasan KPI setelah penghapusan.
+- **One-Time Cleanup DB Lokal:** Membersihkan seluruh data uji coba pada `HermesOutbox` (2), `LeadNotification` (2), `DailySequence` (1), `SalesRecord` (1), `VehicleMedia` (0), `Vehicle` (1), dan `Marketing` (1) dengan mereset `RoundRobinState.lastMarketingId` menjadi `null` tanpa menghapus `Admin` (1), `WebsiteSetting` (1), maupun `RoundRobinState(1)` (1).
+- **Validasi:**
+  - `npm.cmd --prefix backend run typecheck` (`tsc --noEmit`, exit code `0`) dan `npm.cmd --prefix backend test` (`5 test files`, `44/44` test lulus, exit code `0`).
+  - `npm.cmd --prefix frontend run typecheck` (`tsc --noEmit`) dan `npm.cmd --prefix frontend run build` (`1706 modules transformed`, `dist/assets/index-DQ2N-UPC.css 39.77 kB`, `dist/assets/index-DM3aMQHG.js 509.67 kB`, exit code `0`).

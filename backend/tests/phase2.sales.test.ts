@@ -442,4 +442,65 @@ describe('Phase 2C — Sales Closing, Dual Price Tracking, Concurrency & Dashboa
     expect(decBucket?.leadVolume).toBe(1);
     expect(decBucket?.completedSales).toBe(1);
   });
+
+  it('hard-deletes SalesRecord via DELETE /api/admin/sales/:id, reverts SOLD vehicle to AVAILABLE, and enables clean vehicle deletion', async () => {
+    const vehicle = await createVehicleRecord(`DeleteSale Unit ${suffix}`, '350000000', 'AVAILABLE');
+
+    const closeRes = await request(app)
+      .post(`/api/admin/vehicles/${vehicle.id}/mark-sold`)
+      .set('Cookie', [authCookie, csrfCookie])
+      .set('X-CSRF-Token', csrfToken)
+      .send({
+        actualSellingPrice: '340000000',
+        marketingId: activeOnlineMarketingId,
+        buyerName: 'Buyer Uji Hapus',
+        paymentMethod: 'CASH',
+      });
+    expect(closeRes.status).toBe(201);
+    const saleId = closeRes.body.data.sale.id as string;
+    expect(closeRes.body.data.vehicle.status).toBe('SOLD');
+
+    const noCsrf = await request(app)
+      .delete(`/api/admin/sales/${saleId}`)
+      .set('Cookie', authCookie);
+    expect(noCsrf.status).toBe(403);
+
+    const deleteRes = await request(app)
+      .delete(`/api/admin/sales/${saleId}`)
+      .set('Cookie', [authCookie, csrfCookie])
+      .set('X-CSRF-Token', csrfToken);
+    expect(deleteRes.status).toBe(200);
+    expect(deleteRes.body.data.deletedId).toBe(saleId);
+    expect(deleteRes.body.data.vehicleId).toBe(vehicle.id);
+    expect(deleteRes.body.data.revertedVehicleStatus).toBe('AVAILABLE');
+
+    const saleAfter = await prisma.salesRecord.findUnique({ where: { id: saleId } });
+    expect(saleAfter).toBeNull();
+
+    const vehicleAfter = await prisma.vehicle.findUnique({ where: { id: vehicle.id } });
+    expect(vehicleAfter?.status).toBe('AVAILABLE');
+
+    const audit = await prisma.auditLog.findFirst({
+      where: { entity: 'SalesRecord', entityId: saleId, action: 'SALE_DELETED' },
+    });
+    expect(audit).not.toBeNull();
+
+    const deleteMissing = await request(app)
+      .delete(`/api/admin/sales/${saleId}`)
+      .set('Cookie', [authCookie, csrfCookie])
+      .set('X-CSRF-Token', csrfToken);
+    expect(deleteMissing.status).toBe(404);
+    expect(deleteMissing.body.error.code).toBe('SALE_NOT_FOUND');
+
+    // Setelah riwayat penjualan dihapus, unit kendaraan dapat dihapus permanen secara bersih
+    const deleteVehicleRes = await request(app)
+      .delete(`/api/admin/vehicles/${vehicle.id}`)
+      .set('Cookie', [authCookie, csrfCookie])
+      .set('X-CSRF-Token', csrfToken);
+    expect(deleteVehicleRes.status).toBe(200);
+    expect(deleteVehicleRes.body.data.action).toBe('DELETED');
+
+    const vehicleDeleted = await prisma.vehicle.findUnique({ where: { id: vehicle.id } });
+    expect(vehicleDeleted).toBeNull();
+  });
 });

@@ -4,6 +4,7 @@ import {
   Pencil,
   Plus,
   RefreshCw,
+  Trash2,
   User,
   UserCheck,
   UserX,
@@ -18,6 +19,7 @@ import {
 } from '../../components/ui';
 import { extractApiError } from '../../services/api';
 import {
+  deleteMarketing,
   listAdminMarketings,
   updateMarketing,
   updateMarketingStatus,
@@ -42,6 +44,10 @@ export function MarketingManagementPage() {
     useState<MarketingItem | null>(null);
   const [togglingActive, setTogglingActive] = useState(false);
   const [toggleError, setToggleError] = useState<string | null>(null);
+
+  const [deleteTarget, setDeleteTarget] = useState<MarketingItem | null>(null);
+  const [deleting, setDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
 
   const fetchMarketings = useCallback(async () => {
     setLoading(true);
@@ -133,6 +139,28 @@ export function MarketingManagementPage() {
         : `Profil "${saved.name}" berhasil diperbarui.`,
     );
     void fetchMarketings();
+  };
+
+  const handleConfirmDelete = async () => {
+    if (!deleteTarget) {
+      return;
+    }
+    setDeleting(true);
+    setDeleteError(null);
+    setSuccessMessage(null);
+
+    try {
+      const result = await deleteMarketing(deleteTarget.id);
+      setDeleteTarget(null);
+      setSuccessMessage(`Marketing "${result.name}" berhasil dihapus permanen.`);
+      void fetchMarketings();
+    } catch (err) {
+      setDeleteError(
+        extractApiError(err, 'Gagal menghapus data marketing.').message,
+      );
+    } finally {
+      setDeleting(false);
+    }
   };
 
   const columns: DataTableColumn<MarketingItem>[] = [
@@ -228,7 +256,7 @@ export function MarketingManagementPage() {
             }}
             className={`inline-flex items-center gap-1 rounded-sm border px-2.5 py-1.5 text-xs font-semibold ${
               row.isActive
-                ? 'border-rose-300 bg-white text-rose-600 hover:bg-rose-50'
+                ? 'border-amber-300 bg-white text-amber-700 hover:bg-amber-50'
                 : 'border-emerald-300 bg-white text-[#15803D] hover:bg-emerald-50'
             }`}
           >
@@ -243,6 +271,18 @@ export function MarketingManagementPage() {
                 <span>Aktifkan</span>
               </>
             )}
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              setDeleteError(null);
+              setDeleteTarget(row);
+            }}
+            className="inline-flex items-center gap-1 rounded-sm border border-rose-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-rose-600 hover:bg-rose-50"
+          >
+            <Trash2 className="h-3.5 w-3.5" />
+            <span>Hapus</span>
           </button>
         </div>
       ),
@@ -359,6 +399,29 @@ export function MarketingManagementPage() {
               {toggleActiveTarget.isActive
                 ? `Marketing "${toggleActiveTarget.name}" akan dinonaktifkan dari pilihan publik dan antrean Round Robin tanpa menghapus riwayat penjualan yang sudah ada.`
                 : `Marketing "${toggleActiveTarget.name}" akan diaktifkan kembali pada daftar tim marketing.`}
+            </p>
+          ) : null
+        }
+      />
+
+      <ConfirmDialog
+        isOpen={deleteTarget !== null}
+        onClose={() => setDeleteTarget(null)}
+        onConfirm={handleConfirmDelete}
+        title="Hapus Marketing Permanen"
+        variant="danger"
+        loading={deleting}
+        errorMessage={deleteError}
+        confirmLabel="Hapus Permanen"
+        description={
+          deleteTarget ? (
+            <p>
+              Anda akan menghapus permanen marketing{' '}
+              <span className="font-bold text-[#0F172A]">
+                {deleteTarget.name}
+              </span>
+              . Data penjualan dan log lead yang sudah tercatat akan tetap aman
+              menggunakan snapshot nama marketing sebelumnya.
             </p>
           ) : null
         }

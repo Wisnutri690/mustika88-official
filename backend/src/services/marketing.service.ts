@@ -214,3 +214,56 @@ export async function updateMarketingStatus(
     return updated;
   });
 }
+
+export interface DeleteMarketingResult {
+  deletedId: string;
+  name: string;
+}
+
+export async function deleteMarketing(
+  id: string,
+  actor: AuthenticatedAdmin
+): Promise<DeleteMarketingResult> {
+  return prisma.$transaction(async (tx) => {
+    const existing = await tx.marketing.findUnique({ where: { id } });
+    if (!existing) {
+      throw new AppError('Marketing tidak ditemukan', 404, 'MARKETING_NOT_FOUND');
+    }
+
+    // Lepaskan relasi nullable sebelum hard-delete agar histori lead & sales tetap aman dengan snapshot
+    await tx.roundRobinState.updateMany({
+      where: { lastMarketingId: id },
+      data: { lastMarketingId: null },
+    });
+    await tx.salesRecord.updateMany({
+      where: { marketingId: id },
+      data: { marketingId: null },
+    });
+    await tx.leadNotification.updateMany({
+      where: { marketingId: id },
+      data: { marketingId: null },
+    });
+
+    await tx.marketing.delete({ where: { id } });
+
+    await recordAuditLog(tx, {
+      actorId: actor.id,
+      actorName: actor.name,
+      action: 'MARKETING_DELETED',
+      entity: 'Marketing',
+      entityId: id,
+      beforeData: {
+        name: existing.name,
+        phone: existing.phone,
+        status: existing.status,
+        isActive: existing.isActive,
+        sortOrder: existing.sortOrder,
+      },
+    });
+
+    return {
+      deletedId: id,
+      name: existing.name,
+    };
+  });
+}

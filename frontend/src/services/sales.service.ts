@@ -31,3 +31,16 @@ export async function getAdminSaleById(id: string): Promise<SalesRecordItem> {
   );
   return response.data.data.sale;
 }
+
+export interface DeleteSaleResult {
+  deletedId: string;
+  vehicleId: string;
+  revertedVehicleStatus: 'AVAILABLE' | null;
+}
+
+export async function deleteAdminSale(id: string): Promise<DeleteSaleResult> {
+  const response = await apiClient.delete<ApiSuccessResponse<DeleteSaleResult>>(
+    `/admin/sales/${id}`
+  );
+  return response.data.data;
+}

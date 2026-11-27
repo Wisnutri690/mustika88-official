@@ -735,4 +735,113 @@ describe('Phase 2D — Marketing Management, Settings, Round Robin, DailySequenc
       afterListRes.body.data.items.some((n: { id: string }) => n.id === targetNotif.id)
     ).toBe(true);
   });
+
+  // 8. Hard-delete Marketing permanently & detach nullable relations
+  it('hard-deletes marketing cleanly while detaching RoundRobinState, LeadNotification, and SalesRecord references', async () => {
+    const createRes = await request(app)
+      .post('/api/admin/marketings')
+      .set('Cookie', [authCookie, csrfCookie])
+      .set('X-CSRF-Token', csrfToken)
+      .send({
+        name: `DeleteMe Marketing ${suffix}`,
+        phone: '08199990000',
+        status: 'ACTIVE',
+        isActive: true,
+        sortOrder: 99,
+      });
+    expect(createRes.status).toBe(201);
+    const targetMarketing = createRes.body.data.marketing;
+
+    await prisma.roundRobinState.upsert({
+      where: { id: 1 },
+      update: { lastMarketingId: targetMarketing.id },
+      create: { id: 1, lastMarketingId: targetMarketing.id },
+    });
+
+    const vehicle = await prisma.vehicle.create({
+      data: {
+        name: `MktDelete Unit ${suffix}`,
+        slug: `mkt-delete-unit-${suffix}`,
+        brand: 'Hino',
+        model: 'Dutro',
+        year: 2024,
+        category: 'TRUK_ENGKEL',
+        condition: 'NEW',
+        catalogPrice: '320000000',
+        status: 'SOLD',
+      },
+    });
+    createdVehicleIds.push(vehicle.id);
+
+    const linkedSale = await prisma.salesRecord.create({
+      data: {
+        vehicleId: vehicle.id,
+        marketingId: targetMarketing.id,
+        vehicleNameSnapshot: vehicle.name,
+        vehicleBrandSnapshot: vehicle.brand,
+        vehicleModelSnapshot: vehicle.model,
+        vehicleYearSnapshot: vehicle.year,
+        marketingNameSnapshot: targetMarketing.name,
+        catalogPriceSnapshot: '320000000',
+        actualSellingPrice: '310000000',
+        negotiationDiff: '10000000',
+        status: 'COMPLETED',
+      },
+    });
+    createdSalesIds.push(linkedSale.id);
+
+    const linkedLead = await prisma.leadNotification.create({
+      data: {
+        leadCode: `LD-MKTDEL-${suffix}`,
+        idempotencyKey: `idem-mktdel-${suffix}`,
+        customerPhone: '-',
+        vehicleId: vehicle.id,
+        vehicleNameSnapshot: vehicle.name,
+        marketingId: targetMarketing.id,
+        marketingNameSnapshot: targetMarketing.name,
+        assignmentType: 'MANUAL_SELECTION',
+        leadSource: 'WEBSITE_DETAIL',
+      },
+    });
+    createdLeadIds.push(linkedLead.id);
+
+    const missingCsrf = await request(app)
+      .delete(`/api/admin/marketings/${targetMarketing.id}`)
+      .set('Cookie', authCookie);
+    expect(missingCsrf.status).toBe(403);
+
+    const deleteRes = await request(app)
+      .delete(`/api/admin/marketings/${targetMarketing.id}`)
+      .set('Cookie', [authCookie, csrfCookie])
+      .set('X-CSRF-Token', csrfToken);
+
+    expect(deleteRes.status).toBe(200);
+    expect(deleteRes.body.data.deletedId).toBe(targetMarketing.id);
+
+    const deletedMkt = await prisma.marketing.findUnique({ where: { id: targetMarketing.id } });
+    expect(deletedMkt).toBeNull();
+
+    const rrAfter = await prisma.roundRobinState.findUnique({ where: { id: 1 } });
+    expect(rrAfter?.lastMarketingId).toBeNull();
+
+    const saleAfter = await prisma.salesRecord.findUnique({ where: { id: linkedSale.id } });
+    expect(saleAfter?.marketingId).toBeNull();
+    expect(saleAfter?.marketingNameSnapshot).toBe(targetMarketing.name);
+
+    const leadAfter = await prisma.leadNotification.findUnique({ where: { id: linkedLead.id } });
+    expect(leadAfter?.marketingId).toBeNull();
+    expect(leadAfter?.marketingNameSnapshot).toBe(targetMarketing.name);
+
+    const audit = await prisma.auditLog.findFirst({
+      where: { entity: 'Marketing', entityId: targetMarketing.id, action: 'MARKETING_DELETED' },
+    });
+    expect(audit).not.toBeNull();
+
+    const deleteMissingRes = await request(app)
+      .delete(`/api/admin/marketings/${targetMarketing.id}`)
+      .set('Cookie', [authCookie, csrfCookie])
+      .set('X-CSRF-Token', csrfToken);
+    expect(deleteMissingRes.status).toBe(404);
+    expect(deleteMissingRes.body.error.code).toBe('MARKETING_NOT_FOUND');
+  });
 });

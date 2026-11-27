@@ -45,3 +45,15 @@ export async function updateMarketingStatus(
   );
   return response.data.data.marketing;
 }
+
+export interface DeleteMarketingResult {
+  deletedId: string;
+  name: string;
+}
+
+export async function deleteMarketing(id: string): Promise<DeleteMarketingResult> {
+  const response = await apiClient.delete<ApiSuccessResponse<DeleteMarketingResult>>(
+    `/admin/marketings/${id}`
+  );
+  return response.data.data;
+}

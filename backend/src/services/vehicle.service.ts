@@ -399,6 +399,11 @@ export async function deleteOrArchiveVehicle(
 
     const storagePaths = existing.media.map((m) => m.storagePath);
 
+    await tx.leadNotification.updateMany({
+      where: { vehicleId: id },
+      data: { vehicleId: null },
+    });
+    await tx.vehicleMedia.deleteMany({ where: { vehicleId: id } });
     await tx.vehicle.delete({ where: { id } });
 
     const enqueuedCleanupCount = await enqueueStorageCleanupJobs(

@@ -46,3 +46,19 @@ export async function getSaleById(
     next(err);
   }
 }
+
+export async function deleteSale(
+  req: Request,
+  res: Response,
+  next: NextFunction
+): Promise<void> {
+  try {
+    if (!req.admin) {
+      throw new AppError('Authentication required', 401, 'UNAUTHORIZED');
+    }
+    const result = await salesService.deleteSalesRecord(req.params.id, req.admin);
+    res.status(200).json({ success: true, data: result });
+  } catch (err) {
+    next(err);
+  }
+}
