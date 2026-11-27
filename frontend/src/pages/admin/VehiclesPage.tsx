@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {
   BadgeCheck,
   Car,
@@ -10,12 +10,10 @@ import {
   Plus,
   RotateCcw,
   Search,
-  Star,
   Trash2,
 } from 'lucide-react';
 import { MarkAsSoldModal } from '../../components/admin/vehicles/MarkAsSoldModal';
 import { VehicleDetailModal } from '../../components/admin/vehicles/VehicleDetailModal';
-import { VehicleFormModal } from '../../components/admin/vehicles/VehicleFormModal';
 import {
   ConfirmDialog,
   DataTable,
@@ -34,12 +32,9 @@ import type { PaginationMeta } from '../../types/api';
 import type {
   EditableVehicleStatus,
   MarkVehicleSoldResult,
-  VehicleCondition,
   VehicleItem,
-  VehicleSortOption,
   VehicleStatus,
 } from '../../types/vehicle';
-import { formatDateTimeWib } from '../../utils/formatDate';
 import { formatRupiah } from '../../utils/formatRupiah';
 
 const DEFAULT_PAGINATION: PaginationMeta = {
@@ -50,31 +45,26 @@ const DEFAULT_PAGINATION: PaginationMeta = {
 };
 
 export function VehiclesPage() {
+  const navigate = useNavigate();
+  const location = useLocation();
+  const flashSuccess =
+    (location.state as { flashSuccess?: string } | null)?.flashSuccess ?? null;
+
   const [vehicles, setVehicles] = useState<VehicleItem[]>([]);
   const [pagination, setPagination] = useState<PaginationMeta>(DEFAULT_PAGINATION);
   const [loading, setLoading] = useState(true);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [errorCode, setErrorCode] = useState<string | undefined>(undefined);
-  const [successMessage, setSuccessMessage] = useState<string | null>(null);
+  const [successMessage, setSuccessMessage] = useState<string | null>(flashSuccess);
 
-  // Filters & Pagination
+  // Simple 1-Row Filter
   const [searchInput, setSearchInput] = useState('');
-  const [categoryInput, setCategoryInput] = useState('');
   const [debouncedSearch, setDebouncedSearch] = useState('');
-  const [debouncedCategory, setDebouncedCategory] = useState('');
   const [statusFilter, setStatusFilter] = useState<VehicleStatus | ''>('');
-  const [conditionFilter, setConditionFilter] = useState<VehicleCondition | ''>('');
-  const [sortOption, setSortOption] = useState<VehicleSortOption>('newest');
   const [includeArchived, setIncludeArchived] = useState(false);
-  const [featuredOnly, setFeaturedOnly] = useState(false);
   const [page, setPage] = useState(1);
 
   // Modals & Action States
-  const [formState, setFormState] = useState<{
-    isOpen: boolean;
-    mode: 'create' | 'edit';
-    vehicle: VehicleItem | null;
-  }>({ isOpen: false, mode: 'create', vehicle: null });
   const [detailVehicleId, setDetailVehicleId] = useState<string | null>(null);
   const [markSoldVehicle, setMarkSoldVehicle] = useState<VehicleItem | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<VehicleItem | null>(null);
@@ -86,11 +76,10 @@ export function VehiclesPage() {
   useEffect(() => {
     const timer = window.setTimeout(() => {
       setDebouncedSearch(searchInput.trim());
-      setDebouncedCategory(categoryInput.trim());
       setPage(1);
     }, 300);
     return () => window.clearTimeout(timer);
-  }, [searchInput, categoryInput]);
+  }, [searchInput]);
 
   const fetchVehicles = useCallback(async () => {
     const requestId = ++requestIdRef.current;
@@ -101,12 +90,9 @@ export function VehiclesPage() {
     try {
       const result = await listAdminVehicles({
         search: debouncedSearch || undefined,
-        category: debouncedCategory || undefined,
         status: statusFilter || undefined,
-        condition: conditionFilter || undefined,
         includeArchived,
-        isFeatured: featuredOnly ? true : undefined,
-        sort: sortOption,
+        sort: 'newest',
         page,
         limit: DEFAULT_PAGINATION.limit,
       });
@@ -119,7 +105,7 @@ export function VehiclesPage() {
       if (requestId !== requestIdRef.current) {
         return;
       }
-      const parsed = extractApiError(err, 'Gagal memuat daftar kendaraan.');
+      const parsed = extractApiError(err, 'Gagal memuat daftar unit.');
       setErrorMessage(parsed.message);
       setErrorCode(parsed.code);
     } finally {
@@ -127,16 +113,7 @@ export function VehiclesPage() {
         setLoading(false);
       }
     }
-  }, [
-    debouncedSearch,
-    debouncedCategory,
-    statusFilter,
-    conditionFilter,
-    includeArchived,
-    featuredOnly,
-    sortOption,
-    page,
-  ]);
+  }, [debouncedSearch, statusFilter, includeArchived, page]);
 
   useEffect(() => {
     void fetchVehicles();
@@ -150,20 +127,15 @@ export function VehiclesPage() {
 
   const handleResetFilters = () => {
     setSearchInput('');
-    setCategoryInput('');
     setDebouncedSearch('');
-    setDebouncedCategory('');
     setStatusFilter('');
-    setConditionFilter('');
-    setSortOption('newest');
     setIncludeArchived(false);
-    setFeaturedOnly(false);
     setPage(1);
   };
 
   const handleQuickStatusChange = async (
     vehicle: VehicleItem,
-    nextStatus: EditableVehicleStatus
+    nextStatus: EditableVehicleStatus,
   ) => {
     if (vehicle.status === nextStatus) {
       return;
@@ -175,13 +147,11 @@ export function VehiclesPage() {
     try {
       const updated = await updateVehicleStatus(vehicle.id, nextStatus);
       setVehicles((prev) =>
-        prev.map((item) => (item.id === updated.id ? updated : item))
+        prev.map((item) => (item.id === updated.id ? updated : item)),
       );
-      setSuccessMessage(
-        `Status kendaraan "${updated.name}" diperbarui menjadi ${updated.status}.`
-      );
+      setSuccessMessage(`Status "${updated.name}" diperbarui menjadi ${updated.status}.`);
     } catch (err) {
-      const parsed = extractApiError(err, 'Gagal memperbarui status kendaraan.');
+      const parsed = extractApiError(err, 'Gagal memperbarui status unit.');
       setErrorCode(parsed.code);
       setErrorMessage(parsed.message);
     } finally {
@@ -189,22 +159,12 @@ export function VehiclesPage() {
     }
   };
 
-  const handleFormSuccess = (saved: VehicleItem, mode: 'create' | 'edit') => {
-    setFormState({ isOpen: false, mode: 'create', vehicle: null });
-    setSuccessMessage(
-      mode === 'create'
-        ? `Kendaraan "${saved.name}" berhasil ditambahkan.`
-        : `Data kendaraan "${saved.name}" berhasil diperbarui.`
-    );
-    void fetchVehicles();
-  };
-
   const handleSoldSuccess = (result: MarkVehicleSoldResult) => {
     setMarkSoldVehicle(null);
     setSuccessMessage(
-      `Closing penjualan "${result.sale.vehicleNameSnapshot}" berhasil dicatat dengan harga aktual ${formatRupiah(
-        result.sale.actualSellingPrice
-      )} (Selisih negosiasi: ${formatRupiah(result.sale.negotiationDiff)}).`
+      `Penjualan "${result.sale.vehicleNameSnapshot}" dicatat (${formatRupiah(
+        result.sale.actualSellingPrice,
+      )}).`,
     );
     void fetchVehicles();
   };
@@ -222,15 +182,12 @@ export function VehiclesPage() {
       setDeleteTarget(null);
       setSuccessMessage(
         result.action === 'ARCHIVED'
-          ? `Unit "${targetName}" diarsipkan (soft archive) karena telah memiliki histori penjualan.`
-          : `Unit "${targetName}" dihapus permanen (${result.enqueuedCleanupCount} file media diantrekan ke StorageCleanupJob).`
+          ? `Unit "${targetName}" diarsipkan karena memiliki riwayat penjualan.`
+          : `Unit "${targetName}" berhasil dihapus.`,
       );
       void fetchVehicles();
     } catch (err) {
-      const parsed = extractApiError(
-        err,
-        'Gagal menghapus atau mengarsipkan kendaraan.'
-      );
+      const parsed = extractApiError(err, 'Gagal menghapus unit.');
       setDeleteError(parsed.message);
     } finally {
       setDeleteLoading(false);
@@ -240,78 +197,77 @@ export function VehiclesPage() {
   const columns: DataTableColumn<VehicleItem>[] = [
     {
       key: 'unit',
-      header: 'Unit Kendaraan',
-      widthClass: 'min-w-[290px]',
+      header: 'Unit',
+      widthClass: 'min-w-[300px]',
       render: (row) => (
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-3.5">
           {row.primaryImageUrl ? (
             <img
               src={row.primaryImageUrl}
               alt={row.name}
-              className="h-12 w-16 shrink-0 rounded-lg border border-slate-200 object-cover"
+              className="h-12 w-16 shrink-0 rounded-sm border border-[#E2E8F0] object-cover"
             />
           ) : (
-            <div className="flex h-12 w-16 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-slate-100 text-slate-400">
+            <div className="flex h-12 w-16 shrink-0 items-center justify-center rounded-sm border border-[#E2E8F0] bg-[#F8FAFC] text-slate-400">
               <Car className="h-5 w-5" />
             </div>
           )}
 
           <div className="min-w-0">
-            <div className="flex items-center gap-1.5">
-              <span className="truncate font-semibold text-slate-900">
+            <div className="flex items-center gap-2">
+              <span className="truncate font-bold text-[#0F172A]">
                 {row.name}
               </span>
               {row.isFeatured && (
-                <Star
-                  className="h-3.5 w-3.5 shrink-0 fill-amber-400 text-amber-500"
-                  aria-label="Featured"
-                />
+                <span className="shrink-0 rounded-sm bg-[#EA580C] px-1.5 py-0.5 font-mono text-[10px] font-bold uppercase text-white">
+                  Unggulan
+                </span>
               )}
+              {row.isArchived && <StatusBadge status="ARCHIVED" sharp />}
             </div>
-            <div className="mt-0.5 flex items-center gap-2 text-xs text-slate-500">
-              <span>
-                {row.brand} {row.model} ({row.year})
-              </span>
-              {row.isArchived && <StatusBadge status="ARCHIVED" />}
+            <div className="mt-0.5 text-xs text-slate-500">
+              {row.brand} {row.model}
             </div>
           </div>
         </div>
       ),
     },
     {
-      key: 'category',
-      header: 'Kategori & Kondisi',
+      key: 'categoryYear',
+      header: 'Kategori / Tahun',
       render: (row) => (
-        <div className="space-y-1">
-          <div className="text-xs font-semibold text-slate-800">{row.category}</div>
-          <StatusBadge status={row.condition} />
+        <div className="text-xs">
+          <div className="font-semibold text-[#0F172A]">{row.category}</div>
+          <div className="mt-0.5 font-mono tabular-nums text-slate-500">
+            {row.year} • {row.condition === 'NEW' ? 'Baru' : 'Bekas'}
+          </div>
         </div>
       ),
     },
     {
       key: 'catalogPrice',
-      header: 'Catalog Price',
+      header: 'Harga Katalog',
       align: 'right',
       render: (row) => (
-        <span className="font-bold text-slate-900 whitespace-nowrap">
+        <span className="font-mono font-bold tabular-nums text-[#0F172A] whitespace-nowrap">
           {formatRupiah(row.catalogPrice)}
         </span>
       ),
     },
     {
       key: 'status',
-      header: 'Status Unit',
+      header: 'Status',
       render: (row) => {
         const isEditableStatus = !row.isArchived && row.status !== 'SOLD';
         const isUpdating = statusUpdatingId === row.id;
 
         if (!isEditableStatus) {
-          return <StatusBadge status={row.status} size="md" />;
+          return <StatusBadge status={row.status} size="md" sharp />;
         }
 
         return (
           <div className="flex items-center gap-2">
-            <StatusBadge status={row.status} />
+            <StatusBadge status={row.status} sharp />
             <select
               aria-label={`Ubah status ${row.name}`}
               value={row.status}
@@ -319,10 +275,10 @@ export function VehiclesPage() {
               onChange={(e) =>
                 void handleQuickStatusChange(
                   row,
-                  e.target.value as EditableVehicleStatus
+                  e.target.value as EditableVehicleStatus,
                 )
               }
-              className="rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs font-medium text-slate-700 outline-none focus:border-amber-600 disabled:opacity-50"
+              className="rounded-sm border border-slate-300 bg-white px-2 py-1 text-xs font-medium text-[#0F172A] outline-none focus:border-[#1E3A8A] disabled:opacity-50"
             >
               <option value="DRAFT">DRAFT</option>
               <option value="AVAILABLE">AVAILABLE</option>
@@ -331,16 +287,6 @@ export function VehiclesPage() {
           </div>
         );
       },
-    },
-    {
-      key: 'updatedAt',
-      header: 'Diperbarui (WIB)',
-      align: 'right',
-      render: (row) => (
-        <span className="text-xs text-slate-500 whitespace-nowrap">
-          {formatDateTimeWib(row.updatedAt)}
-        </span>
-      ),
     },
     {
       key: 'actions',
@@ -356,8 +302,8 @@ export function VehiclesPage() {
             <button
               type="button"
               onClick={() => setDetailVehicleId(row.id)}
-              title="Detail Unit"
-              className="rounded-lg border border-slate-200 bg-white p-1.5 text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+              title="Lihat Detail"
+              className="rounded-sm border border-slate-300 bg-white p-1.5 text-slate-600 hover:border-[#1E3A8A] hover:text-[#1E3A8A]"
             >
               <Eye className="h-4 w-4" />
             </button>
@@ -365,23 +311,17 @@ export function VehiclesPage() {
             <button
               type="button"
               disabled={row.isArchived}
-              onClick={() =>
-                setFormState({ isOpen: true, mode: 'edit', vehicle: row })
-              }
-              title={
-                row.isArchived
-                  ? 'Unit diarsipkan tidak dapat diedit'
-                  : 'Edit Data Unit'
-              }
-              className="rounded-lg border border-slate-200 bg-white p-1.5 text-slate-600 hover:bg-slate-100 hover:text-slate-900 disabled:cursor-not-allowed disabled:opacity-40"
+              onClick={() => navigate(`/admin/vehicles/${row.id}/edit`)}
+              title={row.isArchived ? 'Unit diarsipkan' : 'Edit Unit'}
+              className="rounded-sm border border-slate-300 bg-white p-1.5 text-slate-600 hover:border-[#1E3A8A] hover:text-[#1E3A8A] disabled:cursor-not-allowed disabled:opacity-40"
             >
               <Pencil className="h-4 w-4" />
             </button>
 
             <Link
               to={`/admin/media?vehicleId=${row.id}`}
-              title="Kelola Foto & Video"
-              className="rounded-lg border border-slate-200 bg-white p-1.5 text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+              title="Foto & Video"
+              className="rounded-sm border border-slate-300 bg-white p-1.5 text-slate-600 hover:border-[#1E3A8A] hover:text-[#1E3A8A]"
             >
               <ImageIcon className="h-4 w-4" />
             </Link>
@@ -390,19 +330,14 @@ export function VehiclesPage() {
               type="button"
               disabled={!canMarkSold}
               onClick={() => setMarkSoldVehicle(row)}
-              title={
+              className={`inline-flex items-center gap-1 rounded-sm px-2.5 py-1.5 text-xs font-bold ${
                 canMarkSold
-                  ? 'Closing Penjualan (Mark as Sold)'
-                  : 'Hanya unit AVAILABLE atau BOOKING yang dapat di-closing'
-              }
-              className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-semibold ${
-                canMarkSold
-                  ? 'bg-brand-accent text-white hover:bg-brand-accentHover'
-                  : 'border border-slate-200 bg-slate-100 text-slate-400 cursor-not-allowed'
+                  ? 'bg-[#EA580C] text-white hover:bg-[#C2410C]'
+                  : 'cursor-not-allowed border border-slate-200 bg-slate-100 text-slate-400'
               }`}
             >
               <BadgeCheck className="h-3.5 w-3.5" />
-              <span>Mark Sold</span>
+              <span>Terjual</span>
             </button>
 
             <button
@@ -411,8 +346,8 @@ export function VehiclesPage() {
                 setDeleteError(null);
                 setDeleteTarget(row);
               }}
-              title="Hapus atau Arsipkan Unit"
-              className="rounded-lg border border-rose-200 bg-white p-1.5 text-rose-600 hover:bg-rose-50"
+              title="Hapus Unit"
+              className="rounded-sm border border-rose-300 bg-white p-1.5 text-rose-600 hover:bg-rose-50"
             >
               <Trash2 className="h-4 w-4" />
             </button>
@@ -422,51 +357,35 @@ export function VehiclesPage() {
     },
   ];
 
+  const hasActiveFilter =
+    Boolean(searchInput.trim()) || Boolean(statusFilter) || includeArchived;
+
   return (
     <div className="space-y-6">
-      {/* Page Header */}
       <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">
-            Vehicle Management
-          </h1>
-          <p className="mt-1 text-sm text-slate-500">
-            Kelola katalog stok kendaraan showroom, status ketersediaan, serta proses
-            closing penjualan (Dual Price Tracking).
-          </p>
-        </div>
+        <h1 className="font-display text-3xl font-extrabold uppercase tracking-tight text-[#0F172A]">
+          Daftar Unit
+        </h1>
 
-        <div className="flex items-center gap-3">
-          <Link
-            to="/admin/media"
-            className="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
-          >
-            <ImageIcon className="h-4 w-4" />
-            Kelola Media
-          </Link>
-          <button
-            type="button"
-            onClick={() =>
-              setFormState({ isOpen: true, mode: 'create', vehicle: null })
-            }
-            className="inline-flex items-center gap-2 rounded-lg bg-slate-900 px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800"
-          >
-            <Plus className="h-4 w-4" />
-            Tambah Kendaraan
-          </button>
-        </div>
+        <Link
+          to="/admin/media"
+          className="inline-flex items-center gap-2 rounded-sm border border-[#1E3A8A] bg-white px-4 py-2 text-xs font-bold uppercase tracking-wider text-[#1E3A8A] hover:bg-[#1E3A8A] hover:text-white"
+        >
+          <ImageIcon className="h-4 w-4" />
+          Kelola Foto &amp; Video
+        </Link>
       </div>
 
       {successMessage && (
-        <div className="flex items-center justify-between rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900">
+        <div className="flex items-center justify-between rounded-sm border border-emerald-300 border-l-4 border-l-[#15803D] bg-emerald-50 px-4 py-3 text-sm text-emerald-950">
           <div className="flex items-center gap-2.5">
-            <CheckCircle2 className="h-5 w-5 shrink-0 text-emerald-600" />
+            <CheckCircle2 className="h-4 w-4 shrink-0 text-[#15803D]" />
             <span>{successMessage}</span>
           </div>
           <button
             type="button"
             onClick={() => setSuccessMessage(null)}
-            className="text-xs font-semibold text-emerald-700 hover:underline"
+            className="text-xs font-bold text-[#15803D] hover:underline"
           >
             Tutup
           </button>
@@ -482,143 +401,84 @@ export function VehiclesPage() {
         />
       )}
 
-      {/* Filter & Search Bar (Desktop Multi-Column) */}
-      <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-        <div className="grid grid-cols-12 gap-3">
-          <div className="col-span-4 relative">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-            <input
-              type="text"
-              value={searchInput}
-              onChange={(e) => setSearchInput(e.target.value)}
-              placeholder="Cari nama, brand, model, atau kategori..."
-              className="w-full rounded-lg border border-slate-300 bg-white py-2 pl-9 pr-3 text-xs text-slate-900 outline-none focus:border-amber-600"
-            />
-          </div>
-
-          <div className="col-span-2">
-            <input
-              type="text"
-              value={categoryInput}
-              onChange={(e) => setCategoryInput(e.target.value)}
-              placeholder="Filter kategori (teks)"
-              className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900 outline-none focus:border-amber-600"
-            />
-          </div>
-
-          <div className="col-span-2">
-            <select
-              aria-label="Filter Status"
-              value={statusFilter}
-              onChange={(e) => {
-                setStatusFilter(e.target.value as VehicleStatus | '');
-                setPage(1);
-              }}
-              className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900 outline-none focus:border-amber-600"
-            >
-              <option value="">Semua Status</option>
-              <option value="DRAFT">DRAFT</option>
-              <option value="AVAILABLE">AVAILABLE</option>
-              <option value="BOOKING">BOOKING</option>
-              <option value="SOLD">SOLD</option>
-            </select>
-          </div>
-
-          <div className="col-span-2">
-            <select
-              aria-label="Filter Kondisi"
-              value={conditionFilter}
-              onChange={(e) => {
-                setConditionFilter(e.target.value as VehicleCondition | '');
-                setPage(1);
-              }}
-              className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900 outline-none focus:border-amber-600"
-            >
-              <option value="">Semua Kondisi</option>
-              <option value="USED">USED (Bekas)</option>
-              <option value="NEW">NEW (Baru)</option>
-            </select>
-          </div>
-
-          <div className="col-span-2">
-            <select
-              aria-label="Urutkan"
-              value={sortOption}
-              onChange={(e) => {
-                setSortOption(e.target.value as VehicleSortOption);
-                setPage(1);
-              }}
-              className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900 outline-none focus:border-amber-600"
-            >
-              <option value="newest">Terbaru</option>
-              <option value="oldest">Terlama</option>
-              <option value="price_asc">Harga Terendah</option>
-              <option value="price_desc">Harga Tertinggi</option>
-            </select>
-          </div>
+      {/* 1-Row Simple Filter Bar */}
+      <div className="flex items-center gap-3 rounded-md border border-[#E2E8F0] bg-white p-4">
+        <div className="relative flex-1">
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+          <input
+            type="text"
+            value={searchInput}
+            onChange={(e) => setSearchInput(e.target.value)}
+            placeholder="Cari nama, merek, atau model unit..."
+            className="w-full rounded-sm border border-slate-300 bg-white py-2 pl-9 pr-3 text-xs text-[#0F172A] outline-none focus:border-[#1E3A8A]"
+          />
         </div>
 
-        <div className="mt-3 flex items-center justify-between border-t border-slate-100 pt-3">
-          <div className="flex items-center gap-5 text-xs text-slate-700">
-            <label className="flex cursor-pointer items-center gap-2 font-medium">
-              <input
-                type="checkbox"
-                checked={featuredOnly}
-                onChange={(e) => {
-                  setFeaturedOnly(e.target.checked);
-                  setPage(1);
-                }}
-                className="h-3.5 w-3.5 rounded border-slate-300 text-brand-accent focus:ring-amber-600"
-              />
-              <span>Hanya Featured Unit</span>
-            </label>
+        <select
+          aria-label="Filter Status"
+          value={statusFilter}
+          onChange={(e) => {
+            setStatusFilter(e.target.value as VehicleStatus | '');
+            setPage(1);
+          }}
+          className="w-44 rounded-sm border border-slate-300 bg-white px-3 py-2 text-xs text-[#0F172A] outline-none focus:border-[#1E3A8A]"
+        >
+          <option value="">Semua Status</option>
+          <option value="AVAILABLE">AVAILABLE</option>
+          <option value="BOOKING">BOOKING</option>
+          <option value="DRAFT">DRAFT</option>
+          <option value="SOLD">SOLD</option>
+        </select>
 
-            <label className="flex cursor-pointer items-center gap-2 font-medium">
-              <input
-                type="checkbox"
-                checked={includeArchived}
-                onChange={(e) => {
-                  setIncludeArchived(e.target.checked);
-                  setPage(1);
-                }}
-                className="h-3.5 w-3.5 rounded border-slate-300 text-brand-accent focus:ring-amber-600"
-              />
-              <span>Tampilkan Unit Diarsipkan</span>
-            </label>
-          </div>
+        <label className="flex cursor-pointer items-center gap-2 whitespace-nowrap px-2 text-xs font-medium text-[#334155]">
+          <input
+            type="checkbox"
+            checked={includeArchived}
+            onChange={(e) => {
+              setIncludeArchived(e.target.checked);
+              setPage(1);
+            }}
+            className="h-3.5 w-3.5 rounded-sm border-slate-300 text-[#1E3A8A]"
+          />
+          <span>Arsip</span>
+        </label>
 
+        {hasActiveFilter && (
           <button
             type="button"
             onClick={handleResetFilters}
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 hover:text-slate-900"
+            className="inline-flex items-center gap-1 rounded-sm border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-[#334155] hover:border-[#1E3A8A]"
           >
             <RotateCcw className="h-3.5 w-3.5" />
-            Reset Filter
+            Reset
           </button>
-        </div>
+        )}
+
+        <Link
+          to="/admin/vehicles/new"
+          className="inline-flex shrink-0 items-center gap-1.5 rounded-sm bg-[#EA580C] px-4 py-2 text-xs font-bold uppercase tracking-wider text-white hover:bg-[#C2410C]"
+        >
+          <Plus className="h-4 w-4" />
+          Tambah Unit
+        </Link>
       </div>
 
-      {/* Desktop DataTable */}
       {!(errorMessage && vehicles.length === 0 && !loading) && (
         <DataTable
           columns={columns}
           data={vehicles}
           keyExtractor={(row) => row.id}
           loading={loading}
-          loadingMessage="Memuat data kendaraan..."
-          emptyTitle="Tidak ada kendaraan ditemukan"
-          emptyDescription="Belum ada data kendaraan yang sesuai dengan filter atau silakan tambahkan unit baru."
+          loadingMessage="Memuat daftar unit..."
+          emptyTitle="Tidak ada unit ditemukan"
           emptyAction={
-            <button
-              type="button"
-              onClick={() =>
-                setFormState({ isOpen: true, mode: 'create', vehicle: null })
-              }
-              className="inline-flex items-center gap-2 rounded-lg bg-slate-900 px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800"
+            <Link
+              to="/admin/vehicles/new"
+              className="inline-flex items-center gap-1.5 rounded-sm bg-[#EA580C] px-4 py-2 text-xs font-bold uppercase tracking-wider text-white hover:bg-[#C2410C]"
             >
               <Plus className="h-4 w-4" />
-              Tambah Kendaraan
-            </button>
+              Tambah Unit
+            </Link>
           }
         />
       )}
@@ -627,27 +487,14 @@ export function VehiclesPage() {
         <Pagination
           pagination={pagination}
           onPageChange={setPage}
-          itemLabel="kendaraan"
+          itemLabel="unit"
         />
       )}
-
-      {/* Modals */}
-      <VehicleFormModal
-        isOpen={formState.isOpen}
-        mode={formState.mode}
-        initialVehicle={formState.vehicle}
-        onClose={() =>
-          setFormState({ isOpen: false, mode: 'create', vehicle: null })
-        }
-        onSuccess={handleFormSuccess}
-      />
 
       <VehicleDetailModal
         vehicleId={detailVehicleId}
         onClose={() => setDetailVehicleId(null)}
-        onEdit={(vehicle) =>
-          setFormState({ isOpen: true, mode: 'edit', vehicle })
-        }
+        onEdit={(vehicle) => navigate(`/admin/vehicles/${vehicle.id}/edit`)}
         onMarkSold={(vehicle) => setMarkSoldVehicle(vehicle)}
       />
 
@@ -661,35 +508,21 @@ export function VehiclesPage() {
         isOpen={deleteTarget !== null}
         onClose={() => setDeleteTarget(null)}
         onConfirm={handleConfirmDelete}
-        title="Hapus atau Arsipkan Kendaraan"
+        title="Hapus Unit Kendaraan"
         variant="danger"
         loading={deleteLoading}
         errorMessage={deleteError}
-        confirmLabel="Lanjutkan"
+        confirmLabel="Hapus Unit"
         description={
           deleteTarget ? (
-            <div className="space-y-2">
-              <p>
-                Anda akan menghapus unit{' '}
-                <span className="font-semibold text-slate-900">
-                  {deleteTarget.name}
-                </span>
-                .
-              </p>
-              <p className="rounded-lg border border-slate-200 bg-slate-50 p-3 text-xs leading-relaxed text-slate-600">
-                <span className="font-semibold text-slate-800">
-                  Aturan Keamanan Data:
-                </span>{' '}
-                Apabila unit ini sudah memiliki riwayat penjualan (
-                <span className="font-mono">SalesRecord</span>), sistem akan
-                melakukan <span className="font-semibold">Soft Archive</span> (
-                <span className="font-mono">isArchived = true</span>) agar histori
-                penjualan tetap utuh. Jika belum pernah terjual, unit akan di-
-                <span className="font-semibold">Hard Delete</span> permanen dan
-                file medianya diantrekan ke{' '}
-                <span className="font-mono">StorageCleanupJob</span>.
-              </p>
-            </div>
+            <p>
+              Anda akan menghapus unit{' '}
+              <span className="font-bold text-[#0F172A]">
+                {deleteTarget.name}
+              </span>
+              . Jika unit sudah memiliki transaksi penjualan, status akan
+              diarsipkan secara otomatis.
+            </p>
           ) : null
         }
       />

@@ -65,15 +65,15 @@ export function DataTable<T>({
   }
 
   return (
-    <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+    <div className="overflow-hidden rounded-md border border-[#E2E8F0] bg-white">
       <div className="overflow-x-auto">
         <table className="w-full border-collapse text-left">
           <thead>
-            <tr className="border-b border-slate-200 bg-slate-50">
+            <tr className="border-b border-[#E2E8F0] bg-[#F8FAFC]">
               {columns.map((col) => (
                 <th
                   key={col.key}
-                  className={`px-4 py-3 text-[11px] font-semibold uppercase tracking-wider text-slate-600 whitespace-nowrap ${
+                  className={`px-4 py-3 font-mono text-[11px] font-semibold uppercase tracking-wider text-slate-600 whitespace-nowrap ${
                     ALIGN_CLASS_MAP[col.align ?? 'left']
                   } ${col.widthClass ?? ''}`}
                 >
@@ -82,15 +82,15 @@ export function DataTable<T>({
               ))}
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-100 text-sm text-slate-700">
+          <tbody className="divide-y divide-slate-200 text-sm text-[#334155]">
             {data.map((row, rowIndex) => (
               <tr
                 key={keyExtractor(row, rowIndex)}
                 onClick={onRowClick ? () => onRowClick(row) : undefined}
                 className={
                   onRowClick
-                    ? 'cursor-pointer transition-colors hover:bg-slate-50'
-                    : 'transition-colors hover:bg-slate-50/70'
+                    ? 'cursor-pointer transition-colors hover:bg-[#F8FAFC]'
+                    : 'transition-colors hover:bg-[#F8FAFC]/80'
                 }
               >
                 {columns.map((col) => (

@@ -113,7 +113,7 @@ export function StatusBadge({
   status,
   label,
   size = 'sm',
-  sharp = false,
+  sharp = true,
 }: StatusBadgeProps) {
   const style = STATUS_STYLE_MAP[status] ?? {
     badgeClass: 'bg-slate-100 text-slate-700 border-slate-200',

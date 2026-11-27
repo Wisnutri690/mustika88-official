@@ -56,18 +56,20 @@ export function Modal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-6 backdrop-blur-[1px]"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#0F172A]/60 p-6"
       role="dialog"
       aria-modal="true"
       onClick={closeOnBackdrop ? onClose : undefined}
     >
       <div
-        className={`flex max-h-[90vh] w-full flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl ${MAX_WIDTH_MAP[maxWidth]}`}
+        className={`flex max-h-[90vh] w-full flex-col overflow-hidden rounded-lg border border-slate-300 border-t-4 border-t-[#1E3A8A] bg-white shadow-xl ${MAX_WIDTH_MAP[maxWidth]}`}
         onClick={(event) => event.stopPropagation()}
       >
-        <div className="flex items-start justify-between border-b border-slate-200 px-6 py-4">
+        <div className="flex items-start justify-between border-b border-[#E2E8F0] bg-[#F8FAFC] px-6 py-4">
           <div>
-            <h2 className="text-lg font-bold text-slate-900">{title}</h2>
+            <h2 className="font-display text-xl font-bold uppercase tracking-tight text-[#0F172A]">
+              {title}
+            </h2>
             {subtitle && (
               <p className="mt-0.5 text-xs text-slate-500">{subtitle}</p>
             )}
@@ -76,16 +78,16 @@ export function Modal({
             type="button"
             onClick={onClose}
             aria-label="Tutup modal"
-            className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+            className="rounded-sm border border-slate-200 bg-white p-1.5 text-slate-500 hover:border-slate-300 hover:text-[#0F172A]"
           >
-            <X className="h-5 w-5" />
+            <X className="h-4 w-4" />
           </button>
         </div>
 
         <div className="flex-1 overflow-y-auto px-6 py-5">{children}</div>
 
         {footer && (
-          <div className="flex items-center justify-end gap-3 border-t border-slate-200 bg-slate-50 px-6 py-4">
+          <div className="flex items-center justify-end gap-3 border-t border-[#E2E8F0] bg-[#F8FAFC] px-6 py-4">
             {footer}
           </div>
         )}

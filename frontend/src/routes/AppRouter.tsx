@@ -7,6 +7,7 @@ import { DashboardOverviewPage } from '../pages/admin/DashboardOverviewPage';
 import { MarketingManagementPage } from '../pages/admin/MarketingManagementPage';
 import { NotificationsLogPage } from '../pages/admin/NotificationsLogPage';
 import { SalesMonitoringPage } from '../pages/admin/SalesMonitoringPage';
+import { VehicleFormPage } from '../pages/admin/VehicleFormPage';
 import { VehicleMediaPage } from '../pages/admin/VehicleMediaPage';
 import { VehiclesPage } from '../pages/admin/VehiclesPage';
 import { WebsiteSettingsPage } from '../pages/admin/WebsiteSettingsPage';
@@ -31,10 +32,13 @@ export function AppRouter() {
             <Route path="/admin" element={<AdminLayout />}>
               <Route index element={<DashboardOverviewPage />} />
               <Route path="vehicles" element={<VehiclesPage />} />
+              <Route path="vehicles/new" element={<VehicleFormPage />} />
+              <Route path="vehicles/:id/edit" element={<VehicleFormPage />} />
               <Route path="media" element={<VehicleMediaPage />} />
               <Route path="sales" element={<SalesMonitoringPage />} />
               <Route path="notifications" element={<NotificationsLogPage />} />
               <Route path="marketing" element={<MarketingManagementPage />} />
+              <Route path="marketings" element={<Navigate to="/admin/marketing" replace />} />
               <Route path="settings" element={<WebsiteSettingsPage />} />
             </Route>
           </Route>

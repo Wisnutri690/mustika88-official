@@ -1,20 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import {
-  Banknote,
-  CalendarRange,
-  CheckCircle2,
-  Eye,
-  RefreshCw,
-  RotateCcw,
-  Tag,
-  TrendingDown,
-} from 'lucide-react';
+import { Eye, RefreshCw, RotateCcw } from 'lucide-react';
 import { SaleDetailModal } from '../../components/admin/sales/SaleDetailModal';
 import {
   DataTable,
   ErrorAlert,
   Pagination,
-  StatusBadge,
   type DataTableColumn,
 } from '../../components/ui';
 import { extractApiError } from '../../services/api';
@@ -50,16 +40,13 @@ export function SalesMonitoringPage() {
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [errorCode, setErrorCode] = useState<string | undefined>(undefined);
 
-  // Reference options for filters
   const [marketings, setMarketings] = useState<MarketingItem[]>([]);
   const [vehicles, setVehicles] = useState<VehicleItem[]>([]);
 
-  // Filter states (WIB YYYY-MM-DD + UUIDs)
   const [startDate, setStartDate] = useState('');
   const [endDate, setEndDate] = useState('');
   const [marketingId, setMarketingId] = useState('');
   const [vehicleId, setVehicleId] = useState('');
-  const [vehicleKeyword, setVehicleKeyword] = useState('');
   const [page, setPage] = useState(1);
 
   const [detailSaleId, setDetailSaleId] = useState<string | null>(null);
@@ -79,7 +66,7 @@ export function SalesMonitoringPage() {
         setVehicles(vRes.items);
       })
       .catch(() => {
-        // Opsi filter opsional tidak menggagalkan tampilan sales utama
+        // Optional filter lists do not block sales table
       });
 
     return () => {
@@ -92,7 +79,7 @@ export function SalesMonitoringPage() {
 
     if (startDate && endDate && startDate > endDate) {
       setErrorCode('VALIDATION_ERROR');
-      setErrorMessage('Tanggal mulai (startDate) tidak boleh lebih besar dari tanggal akhir (endDate).');
+      setErrorMessage('Tanggal mulai tidak boleh lebih besar dari tanggal akhir.');
       setLoading(false);
       return;
     }
@@ -121,7 +108,7 @@ export function SalesMonitoringPage() {
       if (requestId !== requestIdRef.current) {
         return;
       }
-      const parsed = extractApiError(err, 'Gagal memuat data riwayat penjualan.');
+      const parsed = extractApiError(err, 'Gagal memuat riwayat penjualan.');
       setErrorCode(parsed.code);
       setErrorMessage(parsed.message);
     } finally {
@@ -146,101 +133,70 @@ export function SalesMonitoringPage() {
     setEndDate('');
     setMarketingId('');
     setVehicleId('');
-    setVehicleKeyword('');
     setPage(1);
   };
-
-  const filteredVehicleOptions = vehicleKeyword.trim()
-    ? vehicles.filter((v) => {
-        const kw = vehicleKeyword.trim().toLowerCase();
-        return (
-          v.name.toLowerCase().includes(kw) ||
-          v.brand.toLowerCase().includes(kw) ||
-          v.model.toLowerCase().includes(kw)
-        );
-      })
-    : vehicles;
 
   const columns: DataTableColumn<SalesRecordItem>[] = [
     {
       key: 'vehicle',
-      header: 'Unit Kendaraan (Snapshot)',
+      header: 'Unit',
       widthClass: 'min-w-[230px]',
       render: (row) => (
         <div>
-          <div className="font-semibold text-slate-900">
+          <div className="font-bold text-[#0F172A]">
             {row.vehicleNameSnapshot}
           </div>
-          <div className="text-xs text-slate-500">
-            {row.vehicleBrandSnapshot} {row.vehicleModelSnapshot} (
-            {row.vehicleYearSnapshot})
+          <div className="font-mono text-xs tabular-nums text-slate-500">
+            {row.vehicleBrandSnapshot} • {row.vehicleYearSnapshot}
           </div>
         </div>
       ),
     },
     {
       key: 'marketing',
-      header: 'Marketing Closing',
+      header: 'Marketing',
       render: (row) => (
-        <span className="font-medium text-slate-800">
+        <span className="font-medium text-[#334155]">
           {row.marketingNameSnapshot}
         </span>
       ),
     },
     {
       key: 'catalogPrice',
-      header: 'Catalog Price',
+      header: 'Harga Katalog',
       align: 'right',
       render: (row) => (
-        <span className="font-medium text-slate-600 whitespace-nowrap">
+        <span className="font-mono text-xs font-medium tabular-nums text-slate-600 whitespace-nowrap">
           {formatRupiah(row.catalogPriceSnapshot)}
         </span>
       ),
     },
     {
       key: 'actualSellingPrice',
-      header: 'Actual Selling Price',
+      header: 'Harga Terjual',
       align: 'right',
       render: (row) => (
-        <span className="font-bold text-slate-900 whitespace-nowrap">
+        <span className="font-mono text-xs font-bold tabular-nums text-[#0F172A] whitespace-nowrap">
           {formatRupiah(row.actualSellingPrice)}
         </span>
       ),
     },
     {
       key: 'negotiationDiff',
-      header: 'Selisih Negosiasi',
+      header: 'Selisih',
       align: 'right',
       render: (row) => (
-        <span className="font-semibold text-amber-800 whitespace-nowrap">
+        <span className="font-mono text-xs font-semibold tabular-nums text-[#EA580C] whitespace-nowrap">
           {formatRupiah(row.negotiationDiff)}
         </span>
       ),
     },
     {
-      key: 'buyer',
-      header: 'Pembeli / Metode',
-      render: (row) => (
-        <div className="text-xs">
-          <div className="font-medium text-slate-800">
-            {row.buyerName || '-'}
-          </div>
-          <div className="text-slate-500">{row.paymentMethod || '-'}</div>
-        </div>
-      ),
-    },
-    {
-      key: 'status',
-      header: 'Status',
-      align: 'center',
-      render: (row) => <StatusBadge status={row.status} />,
-    },
-    {
       key: 'createdAt',
-      header: 'Waktu Closing (WIB)',
+      header: 'Waktu',
       align: 'right',
       render: (row) => (
-        <span className="text-xs text-slate-500 whitespace-nowrap">
+        <span className="font-mono text-xs tabular-nums text-slate-500 whitespace-nowrap">
           {formatDateTimeWib(row.createdAt)}
         </span>
       ),
@@ -256,7 +212,7 @@ export function SalesMonitoringPage() {
             e.stopPropagation();
             setDetailSaleId(row.id);
           }}
-          className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100"
+          className="inline-flex items-center gap-1 rounded-sm border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-[#334155] hover:border-[#1E3A8A] hover:text-[#1E3A8A]"
         >
           <Eye className="h-3.5 w-3.5" />
           Detail
@@ -265,222 +221,166 @@ export function SalesMonitoringPage() {
     },
   ];
 
+  const hasFilter =
+    Boolean(startDate) || Boolean(endDate) || Boolean(marketingId) || Boolean(vehicleId);
+
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">
-            Sales Monitoring — Dual Price Tracking
-          </h1>
-          <p className="mt-1 text-sm text-slate-500">
-            Pantau riwayat closing transaksi kendaraan beserta perbandingan Catalog
-            Price dan Actual Selling Price berbasis zona waktu WIB.
-          </p>
-        </div>
+        <h1 className="font-display text-3xl font-extrabold uppercase tracking-tight text-[#0F172A]">
+          Riwayat Penjualan
+        </h1>
 
         <button
           type="button"
           onClick={() => void fetchSales()}
           disabled={loading}
-          className="inline-flex items-center gap-2 rounded-lg bg-slate-900 px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800 disabled:opacity-60"
+          className="inline-flex items-center gap-2 rounded-sm border border-[#1E3A8A] bg-white px-4 py-2 text-xs font-bold uppercase tracking-wider text-[#1E3A8A] hover:bg-[#1E3A8A] hover:text-white disabled:opacity-60"
         >
           <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
-          Muat Ulang Data
+          Muat Ulang
         </button>
       </div>
 
-      {/* 4 Kartu Agregasi Dual Price (Strict Desktop 4 Cols) */}
-      <div className="grid grid-cols-4 gap-5">
-        <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-              Unit Terjual (COMPLETED)
-            </span>
-            <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-emerald-50 text-emerald-700">
-              <CheckCircle2 className="h-5 w-5" />
-            </span>
+      {/* 4 Ringkasan Penjualan 1 Baris Tanpa Card Soup */}
+      <div className="grid grid-cols-4 divide-x divide-[#E2E8F0] rounded-md border border-[#E2E8F0] bg-white">
+        <div className="p-5">
+          <div className="font-mono text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+            Unit Terjual
           </div>
-          <div className="mt-3 text-3xl font-bold text-slate-900">
+          <div className="mt-2 font-display text-3xl font-extrabold tabular-nums text-[#1E3A8A]">
             {summary.totalUnitsSold}
           </div>
-          <p className="mt-1 text-xs text-slate-500">
-            Sesuai rentang &amp; filter aktif
-          </p>
         </div>
 
-        <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-              Total Actual Revenue
-            </span>
-            <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-slate-100 text-slate-900">
-              <Banknote className="h-5 w-5" />
-            </span>
+        <div className="p-5">
+          <div className="font-mono text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+            Total Penjualan Aktual
           </div>
-          <div className="mt-3 text-2xl font-bold tracking-tight text-slate-900">
+          <div className="mt-2 font-mono text-xl font-bold tabular-nums text-[#0F172A]">
             {formatRupiah(summary.totalActualRevenue)}
           </div>
-          <p className="mt-1 text-xs text-slate-500">
-            Akumulasi harga jual aktual
-          </p>
         </div>
 
-        <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-              Total Catalog Price
-            </span>
-            <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-sky-50 text-sky-700">
-              <Tag className="h-5 w-5" />
-            </span>
+        <div className="p-5">
+          <div className="font-mono text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+            Total Harga Katalog
           </div>
-          <div className="mt-3 text-2xl font-bold tracking-tight text-slate-800">
+          <div className="mt-2 font-mono text-xl font-bold tabular-nums text-slate-700">
             {formatRupiah(summary.totalCatalogPrice)}
           </div>
-          <p className="mt-1 text-xs text-slate-500">
-            Akumulasi snapshot harga katalog
-          </p>
         </div>
 
-        <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-              Total Selisih Negosiasi
-            </span>
-            <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-amber-50 text-brand-accent">
-              <TrendingDown className="h-5 w-5" />
-            </span>
+        <div className="p-5">
+          <div className="font-mono text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+            Total Selisih Negosiasi
           </div>
-          <div className="mt-3 text-2xl font-bold tracking-tight text-amber-800">
+          <div className="mt-2 font-mono text-xl font-bold tabular-nums text-[#EA580C]">
             {formatRupiah(summary.totalNegotiationDiff)}
           </div>
-          <p className="mt-1 text-xs text-slate-500">
-            Catalog Price − Actual Selling Price
-          </p>
         </div>
       </div>
 
-      {/* Filter Bar WIB */}
-      <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-        <div className="grid grid-cols-12 items-end gap-3">
-          <div className="col-span-2">
-            <label
-              htmlFor="sales-start-date"
-              className="mb-1 flex items-center gap-1 text-[11px] font-semibold uppercase text-slate-600"
-            >
-              <CalendarRange className="h-3.5 w-3.5" />
-              Dari Tanggal (WIB)
-            </label>
-            <input
-              id="sales-start-date"
-              type="date"
-              value={startDate}
-              onChange={(e) => {
-                setStartDate(e.target.value);
-                setPage(1);
-              }}
-              className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-xs text-slate-900 outline-none focus:border-amber-600"
-            />
-          </div>
-
-          <div className="col-span-2">
-            <label
-              htmlFor="sales-end-date"
-              className="mb-1 block text-[11px] font-semibold uppercase text-slate-600"
-            >
-              Sampai Tanggal (WIB)
-            </label>
-            <input
-              id="sales-end-date"
-              type="date"
-              value={endDate}
-              onChange={(e) => {
-                setEndDate(e.target.value);
-                setPage(1);
-              }}
-              className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-xs text-slate-900 outline-none focus:border-amber-600"
-            />
-          </div>
-
-          <div className="col-span-3">
-            <label
-              htmlFor="sales-marketing-filter"
-              className="mb-1 block text-[11px] font-semibold uppercase text-slate-600"
-            >
-              Filter Marketing
-            </label>
-            <select
-              id="sales-marketing-filter"
-              value={marketingId}
-              onChange={(e) => {
-                setMarketingId(e.target.value);
-                setPage(1);
-              }}
-              className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-xs text-slate-900 outline-none focus:border-amber-600"
-            >
-              <option value="">Semua Marketing</option>
-              {marketings.map((m) => (
-                <option key={m.id} value={m.id}>
-                  {m.name} ({m.status})
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <div className="col-span-2">
-            <label
-              htmlFor="sales-vehicle-search"
-              className="mb-1 block text-[11px] font-semibold uppercase text-slate-600"
-            >
-              Cari Unit di Daftar
-            </label>
-            <input
-              id="sales-vehicle-search"
-              type="text"
-              value={vehicleKeyword}
-              onChange={(e) => setVehicleKeyword(e.target.value)}
-              placeholder="Saring pilihan unit..."
-              className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-xs text-slate-900 outline-none focus:border-amber-600"
-            />
-          </div>
-
-          <div className="col-span-3 flex items-end gap-2">
-            <div className="flex-1">
-              <label
-                htmlFor="sales-vehicle-filter"
-                className="mb-1 block text-[11px] font-semibold uppercase text-slate-600"
-              >
-                Filter Kendaraan
-              </label>
-              <select
-                id="sales-vehicle-filter"
-                value={vehicleId}
-                onChange={(e) => {
-                  setVehicleId(e.target.value);
-                  setPage(1);
-                }}
-                className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-xs text-slate-900 outline-none focus:border-amber-600"
-              >
-                <option value="">Semua Kendaraan</option>
-                {filteredVehicleOptions.map((v) => (
-                  <option key={v.id} value={v.id}>
-                    {v.name} ({v.year}) [{v.status}]
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <button
-              type="button"
-              onClick={handleResetFilters}
-              title="Reset Filter"
-              className="inline-flex h-[34px] shrink-0 items-center gap-1 rounded-lg border border-slate-300 bg-white px-3 text-xs font-semibold text-slate-700 hover:bg-slate-50"
-            >
-              <RotateCcw className="h-3.5 w-3.5" />
-              Reset
-            </button>
-          </div>
+      {/* Filter 1 Baris */}
+      <div className="flex items-end gap-3 rounded-md border border-[#E2E8F0] bg-white p-4">
+        <div className="w-40">
+          <label
+            htmlFor="sales-start-date"
+            className="mb-1 block text-xs font-semibold text-[#334155]"
+          >
+            Dari Tanggal
+          </label>
+          <input
+            id="sales-start-date"
+            type="date"
+            value={startDate}
+            onChange={(e) => {
+              setStartDate(e.target.value);
+              setPage(1);
+            }}
+            className="w-full rounded-sm border border-slate-300 bg-white px-2.5 py-2 text-xs text-[#0F172A] outline-none focus:border-[#1E3A8A]"
+          />
         </div>
+
+        <div className="w-40">
+          <label
+            htmlFor="sales-end-date"
+            className="mb-1 block text-xs font-semibold text-[#334155]"
+          >
+            Sampai Tanggal
+          </label>
+          <input
+            id="sales-end-date"
+            type="date"
+            value={endDate}
+            onChange={(e) => {
+              setEndDate(e.target.value);
+              setPage(1);
+            }}
+            className="w-full rounded-sm border border-slate-300 bg-white px-2.5 py-2 text-xs text-[#0F172A] outline-none focus:border-[#1E3A8A]"
+          />
+        </div>
+
+        <div className="flex-1">
+          <label
+            htmlFor="sales-marketing-filter"
+            className="mb-1 block text-xs font-semibold text-[#334155]"
+          >
+            Marketing
+          </label>
+          <select
+            id="sales-marketing-filter"
+            value={marketingId}
+            onChange={(e) => {
+              setMarketingId(e.target.value);
+              setPage(1);
+            }}
+            className="w-full rounded-sm border border-slate-300 bg-white px-3 py-2 text-xs text-[#0F172A] outline-none focus:border-[#1E3A8A]"
+          >
+            <option value="">Semua Marketing</option>
+            {marketings.map((m) => (
+              <option key={m.id} value={m.id}>
+                {m.name}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        <div className="flex-1">
+          <label
+            htmlFor="sales-vehicle-filter"
+            className="mb-1 block text-xs font-semibold text-[#334155]"
+          >
+            Unit
+          </label>
+          <select
+            id="sales-vehicle-filter"
+            value={vehicleId}
+            onChange={(e) => {
+              setVehicleId(e.target.value);
+              setPage(1);
+            }}
+            className="w-full rounded-sm border border-slate-300 bg-white px-3 py-2 text-xs text-[#0F172A] outline-none focus:border-[#1E3A8A]"
+          >
+            <option value="">Semua Unit</option>
+            {vehicles.map((v) => (
+              <option key={v.id} value={v.id}>
+                {v.name} ({v.year})
+              </option>
+            ))}
+          </select>
+        </div>
+
+        {hasFilter && (
+          <button
+            type="button"
+            onClick={handleResetFilters}
+            className="inline-flex h-[34px] items-center gap-1 rounded-sm border border-slate-300 bg-white px-3 text-xs font-semibold text-[#334155] hover:border-[#1E3A8A]"
+          >
+            <RotateCcw className="h-3.5 w-3.5" />
+            Reset
+          </button>
+        )}
       </div>
 
       {errorMessage && (
@@ -498,10 +398,9 @@ export function SalesMonitoringPage() {
           data={items}
           keyExtractor={(row) => row.id}
           loading={loading}
-          loadingMessage="Memuat riwayat penjualan Dual Price..."
+          loadingMessage="Memuat riwayat penjualan..."
           onRowClick={(row) => setDetailSaleId(row.id)}
-          emptyTitle="Belum ada data transaksi penjualan"
-          emptyDescription="Tidak ada record SalesRecord COMPLETED yang sesuai dengan filter atau rentang tanggal WIB ini."
+          emptyTitle="Belum ada data penjualan"
         />
       )}
 
@@ -509,7 +408,7 @@ export function SalesMonitoringPage() {
         <Pagination
           pagination={pagination}
           onPageChange={setPage}
-          itemLabel="transaksi penjualan"
+          itemLabel="transaksi"
         />
       )}
 

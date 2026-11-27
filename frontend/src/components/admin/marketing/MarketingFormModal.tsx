@@ -1,6 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { Loader2, User } from 'lucide-react';
-import { ErrorAlert, Modal } from '../../ui';
 import { extractApiError } from '../../../services/api';
 import {
   createMarketing,
@@ -10,6 +9,7 @@ import type {
   MarketingItem,
   MarketingStatus,
 } from '../../../types/marketing';
+import { ErrorAlert, Modal } from '../../ui';
 
 export interface MarketingFormModalProps {
   isOpen: boolean;
@@ -80,7 +80,7 @@ export function MarketingFormModal({
     const parsedOrder = Number(sortOrder);
     if (!Number.isInteger(parsedOrder) || parsedOrder < 0 || parsedOrder > 10000) {
       setErrorCode('VALIDATION_ERROR');
-      setErrorMessage('sortOrder Round Robin harus berupa angka bulat antara 0 sampai 10000.');
+      setErrorMessage('Urutan harus angka bulat antara 0 dan 10000.');
       return;
     }
 
@@ -106,7 +106,7 @@ export function MarketingFormModal({
         err,
         mode === 'create'
           ? 'Gagal menambahkan data marketing baru.'
-          : 'Gagal memperbarui data marketing.'
+          : 'Gagal memperbarui data marketing.',
       );
       setErrorCode(parsed.code);
       setErrorMessage(parsed.message);
@@ -121,15 +121,14 @@ export function MarketingFormModal({
       onClose={submitting ? () => undefined : onClose}
       closeOnBackdrop={!submitting}
       maxWidth="lg"
-      title={mode === 'create' ? 'Tambah Tim Marketing' : 'Edit Profil Marketing'}
-      subtitle="Atur profil tim marketing, urutan rotasi Round Robin, status kehadiran, dan status keaktifan."
+      title={mode === 'create' ? 'Tambah Marketing' : 'Edit Profil Marketing'}
       footer={
         <>
           <button
             type="button"
             onClick={onClose}
             disabled={submitting}
-            className="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100 disabled:opacity-50"
+            className="rounded-sm border border-slate-300 bg-white px-4 py-2 text-xs font-semibold uppercase tracking-wider text-[#334155] hover:bg-slate-100 disabled:opacity-50"
           >
             Batal
           </button>
@@ -137,10 +136,10 @@ export function MarketingFormModal({
             type="submit"
             form="marketing-form"
             disabled={submitting}
-            className="inline-flex items-center gap-2 rounded-lg bg-slate-900 px-5 py-2 text-sm font-semibold text-white hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-60"
+            className="inline-flex items-center gap-2 rounded-sm bg-[#EA580C] px-5 py-2 text-xs font-bold uppercase tracking-wider text-white hover:bg-[#C2410C] disabled:cursor-not-allowed disabled:opacity-60"
           >
             {submitting && <Loader2 className="h-4 w-4 animate-spin" />}
-            {mode === 'create' ? 'Simpan Marketing' : 'Simpan Perubahan'}
+            Simpan
           </button>
         </>
       }
@@ -162,7 +161,7 @@ export function MarketingFormModal({
           <div className="col-span-8">
             <label
               htmlFor="marketing-name"
-              className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-700"
+              className="mb-1.5 block text-xs font-semibold text-[#334155]"
             >
               Nama Lengkap <span className="text-rose-600">*</span>
             </label>
@@ -175,16 +174,16 @@ export function MarketingFormModal({
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="Contoh: Budi Santoso"
-              className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none focus:border-amber-600 focus:ring-2 focus:ring-amber-500/20"
+              className="w-full rounded-sm border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-[#0F172A] outline-none focus:border-[#1E3A8A]"
             />
           </div>
 
           <div className="col-span-4">
             <label
               htmlFor="marketing-sort-order"
-              className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-700"
+              className="mb-1.5 block text-xs font-semibold text-[#334155]"
             >
-              Urutan Round Robin
+              Urutan
             </label>
             <input
               id="marketing-sort-order"
@@ -194,7 +193,7 @@ export function MarketingFormModal({
               max={10000}
               value={sortOrder}
               onChange={(e) => setSortOrder(e.target.value)}
-              className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none focus:border-amber-600 focus:ring-2 focus:ring-amber-500/20"
+              className="w-full rounded-sm border border-slate-300 bg-white px-3.5 py-2.5 font-mono text-sm tabular-nums text-[#0F172A] outline-none focus:border-[#1E3A8A]"
             />
           </div>
         </div>
@@ -203,9 +202,9 @@ export function MarketingFormModal({
           <div className="col-span-6">
             <label
               htmlFor="marketing-phone"
-              className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-700"
+              className="mb-1.5 block text-xs font-semibold text-[#334155]"
             >
-              Nomor Telepon Internal (Opsional)
+              Nomor WhatsApp
             </label>
             <input
               id="marketing-phone"
@@ -214,29 +213,26 @@ export function MarketingFormModal({
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
               placeholder="0812xxxxxxxx"
-              className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900 outline-none focus:border-amber-600"
+              className="w-full rounded-sm border border-slate-300 bg-white px-3.5 py-2 font-mono text-sm text-[#0F172A] outline-none focus:border-[#1E3A8A]"
             />
-            <p className="mt-1 text-[11px] text-slate-500">
-              Hanya terlihat oleh Admin; tidak pernah diekspos ke publik.
-            </p>
           </div>
 
           <div className="col-span-6">
             <label
               htmlFor="marketing-status"
-              className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-700"
+              className="mb-1.5 block text-xs font-semibold text-[#334155]"
             >
-              Status Kehadiran
+              Status
             </label>
             <select
               id="marketing-status"
               value={status}
               onChange={(e) => setStatus(e.target.value as MarketingStatus)}
-              className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900 outline-none focus:border-amber-600"
+              className="w-full rounded-sm border border-slate-300 bg-white px-3.5 py-2 text-sm text-[#0F172A] outline-none focus:border-[#1E3A8A]"
             >
-              <option value="ACTIVE">ACTIVE (Eligible Round Robin)</option>
-              <option value="OFFLINE">OFFLINE (Dilewati Round Robin)</option>
-              <option value="ON_LEAVE">ON_LEAVE (Dilewati Round Robin)</option>
+              <option value="ACTIVE">ACTIVE</option>
+              <option value="OFFLINE">OFFLINE</option>
+              <option value="ON_LEAVE">ON_LEAVE</option>
             </select>
           </div>
         </div>
@@ -244,19 +240,19 @@ export function MarketingFormModal({
         <div>
           <label
             htmlFor="marketing-photo-url"
-            className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-700"
+            className="mb-1.5 block text-xs font-semibold text-[#334155]"
           >
-            URL Foto Profil (Opsional)
+            URL Foto (Opsional)
           </label>
           <div className="flex items-center gap-3">
             {photoUrl.trim().startsWith('http') ? (
               <img
                 src={photoUrl.trim()}
                 alt="Preview avatar"
-                className="h-10 w-10 shrink-0 rounded-full border border-slate-200 object-cover"
+                className="h-10 w-10 shrink-0 rounded-sm border border-[#E2E8F0] object-cover"
               />
             ) : (
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-slate-200 bg-slate-100 text-slate-400">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-sm border border-[#E2E8F0] bg-[#F8FAFC] text-slate-400">
                 <User className="h-4 w-4" />
               </div>
             )}
@@ -267,7 +263,7 @@ export function MarketingFormModal({
               value={photoUrl}
               onChange={(e) => setPhotoUrl(e.target.value)}
               placeholder="https://example.com/photo.jpg"
-              className="flex-1 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900 outline-none focus:border-amber-600"
+              className="flex-1 rounded-sm border border-slate-300 bg-white px-3.5 py-2 text-sm text-[#0F172A] outline-none focus:border-[#1E3A8A]"
             />
           </div>
         </div>
@@ -275,38 +271,34 @@ export function MarketingFormModal({
         <div>
           <label
             htmlFor="marketing-bio"
-            className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-700"
+            className="mb-1.5 block text-xs font-semibold text-[#334155]"
           >
-            Bio / Spesialisasi Singkat (Opsional)
+            Catatan / Spesialisasi (Opsional)
           </label>
           <textarea
             id="marketing-bio"
-            rows={3}
+            rows={2}
             maxLength={1000}
             value={bio}
             onChange={(e) => setBio(e.target.value)}
-            placeholder="Contoh: Spesialis kendaraan niaga ringan dan mobil keluarga..."
-            className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900 outline-none focus:border-amber-600"
+            placeholder="Contoh: Spesialis truk dump & box niaga..."
+            className="w-full rounded-sm border border-slate-300 bg-white px-3.5 py-2 text-sm text-[#0F172A] outline-none focus:border-[#1E3A8A]"
           />
         </div>
 
-        <div className="flex items-center gap-3 rounded-lg border border-slate-200 bg-slate-50 px-4 py-3">
+        <label
+          htmlFor="marketing-is-active"
+          className="inline-flex cursor-pointer items-center gap-2.5 text-sm font-medium text-[#0F172A]"
+        >
           <input
             id="marketing-is-active"
             type="checkbox"
             checked={isActive}
             onChange={(e) => setIsActive(e.target.checked)}
-            className="h-4 w-4 rounded border-slate-300 text-brand-accent focus:ring-amber-600"
+            className="h-4 w-4 rounded-sm border-slate-300 text-[#1E3A8A]"
           />
-          <label
-            htmlFor="marketing-is-active"
-            className="text-sm font-medium text-slate-800"
-          >
-            <span className="font-semibold">Akun Tim Aktif (`isActive`)</span> —
-            nonaktifkan jika sales sudah tidak bertugas tanpa menghapus histori
-            transaksi &amp; lead.
-          </label>
-        </div>
+          <span>Akun Marketing Aktif</span>
+        </label>
       </form>
     </Modal>
   );

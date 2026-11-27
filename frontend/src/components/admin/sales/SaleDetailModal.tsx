@@ -1,11 +1,10 @@
 import { useCallback, useEffect, useState } from 'react';
-import { ReceiptText } from 'lucide-react';
-import { ErrorAlert, LoadingState, Modal, StatusBadge } from '../../ui';
 import { extractApiError } from '../../../services/api';
 import { getAdminSaleById } from '../../../services/sales.service';
 import type { SalesRecordItem } from '../../../types/sales';
 import { formatDateTimeWib } from '../../../utils/formatDate';
 import { formatRupiah } from '../../../utils/formatRupiah';
+import { ErrorAlert, LoadingState, Modal, StatusBadge } from '../../ui';
 
 export interface SaleDetailModalProps {
   saleId: string | null;
@@ -26,10 +25,7 @@ export function SaleDetailModal({ saleId, onClose }: SaleDetailModalProps) {
       const data = await getAdminSaleById(id);
       setSale(data);
     } catch (err) {
-      const parsed = extractApiError(
-        err,
-        'Gagal memuat detail transaksi penjualan.'
-      );
+      const parsed = extractApiError(err, 'Gagal memuat detail penjualan.');
       setErrorMessage(parsed.message);
       setErrorCode(parsed.code);
     } finally {
@@ -50,23 +46,18 @@ export function SaleDetailModal({ saleId, onClose }: SaleDetailModalProps) {
       isOpen={saleId !== null}
       onClose={onClose}
       maxWidth="xl"
-      title={
-        sale
-          ? `Detail Penjualan — ${sale.vehicleNameSnapshot}`
-          : 'Detail Transaksi Penjualan'
-      }
-      subtitle={sale ? `Record ID: ${sale.id}` : undefined}
+      title={sale ? sale.vehicleNameSnapshot : 'Detail Penjualan'}
       footer={
         <button
           type="button"
           onClick={onClose}
-          className="rounded-lg bg-slate-900 px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800"
+          className="rounded-sm bg-[#1E3A8A] px-4 py-2 text-xs font-bold uppercase tracking-wider text-white hover:bg-[#1D4ED8]"
         >
           Tutup
         </button>
       }
     >
-      {loading && <LoadingState message="Memuat snapshot transaksi penjualan..." />}
+      {loading && <LoadingState message="Memuat detail transaksi..." />}
 
       {!loading && errorMessage && saleId && (
         <ErrorAlert
@@ -78,108 +69,75 @@ export function SaleDetailModal({ saleId, onClose }: SaleDetailModalProps) {
 
       {!loading && sale && (
         <div className="space-y-5">
-          {/* Dual Price Tracking Summary Box */}
-          <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">
-            <div className="flex items-center justify-between border-b border-slate-200 pb-3">
-              <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-600">
-                <ReceiptText className="h-4 w-4 text-brand-accent" />
-                <span>Snapshot Dual Price Tracking</span>
+          <div className="grid grid-cols-3 divide-x divide-[#E2E8F0] rounded-md border border-[#E2E8F0] bg-[#F8FAFC]">
+            <div className="p-4">
+              <div className="font-mono text-[10px] font-semibold uppercase tracking-wider text-slate-500">
+                Harga Katalog
               </div>
-              <StatusBadge status={sale.status} size="md" />
+              <div className="mt-1 font-mono text-base font-bold tabular-nums text-[#334155]">
+                {formatRupiah(sale.catalogPriceSnapshot)}
+              </div>
             </div>
 
-            <div className="mt-4 grid grid-cols-3 gap-4">
-              <div className="rounded-lg border border-slate-200 bg-white p-3.5">
-                <div className="text-[11px] font-semibold uppercase text-slate-500">
-                  Catalog Price Snapshot
-                </div>
-                <div className="mt-1 text-lg font-bold text-slate-700">
-                  {formatRupiah(sale.catalogPriceSnapshot)}
-                </div>
+            <div className="p-4">
+              <div className="font-mono text-[10px] font-semibold uppercase tracking-wider text-slate-500">
+                Harga Terjual
               </div>
-
-              <div className="rounded-lg border border-slate-200 bg-white p-3.5">
-                <div className="text-[11px] font-semibold uppercase text-slate-500">
-                  Actual Selling Price
-                </div>
-                <div className="mt-1 text-lg font-bold text-slate-900">
-                  {formatRupiah(sale.actualSellingPrice)}
-                </div>
+              <div className="mt-1 font-mono text-base font-bold tabular-nums text-[#0F172A]">
+                {formatRupiah(sale.actualSellingPrice)}
               </div>
+            </div>
 
-              <div className="rounded-lg border border-amber-200 bg-amber-50/70 p-3.5">
-                <div className="text-[11px] font-semibold uppercase text-amber-800">
-                  Selisih Negosiasi
-                </div>
-                <div className="mt-1 text-lg font-bold text-amber-900">
-                  {formatRupiah(sale.negotiationDiff)}
-                </div>
+            <div className="p-4">
+              <div className="font-mono text-[10px] font-semibold uppercase tracking-wider text-slate-500">
+                Selisih Negosiasi
+              </div>
+              <div className="mt-1 font-mono text-base font-bold tabular-nums text-[#EA580C]">
+                {formatRupiah(sale.negotiationDiff)}
               </div>
             </div>
           </div>
 
-          {/* Snapshot Data Master */}
-          <div className="grid grid-cols-2 gap-4 rounded-xl border border-slate-200 bg-white p-4 text-sm">
-            <div>
-              <div className="text-xs text-slate-500">Unit Kendaraan (Snapshot)</div>
-              <div className="mt-0.5 font-semibold text-slate-900">
-                {sale.vehicleNameSnapshot}
-              </div>
-              <div className="text-xs text-slate-500">
-                {sale.vehicleBrandSnapshot} {sale.vehicleModelSnapshot} (
-                {sale.vehicleYearSnapshot})
-              </div>
+          <dl className="divide-y divide-[#E2E8F0] rounded-sm border border-[#E2E8F0] text-xs">
+            <div className="flex justify-between px-4 py-3 odd:bg-[#F8FAFC]">
+              <dt className="font-semibold text-slate-500">Unit</dt>
+              <dd className="font-bold text-[#0F172A]">
+                {sale.vehicleNameSnapshot} ({sale.vehicleYearSnapshot})
+              </dd>
             </div>
-
-            <div>
-              <div className="text-xs text-slate-500">Marketing (Snapshot)</div>
-              <div className="mt-0.5 font-semibold text-slate-900">
+            <div className="flex justify-between px-4 py-3 odd:bg-[#F8FAFC]">
+              <dt className="font-semibold text-slate-500">Marketing</dt>
+              <dd className="font-semibold text-[#0F172A]">
                 {sale.marketingNameSnapshot}
-              </div>
-              <div className="font-mono text-[11px] text-slate-400">
-                ID: {sale.marketingId ?? '-'}
-              </div>
+              </dd>
             </div>
+            <div className="flex justify-between px-4 py-3 odd:bg-[#F8FAFC]">
+              <dt className="font-semibold text-slate-500">Pembeli</dt>
+              <dd className="text-[#334155]">{sale.buyerName || '-'}</dd>
+            </div>
+            <div className="flex justify-between px-4 py-3 odd:bg-[#F8FAFC]">
+              <dt className="font-semibold text-slate-500">Metode Pembayaran</dt>
+              <dd className="text-[#334155]">{sale.paymentMethod || '-'}</dd>
+            </div>
+            <div className="flex items-center justify-between px-4 py-3 odd:bg-[#F8FAFC]">
+              <dt className="font-semibold text-slate-500">Status &amp; Waktu</dt>
+              <dd className="flex items-center gap-2 font-mono tabular-nums text-[#334155]">
+                <StatusBadge status={sale.status} sharp />
+                <span>{formatDateTimeWib(sale.createdAt)}</span>
+              </dd>
+            </div>
+          </dl>
 
-            <div>
-              <div className="text-xs text-slate-500">Nama Pembeli (Opsional)</div>
-              <div className="mt-0.5 font-medium text-slate-800">
-                {sale.buyerName ?? 'Tidak dicatat'}
+          {sale.notes && (
+            <div className="rounded-sm border border-[#E2E8F0] bg-[#F8FAFC] p-4">
+              <div className="font-mono text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                Catatan
               </div>
+              <p className="mt-1 whitespace-pre-line text-xs text-[#334155]">
+                {sale.notes}
+              </p>
             </div>
-
-            <div>
-              <div className="text-xs text-slate-500">
-                Metode Pembayaran (Opsional)
-              </div>
-              <div className="mt-0.5 font-medium text-slate-800">
-                {sale.paymentMethod ?? 'Tidak dicatat'}
-              </div>
-            </div>
-
-            <div>
-              <div className="text-xs text-slate-500">Waktu Closing (WIB)</div>
-              <div className="mt-0.5 font-medium text-slate-800">
-                {formatDateTimeWib(sale.createdAt)}
-              </div>
-            </div>
-
-            <div>
-              <div className="text-xs text-slate-500">Vehicle ID Referensi</div>
-              <div className="mt-0.5 font-mono text-xs text-slate-700">
-                {sale.vehicleId ?? '-'}
-              </div>
-            </div>
-          </div>
-
-          <div className="rounded-xl border border-slate-200 bg-white p-4">
-            <div className="text-xs font-bold uppercase tracking-wide text-slate-500">
-              Catatan Transaksi
-            </div>
-            <p className="mt-1.5 whitespace-pre-line text-sm text-slate-700">
-              {sale.notes || 'Tidak ada catatan tambahan.'}
-            </p>
-          </div>
+          )}
         </div>
       )}
     </Modal>

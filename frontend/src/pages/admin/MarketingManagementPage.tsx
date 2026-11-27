@@ -1,18 +1,16 @@
 import { useCallback, useEffect, useState } from 'react';
 import {
-  Banknote,
   CheckCircle2,
-  MessageSquare,
   Pencil,
   Plus,
   RefreshCw,
-  ShieldCheck,
   User,
   UserCheck,
-  Users,
+  UserX,
 } from 'lucide-react';
 import { MarketingFormModal } from '../../components/admin/marketing/MarketingFormModal';
 import {
+  ConfirmDialog,
   DataTable,
   ErrorAlert,
   StatusBadge,
@@ -21,13 +19,10 @@ import {
 import { extractApiError } from '../../services/api';
 import {
   listAdminMarketings,
+  updateMarketing,
   updateMarketingStatus,
 } from '../../services/marketing.service';
-import type {
-  MarketingItem,
-  MarketingStatus,
-} from '../../types/marketing';
-import { formatRupiah } from '../../utils/formatRupiah';
+import type { MarketingItem, MarketingStatus } from '../../types/marketing';
 
 export function MarketingManagementPage() {
   const [marketings, setMarketings] = useState<MarketingItem[]>([]);
@@ -42,6 +37,11 @@ export function MarketingManagementPage() {
     mode: 'create' | 'edit';
     marketing: MarketingItem | null;
   }>({ isOpen: false, mode: 'create', marketing: null });
+
+  const [toggleActiveTarget, setToggleActiveTarget] =
+    useState<MarketingItem | null>(null);
+  const [togglingActive, setTogglingActive] = useState(false);
+  const [toggleError, setToggleError] = useState<string | null>(null);
 
   const fetchMarketings = useCallback(async () => {
     setLoading(true);
@@ -66,7 +66,7 @@ export function MarketingManagementPage() {
 
   const handleQuickStatusChange = async (
     marketing: MarketingItem,
-    nextStatus: MarketingStatus
+    nextStatus: MarketingStatus,
   ) => {
     if (marketing.status === nextStatus) {
       return;
@@ -79,19 +79,12 @@ export function MarketingManagementPage() {
       const updated = await updateMarketingStatus(marketing.id, nextStatus);
       setMarketings((prev) =>
         prev.map((m) =>
-          m.id === updated.id
-            ? { ...updated, performance: m.performance }
-            : m
-        )
+          m.id === updated.id ? { ...updated, performance: m.performance } : m,
+        ),
       );
-      setSuccessMessage(
-        `Status kehadiran "${updated.name}" diubah ke ${updated.status}.`
-      );
+      setSuccessMessage(`Status "${updated.name}" diubah ke ${updated.status}.`);
     } catch (err) {
-      const parsed = extractApiError(
-        err,
-        'Gagal memperbarui status kehadiran marketing.'
-      );
+      const parsed = extractApiError(err, 'Gagal memperbarui status marketing.');
       setErrorCode(parsed.code);
       setErrorMessage(parsed.message);
     } finally {
@@ -99,98 +92,108 @@ export function MarketingManagementPage() {
     }
   };
 
+  const handleConfirmToggleActive = async () => {
+    if (!toggleActiveTarget) {
+      return;
+    }
+    const nextIsActive = !toggleActiveTarget.isActive;
+    setTogglingActive(true);
+    setToggleError(null);
+    setSuccessMessage(null);
+
+    try {
+      const updated = await updateMarketing(toggleActiveTarget.id, {
+        isActive: nextIsActive,
+      });
+      setToggleActiveTarget(null);
+      setSuccessMessage(
+        nextIsActive
+          ? `Akun marketing "${updated.name}" diaktifkan kembali.`
+          : `Akun marketing "${updated.name}" dinonaktifkan dari distribusi aktif.`,
+      );
+      void fetchMarketings();
+    } catch (err) {
+      setToggleError(
+        extractApiError(err, 'Gagal mengubah status keaktifan marketing.')
+          .message,
+      );
+    } finally {
+      setTogglingActive(false);
+    }
+  };
+
   const handleFormSuccess = (
     saved: MarketingItem,
-    mode: 'create' | 'edit'
+    mode: 'create' | 'edit',
   ) => {
     setFormState({ isOpen: false, mode: 'create', marketing: null });
     setSuccessMessage(
       mode === 'create'
-        ? `Marketing "${saved.name}" berhasil ditambahkan ke daftar Round Robin.`
-        : `Profil marketing "${saved.name}" berhasil diperbarui.`
+        ? `Marketing "${saved.name}" berhasil ditambahkan.`
+        : `Profil "${saved.name}" berhasil diperbarui.`,
     );
     void fetchMarketings();
   };
 
-  const totalMembers = marketings.length;
-  const eligibleRoundRobinCount = marketings.filter(
-    (m) => m.isActive && m.status === 'ACTIVE'
-  ).length;
-  const totalLeadsTeam = marketings.reduce(
-    (sum, m) => sum + m.performance.totalLeads,
-    0
-  );
-  const totalActualRevenueTeam = marketings
-    .reduce((sum, m) => {
-      const val = /^\d+$/.test(m.performance.totalActualRevenue)
-        ? BigInt(m.performance.totalActualRevenue)
-        : BigInt(0);
-      return sum + val;
-    }, BigInt(0))
-    .toString();
-
   const columns: DataTableColumn<MarketingItem>[] = [
     {
-      key: 'sortOrder',
-      header: 'Urutan RR',
-      align: 'center',
-      render: (row) => (
-        <span className="inline-flex h-7 min-w-[32px] items-center justify-center rounded-lg border border-slate-200 bg-slate-50 px-2 font-mono text-xs font-bold text-slate-800">
-          #{row.sortOrder}
-        </span>
-      ),
-    },
-    {
       key: 'profile',
-      header: 'Profil Marketing',
-      widthClass: 'min-w-[260px]',
+      header: 'Foto & Nama',
+      widthClass: 'min-w-[280px]',
       render: (row) => (
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-3.5">
           {row.photoUrl ? (
             <img
               src={row.photoUrl}
               alt={row.name}
-              className="h-10 w-10 shrink-0 rounded-full border border-slate-200 object-cover"
+              className="h-10 w-10 shrink-0 rounded-sm border border-[#E2E8F0] object-cover"
             />
           ) : (
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-slate-200 bg-slate-100 text-slate-500">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-sm border border-[#E2E8F0] bg-[#F8FAFC] text-[#1E3A8A]">
               <User className="h-4 w-4" />
             </div>
           )}
 
           <div className="min-w-0">
-            <div className="truncate font-semibold text-slate-900">
-              {row.name}
-            </div>
-            <div className="mt-0.5 text-xs text-slate-500">
-              Telp internal:{' '}
-              <span className="font-mono text-slate-700">
-                {row.phone || '-'}
-              </span>
+            <div className="truncate font-bold text-[#0F172A]">{row.name}</div>
+            <div className="font-mono text-[11px] tabular-nums text-slate-500">
+              Urutan #{row.sortOrder}
             </div>
           </div>
         </div>
       ),
     },
     {
+      key: 'phone',
+      header: 'Nomor WA',
+      render: (row) => (
+        <span className="font-mono text-xs font-semibold tabular-nums text-[#0F172A]">
+          {row.phone || '-'}
+        </span>
+      ),
+    },
+    {
       key: 'status',
-      header: 'Status Kehadiran',
+      header: 'Status Aktif',
       render: (row) => {
         const isUpdating = statusUpdatingId === row.id;
         return (
           <div className="flex items-center gap-2">
-            <StatusBadge status={row.status} />
+            <StatusBadge status={row.status} sharp />
+            {!row.isActive && (
+              <StatusBadge status="OFFLINE" label="Nonaktif" sharp />
+            )}
             <select
               aria-label={`Ubah status ${row.name}`}
               value={row.status}
-              disabled={isUpdating}
+              disabled={isUpdating || !row.isActive}
               onChange={(e) =>
                 void handleQuickStatusChange(
                   row,
-                  e.target.value as MarketingStatus
+                  e.target.value as MarketingStatus,
                 )
               }
-              className="rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs font-medium text-slate-700 outline-none focus:border-amber-600 disabled:opacity-50"
+              className="rounded-sm border border-slate-300 bg-white px-2 py-1 text-xs font-medium text-[#0F172A] outline-none focus:border-[#1E3A8A] disabled:opacity-50"
             >
               <option value="ACTIVE">ACTIVE</option>
               <option value="OFFLINE">OFFLINE</option>
@@ -201,77 +204,47 @@ export function MarketingManagementPage() {
       },
     },
     {
-      key: 'eligibility',
-      header: 'Keaktifan & Round Robin',
-      render: (row) => {
-        const eligible = row.isActive && row.status === 'ACTIVE';
-        return (
-          <div className="space-y-1">
-            <span
-              className={`inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-semibold ${
-                row.isActive
-                  ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
-                  : 'bg-slate-100 text-slate-600 border border-slate-200'
-              }`}
-            >
-              {row.isActive ? 'Akun Aktif' : 'Nonaktif'}
-            </span>
-            <div
-              className={`text-[11px] font-medium ${
-                eligible ? 'text-emerald-700' : 'text-slate-500'
-              }`}
-            >
-              {eligible ? 'Masuk antrean Round Robin' : 'Dilewati Round Robin'}
-            </div>
-          </div>
-        );
-      },
-    },
-    {
-      key: 'leads',
-      header: 'Total Leads',
-      align: 'center',
-      render: (row) => (
-        <span className="font-semibold text-slate-800">
-          {row.performance.totalLeads}
-        </span>
-      ),
-    },
-    {
-      key: 'unitsSold',
-      header: 'Unit Closing',
-      align: 'center',
-      render: (row) => (
-        <span className="font-bold text-slate-900">
-          {row.performance.unitsSold}
-        </span>
-      ),
-    },
-    {
-      key: 'revenue',
-      header: 'Omzet Aktual',
-      align: 'right',
-      render: (row) => (
-        <span className="font-bold text-slate-900 whitespace-nowrap">
-          {formatRupiah(row.performance.totalActualRevenue)}
-        </span>
-      ),
-    },
-    {
       key: 'actions',
       header: 'Aksi',
       align: 'right',
       render: (row) => (
-        <button
-          type="button"
-          onClick={() =>
-            setFormState({ isOpen: true, mode: 'edit', marketing: row })
-          }
-          className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100"
-        >
-          <Pencil className="h-3.5 w-3.5" />
-          Edit
-        </button>
+        <div className="flex items-center justify-end gap-2">
+          <button
+            type="button"
+            onClick={() =>
+              setFormState({ isOpen: true, mode: 'edit', marketing: row })
+            }
+            className="inline-flex items-center gap-1 rounded-sm border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-[#334155] hover:border-[#1E3A8A] hover:text-[#1E3A8A]"
+          >
+            <Pencil className="h-3.5 w-3.5" />
+            Edit
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              setToggleError(null);
+              setToggleActiveTarget(row);
+            }}
+            className={`inline-flex items-center gap-1 rounded-sm border px-2.5 py-1.5 text-xs font-semibold ${
+              row.isActive
+                ? 'border-rose-300 bg-white text-rose-600 hover:bg-rose-50'
+                : 'border-emerald-300 bg-white text-[#15803D] hover:bg-emerald-50'
+            }`}
+          >
+            {row.isActive ? (
+              <>
+                <UserX className="h-3.5 w-3.5" />
+                <span>Nonaktifkan</span>
+              </>
+            ) : (
+              <>
+                <UserCheck className="h-3.5 w-3.5" />
+                <span>Aktifkan</span>
+              </>
+            )}
+          </button>
+        </div>
       ),
     },
   ];
@@ -279,32 +252,27 @@ export function MarketingManagementPage() {
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">
-            Marketing Management
-          </h1>
-          <p className="mt-1 text-sm text-slate-500">
-            Kelola tim sales/marketing showroom, urutan Round Robin (`sortOrder`), status
-            kehadiran, dan pantau performa leads serta omzet closing.
-          </p>
-        </div>
+        <h1 className="font-display text-3xl font-extrabold uppercase tracking-tight text-[#0F172A]">
+          Tim Marketing
+        </h1>
 
         <div className="flex items-center gap-3">
           <button
             type="button"
             onClick={() => void fetchMarketings()}
             disabled={loading}
-            className="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-60"
+            className="inline-flex items-center gap-2 rounded-sm border border-[#1E3A8A] bg-white px-4 py-2 text-xs font-bold uppercase tracking-wider text-[#1E3A8A] hover:bg-[#1E3A8A] hover:text-white disabled:opacity-60"
           >
             <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
-            Refresh
+            Muat Ulang
           </button>
+
           <button
             type="button"
             onClick={() =>
               setFormState({ isOpen: true, mode: 'create', marketing: null })
             }
-            className="inline-flex items-center gap-2 rounded-lg bg-slate-900 px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800"
+            className="inline-flex items-center gap-2 rounded-sm bg-[#EA580C] px-4 py-2 text-xs font-bold uppercase tracking-wider text-white hover:bg-[#C2410C]"
           >
             <Plus className="h-4 w-4" />
             Tambah Marketing
@@ -312,96 +280,16 @@ export function MarketingManagementPage() {
         </div>
       </div>
 
-      {/* 4 KPI Summary Tim Marketing */}
-      <div className="grid grid-cols-4 gap-5">
-        <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-              Total Anggota Tim
-            </span>
-            <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-slate-100 text-slate-700">
-              <Users className="h-5 w-5" />
-            </span>
-          </div>
-          <div className="mt-3 text-3xl font-bold text-slate-900">
-            {totalMembers}
-          </div>
-          <p className="mt-1 text-xs text-slate-500">
-            Tanpa akun login terpisah (MVP)
-          </p>
-        </div>
-
-        <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-              Eligible Round Robin
-            </span>
-            <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-emerald-50 text-emerald-700">
-              <UserCheck className="h-5 w-5" />
-            </span>
-          </div>
-          <div className="mt-3 text-3xl font-bold text-emerald-700">
-            {eligibleRoundRobinCount}
-          </div>
-          <p className="mt-1 text-xs text-slate-500">
-            Status ACTIVE &amp; isActive = true
-          </p>
-        </div>
-
-        <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-              Total Leads Terdistribusi
-            </span>
-            <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-sky-50 text-sky-700">
-              <MessageSquare className="h-5 w-5" />
-            </span>
-          </div>
-          <div className="mt-3 text-3xl font-bold text-slate-900">
-            {totalLeadsTeam}
-          </div>
-          <p className="mt-1 text-xs text-slate-500">
-            Akumulasi seluruh lead masuk
-          </p>
-        </div>
-
-        <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-              Akumulasi Omzet Tim
-            </span>
-            <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-amber-50 text-brand-accent">
-              <Banknote className="h-5 w-5" />
-            </span>
-          </div>
-          <div className="mt-3 text-2xl font-bold tracking-tight text-slate-900">
-            {formatRupiah(totalActualRevenueTeam)}
-          </div>
-          <p className="mt-1 text-xs text-slate-500">
-            Berdasarkan SalesRecord COMPLETED
-          </p>
-        </div>
-      </div>
-
-      <div className="flex items-center gap-2.5 rounded-xl border border-slate-200 bg-white px-4 py-3 text-xs text-slate-700 shadow-sm">
-        <ShieldCheck className="h-4 w-4 shrink-0 text-brand-accent" />
-        <span>
-          <span className="font-semibold text-slate-900">Aturan Privasi &amp; WA Resmi:</span>{' '}
-          Nomor telepon marketing hanya tampil untuk Admin. Seluruh kontak publik melalui
-          Official Website tetap dialirkan ke 1 nomor WhatsApp resmi showroom.
-        </span>
-      </div>
-
       {successMessage && (
-        <div className="flex items-center justify-between rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900">
+        <div className="flex items-center justify-between rounded-sm border border-emerald-300 border-l-4 border-l-[#15803D] bg-emerald-50 px-4 py-3 text-sm text-emerald-950">
           <div className="flex items-center gap-2">
-            <CheckCircle2 className="h-5 w-5 shrink-0 text-emerald-600" />
+            <CheckCircle2 className="h-4 w-4 shrink-0 text-[#15803D]" />
             <span>{successMessage}</span>
           </div>
           <button
             type="button"
             onClick={() => setSuccessMessage(null)}
-            className="text-xs font-semibold text-emerald-700 hover:underline"
+            className="text-xs font-bold text-[#15803D] hover:underline"
           >
             Tutup
           </button>
@@ -423,16 +311,15 @@ export function MarketingManagementPage() {
           data={marketings}
           keyExtractor={(row) => row.id}
           loading={loading}
-          loadingMessage="Memuat daftar dan metrik performa marketing..."
+          loadingMessage="Memuat daftar tim marketing..."
           emptyTitle="Belum ada tim marketing"
-          emptyDescription="Tambahkan anggota tim marketing pertama untuk mengaktifkan distribusi lead Round Robin dan pemilihan closing penjualan."
           emptyAction={
             <button
               type="button"
               onClick={() =>
                 setFormState({ isOpen: true, mode: 'create', marketing: null })
               }
-              className="inline-flex items-center gap-2 rounded-lg bg-slate-900 px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800"
+              className="inline-flex items-center gap-2 rounded-sm bg-[#EA580C] px-4 py-2 text-xs font-bold uppercase tracking-wider text-white hover:bg-[#C2410C]"
             >
               <Plus className="h-4 w-4" />
               Tambah Marketing
@@ -449,6 +336,32 @@ export function MarketingManagementPage() {
           setFormState({ isOpen: false, mode: 'create', marketing: null })
         }
         onSuccess={handleFormSuccess}
+      />
+
+      <ConfirmDialog
+        isOpen={toggleActiveTarget !== null}
+        onClose={() => setToggleActiveTarget(null)}
+        onConfirm={handleConfirmToggleActive}
+        title={
+          toggleActiveTarget?.isActive
+            ? 'Nonaktifkan Marketing'
+            : 'Aktifkan Marketing'
+        }
+        variant={toggleActiveTarget?.isActive ? 'danger' : 'primary'}
+        loading={togglingActive}
+        errorMessage={toggleError}
+        confirmLabel={
+          toggleActiveTarget?.isActive ? 'Nonaktifkan' : 'Aktifkan'
+        }
+        description={
+          toggleActiveTarget ? (
+            <p>
+              {toggleActiveTarget.isActive
+                ? `Marketing "${toggleActiveTarget.name}" akan dinonaktifkan dari pilihan publik dan antrean Round Robin tanpa menghapus riwayat penjualan yang sudah ada.`
+                : `Marketing "${toggleActiveTarget.name}" akan diaktifkan kembali pada daftar tim marketing.`}
+            </p>
+          ) : null
+        }
       />
     </div>
   );

@@ -1,6 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { BadgeCheck, Loader2 } from 'lucide-react';
-import { ErrorAlert, LoadingState, Modal, RupiahInput, StatusBadge } from '../../ui';
 import { extractApiError } from '../../../services/api';
 import {
   listMarketingOptions,
@@ -12,6 +11,7 @@ import type {
   VehicleItem,
 } from '../../../types/vehicle';
 import { formatRupiah, subtractRupiahStrings } from '../../../utils/formatRupiah';
+import { ErrorAlert, LoadingState, Modal, RupiahInput, StatusBadge } from '../../ui';
 
 export interface MarkAsSoldModalProps {
   vehicle: VehicleItem | null;
@@ -70,7 +70,7 @@ export function MarkAsSoldModal({
         }
         const parsed = extractApiError(
           err,
-          'Gagal memuat daftar marketing aktif dari server.'
+          'Gagal memuat daftar marketing aktif.',
         );
         setErrorCode(parsed.code);
         setErrorMessage(parsed.message);
@@ -106,15 +106,13 @@ export function MarkAsSoldModal({
       actualSellingPrice === '0'
     ) {
       setErrorCode('VALIDATION_ERROR');
-      setErrorMessage(
-        'Actual Selling Price wajib diisi dengan nominal Rupiah positif.'
-      );
+      setErrorMessage('Harga jual aktual wajib diisi dengan nominal Rupiah positif.');
       return;
     }
 
     if (!marketingId) {
       setErrorCode('VALIDATION_ERROR');
-      setErrorMessage('Marketing penutup penjualan (closing) wajib dipilih.');
+      setErrorMessage('Marketing penutup penjualan wajib dipilih.');
       return;
     }
 
@@ -131,7 +129,7 @@ export function MarkAsSoldModal({
     } catch (err) {
       const parsed = extractApiError(
         err,
-        'Gagal memproses closing penjualan kendaraan.'
+        'Gagal memproses pencatatan unit terjual.',
       );
       setErrorCode(parsed.code);
       setErrorMessage(parsed.message);
@@ -146,19 +144,15 @@ export function MarkAsSoldModal({
       onClose={submitting ? () => undefined : onClose}
       closeOnBackdrop={!submitting}
       maxWidth="xl"
-      title="Mark Vehicle as Sold — Sales Closing"
-      subtitle={
-        vehicle
-          ? `Unit: ${vehicle.name} (${vehicle.brand} ${vehicle.model} ${vehicle.year})`
-          : undefined
-      }
+      title="Catat Penjualan Unit"
+      subtitle={vehicle ? `${vehicle.name} (${vehicle.year})` : undefined}
       footer={
         <>
           <button
             type="button"
             onClick={onClose}
             disabled={submitting}
-            className="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100 disabled:opacity-50"
+            className="rounded-sm border border-slate-300 bg-white px-4 py-2 text-xs font-semibold uppercase tracking-wider text-[#334155] hover:bg-slate-100 disabled:opacity-50"
           >
             Batal
           </button>
@@ -166,14 +160,14 @@ export function MarkAsSoldModal({
             type="submit"
             form="mark-sold-form"
             disabled={submitting || loadingMarketings || marketings.length === 0}
-            className="inline-flex items-center gap-2 rounded-lg bg-brand-accent px-5 py-2 text-sm font-semibold text-white hover:bg-brand-accentHover disabled:cursor-not-allowed disabled:opacity-60"
+            className="inline-flex items-center gap-2 rounded-sm bg-[#EA580C] px-5 py-2 text-xs font-bold uppercase tracking-wider text-white hover:bg-[#C2410C] disabled:cursor-not-allowed disabled:opacity-60"
           >
             {submitting ? (
               <Loader2 className="h-4 w-4 animate-spin" />
             ) : (
               <BadgeCheck className="h-4 w-4" />
             )}
-            {submitting ? 'Memproses Closing...' : 'Konfirmasi & Tandai SOLD'}
+            {submitting ? 'Memproses...' : 'Tandai Terjual'}
           </button>
         </>
       }
@@ -192,52 +186,39 @@ export function MarkAsSoldModal({
             />
           )}
 
-          {/* Ringkasan Snapshot Katalog */}
-          <div className="flex items-center justify-between rounded-xl border border-slate-200 bg-slate-50 px-4 py-3.5">
-            <div>
-              <div className="flex items-center gap-2">
-                <span className="text-sm font-bold text-slate-900">
-                  {vehicle.name}
-                </span>
-                <StatusBadge status={vehicle.status} />
-              </div>
-              <div className="mt-0.5 text-xs text-slate-500">
-                Snapshot nama, merek, model, tahun, dan Catalog Price akan dikunci
-                ke SalesRecord secara atomik.
-              </div>
+          <div className="flex items-center justify-between rounded-md border border-[#E2E8F0] border-l-4 border-l-[#1E3A8A] bg-[#F8FAFC] px-4 py-3.5">
+            <div className="flex items-center gap-2">
+              <span className="text-sm font-bold text-[#0F172A]">
+                {vehicle.name}
+              </span>
+              <StatusBadge status={vehicle.status} sharp />
             </div>
             <div className="text-right">
-              <div className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">
-                Catalog Price (Read-Only)
+              <div className="font-mono text-[10px] font-semibold uppercase tracking-wider text-slate-500">
+                Harga Katalog
               </div>
-              <div className="text-lg font-bold text-slate-900">
+              <div className="font-mono text-base font-bold tabular-nums text-[#0F172A]">
                 {formatRupiah(vehicle.catalogPrice)}
               </div>
             </div>
           </div>
 
           <div className="grid grid-cols-2 gap-4">
-            <div>
-              <RupiahInput
-                id="actual-selling-price"
-                label="Actual Selling Price (Harga Closing)"
-                required
-                value={actualSellingPrice}
-                onChange={setActualSellingPrice}
-                placeholder="145.000.000"
-                helperText="Harga negosiasi final saat transaksi closing"
-              />
-            </div>
+            <RupiahInput
+              id="actual-selling-price"
+              label="Harga Terjual Aktual"
+              required
+              value={actualSellingPrice}
+              onChange={setActualSellingPrice}
+              placeholder="145.000.000"
+            />
 
-            <div className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3">
-              <div className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">
-                Preview Selisih Negosiasi
+            <div className="rounded-sm border border-[#E2E8F0] bg-[#F8FAFC] px-4 py-3">
+              <div className="font-mono text-[10px] font-semibold uppercase tracking-wider text-slate-500">
+                Selisih Negosiasi
               </div>
-              <div className="mt-1 text-lg font-bold text-amber-800">
+              <div className="mt-1 font-mono text-lg font-bold tabular-nums text-[#EA580C]">
                 {previewDiff !== null ? formatRupiah(previewDiff) : '-'}
-              </div>
-              <div className="mt-0.5 text-[11px] text-slate-500">
-                Formula: Catalog Price − Actual Selling Price (BigInt)
               </div>
             </div>
           </div>
@@ -245,16 +226,16 @@ export function MarkAsSoldModal({
           <div>
             <label
               htmlFor="closing-marketing"
-              className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-700"
+              className="mb-1.5 block text-xs font-semibold text-[#334155]"
             >
-              Marketing Penutup Penjualan <span className="text-rose-600">*</span>
+              Marketing Penjualan <span className="text-rose-600">*</span>
             </label>
             {loadingMarketings ? (
-              <LoadingState variant="inline" message="Memuat daftar marketing aktif..." />
+              <LoadingState variant="inline" message="Memuat daftar marketing..." />
             ) : marketings.length === 0 ? (
               <ErrorAlert
                 title="Tidak Ada Marketing Aktif"
-                message="Belum ada data marketing dengan isActive = true. Tambahkan atau aktifkan marketing terlebih dahulu sebelum closing."
+                message="Tambahkan atau aktifkan marketing terlebih dahulu."
               />
             ) : (
               <select
@@ -262,7 +243,7 @@ export function MarkAsSoldModal({
                 required
                 value={marketingId}
                 onChange={(e) => setMarketingId(e.target.value)}
-                className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none focus:border-amber-600 focus:ring-2 focus:ring-amber-500/20"
+                className="w-full rounded-sm border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-[#0F172A] outline-none focus:border-[#1E3A8A]"
               >
                 {marketings.map((m) => (
                   <option key={m.id} value={m.id}>
@@ -271,17 +252,13 @@ export function MarkAsSoldModal({
                 ))}
               </select>
             )}
-            <p className="mt-1 text-[11px] text-slate-500">
-              Seluruh marketing dengan status aktif (`isActive = true`) dapat dipilih,
-              termasuk yang berstatus kehadiran OFFLINE atau ON_LEAVE.
-            </p>
           </div>
 
           <div className="grid grid-cols-2 gap-4">
             <div>
               <label
                 htmlFor="buyer-name"
-                className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-700"
+                className="mb-1.5 block text-xs font-semibold text-[#334155]"
               >
                 Nama Pembeli (Opsional)
               </label>
@@ -292,14 +269,14 @@ export function MarkAsSoldModal({
                 value={buyerName}
                 onChange={(e) => setBuyerName(e.target.value)}
                 placeholder="Boleh dikosongkan"
-                className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900 outline-none focus:border-amber-600"
+                className="w-full rounded-sm border border-slate-300 bg-white px-3.5 py-2 text-sm text-[#0F172A] outline-none focus:border-[#1E3A8A]"
               />
             </div>
 
             <div>
               <label
                 htmlFor="payment-method"
-                className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-700"
+                className="mb-1.5 block text-xs font-semibold text-[#334155]"
               >
                 Metode Pembayaran (Opsional)
               </label>
@@ -309,8 +286,8 @@ export function MarkAsSoldModal({
                 maxLength={100}
                 value={paymentMethod}
                 onChange={(e) => setPaymentMethod(e.target.value)}
-                placeholder="Contoh: Transfer / Tunai / Kredit"
-                className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900 outline-none focus:border-amber-600"
+                placeholder="Transfer / Tunai / Kredit"
+                className="w-full rounded-sm border border-slate-300 bg-white px-3.5 py-2 text-sm text-[#0F172A] outline-none focus:border-[#1E3A8A]"
               />
             </div>
           </div>
@@ -318,7 +295,7 @@ export function MarkAsSoldModal({
           <div>
             <label
               htmlFor="closing-notes"
-              className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-700"
+              className="mb-1.5 block text-xs font-semibold text-[#334155]"
             >
               Catatan Transaksi (Opsional)
             </label>
@@ -328,8 +305,8 @@ export function MarkAsSoldModal({
               maxLength={2000}
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
-              placeholder="Catatan tambahan closing transaksi..."
-              className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900 outline-none focus:border-amber-600"
+              placeholder="Catatan tambahan..."
+              className="w-full rounded-sm border border-slate-300 bg-white px-3.5 py-2 text-sm text-[#0F172A] outline-none focus:border-[#1E3A8A]"
             />
           </div>
         </form>

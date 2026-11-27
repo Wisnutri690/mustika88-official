@@ -52,7 +52,7 @@ export function RupiahInput({
       {label && (
         <label
           htmlFor={id}
-          className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-700"
+          className="mb-1.5 block text-xs font-semibold text-[#334155]"
         >
           {label}
           {required && <span className="ml-1 text-rose-600">*</span>}
@@ -60,7 +60,7 @@ export function RupiahInput({
       )}
 
       <div className="relative flex items-center">
-        <span className="pointer-events-none absolute left-3.5 text-sm font-semibold text-slate-500">
+        <span className="pointer-events-none absolute left-3.5 font-mono text-sm font-semibold text-slate-500">
           Rp
         </span>
         <input
@@ -74,10 +74,10 @@ export function RupiahInput({
           placeholder={placeholder}
           disabled={disabled}
           required={required}
-          className={`w-full rounded-lg border bg-white py-2.5 pl-10 pr-3.5 text-sm font-semibold text-slate-900 outline-none transition-colors placeholder:font-normal placeholder:text-slate-400 disabled:bg-slate-100 disabled:text-slate-500 ${
+          className={`w-full rounded-sm border bg-white py-2.5 pl-10 pr-3.5 font-mono text-sm font-semibold tabular-nums text-[#0F172A] outline-none transition-colors placeholder:font-sans placeholder:font-normal placeholder:text-slate-400 disabled:bg-slate-100 disabled:text-slate-500 ${
             error
-              ? 'border-rose-400 focus:border-rose-500 focus:ring-2 focus:ring-rose-200'
-              : 'border-slate-300 focus:border-amber-600 focus:ring-2 focus:ring-amber-500/20'
+              ? 'border-rose-400 focus:border-rose-500 focus:ring-1 focus:ring-rose-400'
+              : 'border-slate-300 focus:border-[#1E3A8A] focus:ring-1 focus:ring-[#1E3A8A]'
           }`}
         />
       </div>

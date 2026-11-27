@@ -1,19 +1,8 @@
-import { useCallback, useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
-import {
-  ArrowRight,
-  Award,
-  Banknote,
-  Calendar,
-  Car,
-  CheckCircle2,
-  MessageSquare,
-  RefreshCw,
-} from 'lucide-react';
-import { MonthlyAnalyticsChart } from '../../components/admin/MonthlyAnalyticsChart';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import { ArrowRight, Plus, RefreshCw } from 'lucide-react';
 import {
   DataTable,
-  EmptyState,
   ErrorAlert,
   LoadingState,
   StatusBadge,
@@ -22,88 +11,122 @@ import {
 import { useAuth } from '../../contexts/AuthContext';
 import { extractApiError } from '../../services/api';
 import { getDashboardOverview } from '../../services/dashboard.service';
-import type { DashboardOverviewData, RecentSaleItem } from '../../types/dashboard';
+import { listAdminMarketings } from '../../services/marketing.service';
+import { listAdminNotifications } from '../../services/notification.service';
+import { listAdminVehicles } from '../../services/vehicle.service';
+import type { DashboardOverviewData } from '../../types/dashboard';
+import type { LeadNotificationItem } from '../../types/notification';
+import type { VehicleItem } from '../../types/vehicle';
 import { formatDateTimeWib } from '../../utils/formatDate';
 import { formatRupiah } from '../../utils/formatRupiah';
 
-const RECENT_SALES_COLUMNS: DataTableColumn<RecentSaleItem>[] = [
+const RECENT_LEADS_COLUMNS: DataTableColumn<LeadNotificationItem>[] = [
+  {
+    key: 'leadCode',
+    header: 'Kode Ref',
+    render: (row) => (
+      <div className="flex items-center gap-2">
+        {!row.isRead && (
+          <span
+            className="h-2 w-2 shrink-0 bg-[#EA580C]"
+            title="Belum dibaca"
+          />
+        )}
+        <span className="font-mono text-xs font-bold tabular-nums text-[#0F172A]">
+          {row.leadCode}
+        </span>
+      </div>
+    ),
+  },
   {
     key: 'vehicle',
-    header: 'Kendaraan (Snapshot)',
+    header: 'Unit',
     render: (row) => (
-      <div>
-        <div className="font-semibold text-slate-900">{row.vehicleNameSnapshot}</div>
-        <div className="text-xs text-slate-500">
-          {row.vehicleBrandSnapshot} {row.vehicleModelSnapshot} ({row.vehicleYearSnapshot})
-        </div>
-      </div>
+      <span className="block max-w-[170px] truncate text-xs font-medium text-[#334155]">
+        {row.vehicleNameSnapshot || 'Konsultasi Umum'}
+      </span>
     ),
   },
   {
     key: 'marketing',
     header: 'Marketing',
     render: (row) => (
-      <span className="font-medium text-slate-800">{row.marketingNameSnapshot}</span>
-    ),
-  },
-  {
-    key: 'catalogPrice',
-    header: 'Catalog Price',
-    align: 'right',
-    render: (row) => (
-      <span className="font-medium text-slate-600 whitespace-nowrap">
-        {formatRupiah(row.catalogPriceSnapshot)}
-      </span>
-    ),
-  },
-  {
-    key: 'actualSellingPrice',
-    header: 'Actual Selling Price',
-    align: 'right',
-    render: (row) => (
-      <span className="font-bold text-slate-900 whitespace-nowrap">
-        {formatRupiah(row.actualSellingPrice)}
-      </span>
-    ),
-  },
-  {
-    key: 'negotiationDiff',
-    header: 'Selisih Negosiasi',
-    align: 'right',
-    render: (row) => (
-      <span className="font-medium text-amber-800 whitespace-nowrap">
-        {formatRupiah(row.negotiationDiff)}
+      <span className="text-xs font-semibold text-[#0F172A]">
+        {row.marketingNameSnapshot || '-'}
       </span>
     ),
   },
   {
     key: 'status',
     header: 'Status',
-    align: 'center',
-    render: (row) => <StatusBadge status={row.status} />,
-  },
-  {
-    key: 'createdAt',
-    header: 'Waktu Closing (WIB)',
     align: 'right',
     render: (row) => (
-      <span className="text-xs text-slate-500 whitespace-nowrap">
+      <StatusBadge status={row.isRead ? 'READ' : 'UNREAD'} sharp />
+    ),
+  },
+  {
+    key: 'time',
+    header: 'Waktu',
+    align: 'right',
+    render: (row) => (
+      <span className="font-mono text-[11px] tabular-nums text-slate-500 whitespace-nowrap">
         {formatDateTimeWib(row.createdAt)}
       </span>
     ),
   },
 ];
 
+const RECENT_VEHICLES_COLUMNS: DataTableColumn<VehicleItem>[] = [
+  {
+    key: 'name',
+    header: 'Unit',
+    render: (row) => (
+      <div className="min-w-0">
+        <div className="max-w-[200px] truncate text-xs font-bold text-[#0F172A]">
+          {row.name}
+        </div>
+        <div className="font-mono text-[11px] tabular-nums text-slate-500">
+          {row.category} • {row.year}
+        </div>
+      </div>
+    ),
+  },
+  {
+    key: 'price',
+    header: 'Harga Katalog',
+    align: 'right',
+    render: (row) => (
+      <span className="font-mono text-xs font-bold tabular-nums text-[#0F172A] whitespace-nowrap">
+        {formatRupiah(row.catalogPrice)}
+      </span>
+    ),
+  },
+  {
+    key: 'status',
+    header: 'Status',
+    align: 'right',
+    render: (row) => <StatusBadge status={row.status} sharp />,
+  },
+];
+
 export function DashboardOverviewPage() {
   const { refreshUnreadCount } = useAuth();
+  const navigate = useNavigate();
+
   const [overview, setOverview] = useState<DashboardOverviewData | null>(null);
+  const [activeMarketingCount, setActiveMarketingCount] = useState(0);
+  const [recentLeads, setRecentLeads] = useState<LeadNotificationItem[]>([]);
+  const [recentVehicles, setRecentVehicles] = useState<VehicleItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [errorCode, setErrorCode] = useState<string | undefined>(undefined);
 
+  const requestIdRef = useRef(0);
+
   const loadDashboard = useCallback(
     async (isManualRefresh = false) => {
+      const reqId = ++requestIdRef.current;
       if (isManualRefresh) {
         setRefreshing(true);
       } else {
@@ -112,37 +135,62 @@ export function DashboardOverviewPage() {
       setErrorMessage(null);
       setErrorCode(undefined);
 
-      try {
-        const data = await getDashboardOverview();
-        setOverview(data);
+      const [overviewRes, marketingsRes, leadsRes, vehiclesRes] =
+        await Promise.allSettled([
+          getDashboardOverview(),
+          listAdminMarketings(),
+          listAdminNotifications({ page: 1, limit: 5 }),
+          listAdminVehicles({ page: 1, limit: 5, sort: 'newest' }),
+        ]);
+
+      if (reqId !== requestIdRef.current) {
+        return;
+      }
+
+      if (overviewRes.status === 'fulfilled') {
+        setOverview(overviewRes.value);
         if (isManualRefresh) {
           void refreshUnreadCount();
         }
-      } catch (err) {
+      } else {
         const parsed = extractApiError(
-          err,
-          'Gagal memuat ringkasan Dashboard Overview dari server.'
+          overviewRes.reason,
+          'Gagal memuat ringkasan dashboard dari server.',
         );
         setErrorMessage(parsed.message);
         setErrorCode(parsed.code);
-      } finally {
-        setLoading(false);
-        setRefreshing(false);
       }
+
+      if (marketingsRes.status === 'fulfilled') {
+        setActiveMarketingCount(
+          marketingsRes.value.filter((m) => m.isActive && m.status === 'ACTIVE')
+            .length,
+        );
+      }
+
+      if (leadsRes.status === 'fulfilled') {
+        setRecentLeads(leadsRes.value.items);
+      }
+
+      if (vehiclesRes.status === 'fulfilled') {
+        setRecentVehicles(vehiclesRes.value.items);
+      }
+
+      setLoading(false);
+      setRefreshing(false);
     },
-    [refreshUnreadCount]
+    [refreshUnreadCount],
   );
 
   useEffect(() => {
     void loadDashboard(false);
+    return () => {
+      requestIdRef.current += 1;
+    };
   }, [loadDashboard]);
 
   if (loading && !overview) {
-    return (
-      <div className="space-y-6">
-        <LoadingState message="Memuat Dashboard Overview showroom..." />
-      </div>
-    );
+    return <LoadingState message="Memuat ringkasan dashboard..." />;
   }
 
   if (errorMessage && !overview) {
@@ -160,43 +208,34 @@ export function DashboardOverviewPage() {
     return null;
   }
 
-  const { kpis, monthlyAnalytics, marketingLeaderboard, recentSales } = overview;
+  const { kpis } = overview;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
       {/* Header Toolbar */}
       <div className="flex items-center justify-between">
-        <div>
-          <div className="flex items-center gap-2.5">
-            <h1 className="text-2xl font-bold tracking-tight text-slate-900">
-              Dashboard Overview
-            </h1>
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-2.5 py-1 text-xs font-semibold text-slate-700">
-              <Calendar className="h-3.5 w-3.5 text-brand-accent" />
-              Periode WIB: {kpis.currentMonthWib}
-            </span>
-          </div>
-          <p className="mt-1 text-sm text-slate-500">
-            Ringkasan performa inventaris, transaksi closing Dual Price, dan lead WhatsApp showroom.
-          </p>
-        </div>
+        <h1 className="font-display text-3xl font-extrabold uppercase tracking-tight text-[#0F172A]">
+          Dashboard Showroom
+        </h1>
 
         <div className="flex items-center gap-3">
-          <Link
-            to="/admin/vehicles"
-            className="rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
-          >
-            Kelola Kendaraan
-          </Link>
           <button
             type="button"
             onClick={() => void loadDashboard(true)}
             disabled={refreshing}
-            className="inline-flex items-center gap-2 rounded-lg bg-slate-900 px-3.5 py-2 text-xs font-semibold text-white hover:bg-slate-800 disabled:opacity-60"
+            className="inline-flex items-center gap-2 rounded-sm border border-[#1E3A8A] bg-white px-4 py-2 text-xs font-bold uppercase tracking-wider text-[#1E3A8A] hover:bg-[#1E3A8A] hover:text-white disabled:opacity-60"
           >
             <RefreshCw className={`h-3.5 w-3.5 ${refreshing ? 'animate-spin' : ''}`} />
-            {refreshing ? 'Memperbarui...' : 'Muat Ulang Data'}
+            {refreshing ? 'Memuat...' : 'Muat Ulang'}
           </button>
+
+          <Link
+            to="/admin/vehicles/new"
+            className="inline-flex items-center gap-2 rounded-sm bg-[#EA580C] px-4 py-2 text-xs font-bold uppercase tracking-wider text-white hover:bg-[#C2410C]"
+          >
+            <Plus className="h-4 w-4" />
+            Tambah Unit
+          </Link>
         </div>
       </div>
 
@@ -209,188 +248,92 @@ export function DashboardOverviewPage() {
         />
       )}
 
-      {/* 4 KPI Cards Sejajar Horizontal (Strict Desktop-Only Grid) */}
-      <div className="grid grid-cols-4 gap-5">
-        <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-              Available Stock
-            </span>
-            <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-emerald-50 text-emerald-700">
-              <Car className="h-5 w-5" />
-            </span>
+      {/* 4 KPI Ringkas dalam 1 Baris Rapi */}
+      <div className="grid grid-cols-4 divide-x divide-[#E2E8F0] rounded-md border border-[#E2E8F0] bg-white">
+        <div className="p-6">
+          <div className="font-mono text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+            Unit Tersedia
           </div>
-          <div className="mt-3 text-3xl font-bold text-slate-900">
+          <div className="mt-2 font-display text-4xl font-extrabold tabular-nums text-[#1E3A8A]">
             {kpis.availableStock}
           </div>
-          <p className="mt-1 text-xs text-slate-500">
-            Unit berstatus AVAILABLE &amp; tidak diarsipkan
-          </p>
         </div>
 
-        <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-              Vehicles Sold This Month
-            </span>
-            <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-amber-50 text-brand-accent">
-              <CheckCircle2 className="h-5 w-5" />
-            </span>
+        <div className="p-6">
+          <div className="font-mono text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+            Unit Terjual
           </div>
-          <div className="mt-3 text-3xl font-bold text-slate-900">
+          <div className="mt-2 font-display text-4xl font-extrabold tabular-nums text-[#0F172A]">
             {kpis.vehiclesSoldThisMonth}
           </div>
-          <p className="mt-1 text-xs text-slate-500">
-            Omzet bulan ini:{' '}
-            <span className="font-semibold text-slate-700">
-              {formatRupiah(kpis.monthlyActualRevenue)}
-            </span>
-          </p>
         </div>
 
-        <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-              Total Actual Revenue
-            </span>
-            <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-slate-100 text-slate-900">
-              <Banknote className="h-5 w-5" />
-            </span>
+        <div className="p-6">
+          <div className="font-mono text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+            Lead Masuk
           </div>
-          <div className="mt-3 text-2xl font-bold tracking-tight text-slate-900">
-            {formatRupiah(kpis.totalActualRevenue)}
-          </div>
-          <p className="mt-1.5 text-xs text-slate-500">
-            Akumulasi aktual transaksi COMPLETED
-          </p>
-        </div>
-
-        <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-              Incoming WhatsApp Leads
-            </span>
-            <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-sky-50 text-sky-700">
-              <MessageSquare className="h-5 w-5" />
-            </span>
-          </div>
-          <div className="mt-3 text-3xl font-bold text-slate-900">
+          <div className="mt-2 font-display text-4xl font-extrabold tabular-nums text-[#15803D]">
             {kpis.incomingWhatsappLeads}
           </div>
-          <p className="mt-1 text-xs text-slate-500">
-            Lead masuk periode {kpis.currentMonthWib} (WIB)
-          </p>
+        </div>
+
+        <div className="p-6">
+          <div className="font-mono text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+            Marketing Aktif
+          </div>
+          <div className="mt-2 font-display text-4xl font-extrabold tabular-nums text-[#EA580C]">
+            {activeMarketingCount}
+          </div>
         </div>
       </div>
 
-      {/* Analitik 6 Bulan + Marketing Leaderboard */}
+      {/* Ringkasan Tabel Terbaru: Lead Masuk & Unit Terbaru */}
       <div className="grid grid-cols-12 gap-6">
-        <div className="col-span-7">
-          <MonthlyAnalyticsChart data={monthlyAnalytics} />
-        </div>
-
-        <div className="col-span-5 flex flex-col rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+        <section className="col-span-6 space-y-3">
           <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <Award className="h-5 w-5 text-brand-accent" />
-              <h3 className="text-base font-bold text-slate-900">
-                Marketing Leaderboard
-              </h3>
-            </div>
+            <h2 className="font-display text-xl font-bold uppercase tracking-tight text-[#0F172A]">
+              Lead Terbaru
+            </h2>
             <Link
-              to="/admin/marketing"
-              className="inline-flex items-center gap-1 text-xs font-semibold text-brand-accent hover:text-brand-accentHover"
+              to="/admin/notifications"
+              className="inline-flex items-center gap-1 font-mono text-xs font-bold uppercase tracking-wider text-[#1E3A8A] hover:text-[#EA580C]"
             >
-              Kelola Tim
+              Semua Lead
               <ArrowRight className="h-3.5 w-3.5" />
             </Link>
           </div>
-          <p className="mt-0.5 text-xs text-slate-500">
-            Peringkat tim marketing berdasarkan unit closing &amp; omzet aktual COMPLETED
-          </p>
 
-          <div className="mt-4 flex-1">
-            {marketingLeaderboard.length === 0 ? (
-              <EmptyState
-                title="Belum ada performa closing"
-                description="Leaderboard akan terisi otomatis setelah ada transaksi penjualan berstatus COMPLETED."
-              />
-            ) : (
-              <div className="overflow-hidden rounded-lg border border-slate-200">
-                <table className="w-full border-collapse text-left">
-                  <thead>
-                    <tr className="border-b border-slate-200 bg-slate-50 text-[11px] font-semibold uppercase tracking-wider text-slate-600">
-                      <th className="px-3 py-2.5">#</th>
-                      <th className="px-3 py-2.5">Marketing</th>
-                      <th className="px-3 py-2.5 text-center">Unit</th>
-                      <th className="px-3 py-2.5 text-right">Omzet Aktual</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-slate-100 text-sm">
-                    {marketingLeaderboard.map((item, idx) => (
-                      <tr
-                        key={`${item.marketingId ?? item.marketingName}-${idx}`}
-                        className="hover:bg-slate-50"
-                      >
-                        <td className="px-3 py-2.5">
-                          <span
-                            className={`inline-flex h-6 w-6 items-center justify-center rounded-full text-xs font-bold ${
-                              idx === 0
-                                ? 'bg-amber-100 text-amber-900'
-                                : idx === 1
-                                  ? 'bg-slate-200 text-slate-800'
-                                  : 'bg-slate-100 text-slate-600'
-                            }`}
-                          >
-                            {idx + 1}
-                          </span>
-                        </td>
-                        <td className="px-3 py-2.5 font-semibold text-slate-900">
-                          {item.marketingName}
-                        </td>
-                        <td className="px-3 py-2.5 text-center font-semibold text-slate-700">
-                          {item.unitsSold}
-                        </td>
-                        <td className="px-3 py-2.5 text-right font-bold text-slate-900 whitespace-nowrap">
-                          {formatRupiah(item.totalActualRevenue)}
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            )}
+          <DataTable
+            columns={RECENT_LEADS_COLUMNS}
+            data={recentLeads}
+            keyExtractor={(row) => row.id}
+            onRowClick={() => navigate('/admin/notifications')}
+            emptyTitle="Belum ada lead masuk"
+          />
+        </section>
+
+        <section className="col-span-6 space-y-3">
+          <div className="flex items-center justify-between">
+            <h2 className="font-display text-xl font-bold uppercase tracking-tight text-[#0F172A]">
+              Unit Terbaru
+            </h2>
+            <Link
+              to="/admin/vehicles"
+              className="inline-flex items-center gap-1 font-mono text-xs font-bold uppercase tracking-wider text-[#1E3A8A] hover:text-[#EA580C]"
+            >
+              Semua Unit
+              <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
           </div>
-        </div>
-      </div>
 
-      {/* Recent Completed Sales Table */}
-      <div className="space-y-3">
-        <div className="flex items-center justify-between">
-          <div>
-            <h3 className="text-base font-bold text-slate-900">
-              Transaksi Penjualan Terbaru (Dual Price Tracking)
-            </h3>
-            <p className="text-xs text-slate-500">
-              Menampilkan maksimal 5 transaksi COMPLETED terbaru dengan snapshot harga katalog vs aktual.
-            </p>
-          </div>
-          <Link
-            to="/admin/sales"
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-brand-accent hover:text-brand-accentHover"
-          >
-            Lihat Semua Riwayat Penjualan
-            <ArrowRight className="h-3.5 w-3.5" />
-          </Link>
-        </div>
-
-        <DataTable
-          columns={RECENT_SALES_COLUMNS}
-          data={recentSales}
-          keyExtractor={(row) => row.id}
-          emptyTitle="Belum ada transaksi penjualan"
-          emptyDescription="Transaksi akan muncul di sini setelah unit kendaraan di-closing melalui proses Mark as Sold."
-        />
+          <DataTable
+            columns={RECENT_VEHICLES_COLUMNS}
+            data={recentVehicles}
+            keyExtractor={(row) => row.id}
+            onRowClick={(row) => navigate(`/admin/vehicles/${row.id}/edit`)}
+            emptyTitle="Belum ada unit kendaraan"
+          />
+        </section>
       </div>
     </div>
   );

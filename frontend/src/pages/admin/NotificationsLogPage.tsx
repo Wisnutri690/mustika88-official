@@ -3,14 +3,15 @@ import {
   Bell,
   Check,
   CheckCheck,
+  Eye,
   Loader2,
   RefreshCw,
   RotateCcw,
-  ShieldAlert,
 } from 'lucide-react';
 import {
   DataTable,
   ErrorAlert,
+  Modal,
   Pagination,
   StatusBadge,
   type DataTableColumn,
@@ -22,14 +23,9 @@ import {
   listAdminNotifications,
   markNotificationAsRead,
 } from '../../services/notification.service';
-import { listAdminVehicles } from '../../services/vehicle.service';
 import type { PaginationMeta } from '../../types/api';
 import type { MarketingItem } from '../../types/marketing';
-import type {
-  LeadNotificationItem,
-  NotificationStatus,
-} from '../../types/notification';
-import type { VehicleItem } from '../../types/vehicle';
+import type { LeadNotificationItem } from '../../types/notification';
 import { formatDateTimeWib } from '../../utils/formatDate';
 
 const DEFAULT_PAGINATION: PaginationMeta = {
@@ -39,6 +35,14 @@ const DEFAULT_PAGINATION: PaginationMeta = {
   totalPages: 1,
 };
 
+function formatCustomerContact(phone: string | null | undefined): string {
+  const trimmed = phone?.trim();
+  if (!trimmed || trimmed === '-' || trimmed === 'Tidak dicantumkan') {
+    return 'Tidak dicantumkan (-)';
+  }
+  return trimmed;
+}
+
 export function NotificationsLogPage() {
   const { refreshUnreadCount } = useAuth();
   const [items, setItems] = useState<LeadNotificationItem[]>([]);
@@ -46,42 +50,31 @@ export function NotificationsLogPage() {
   const [pagination, setPagination] = useState<PaginationMeta>(DEFAULT_PAGINATION);
   const [loading, setLoading] = useState(true);
   const [markingId, setMarkingId] = useState<string | null>(null);
+  const [detailLead, setDetailLead] = useState<LeadNotificationItem | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [errorCode, setErrorCode] = useState<string | undefined>(undefined);
 
-  // Reference options
   const [marketings, setMarketings] = useState<MarketingItem[]>([]);
-  const [vehicles, setVehicles] = useState<VehicleItem[]>([]);
 
-  // Filters
+  // Simple 1-Row Filter
   const [startDate, setStartDate] = useState('');
   const [endDate, setEndDate] = useState('');
   const [marketingId, setMarketingId] = useState('');
-  const [vehicleId, setVehicleId] = useState('');
   const [isReadFilter, setIsReadFilter] = useState<'' | 'true' | 'false'>('');
-  const [notificationStatus, setNotificationStatus] = useState<
-    NotificationStatus | ''
-  >('');
   const [page, setPage] = useState(1);
   const requestIdRef = useRef(0);
 
   useEffect(() => {
     let active = true;
-    Promise.all([
-      listAdminMarketings(),
-      listAdminVehicles({ includeArchived: true, limit: 100, sort: 'newest' }),
-    ])
-      .then(([mList, vRes]) => {
-        if (!active) {
-          return;
+    listAdminMarketings()
+      .then((mList) => {
+        if (active) {
+          setMarketings(mList);
         }
-        setMarketings(mList);
-        setVehicles(vRes.items);
       })
       .catch(() => {
-        // Opsi filter opsional tidak mengganggu daftar log utama
+        // Optional filter list failure does not block main table
       });
-
     return () => {
       active = false;
     };
@@ -92,9 +85,7 @@ export function NotificationsLogPage() {
 
     if (startDate && endDate && startDate > endDate) {
       setErrorCode('VALIDATION_ERROR');
-      setErrorMessage(
-        'Tanggal mulai (startDate) tidak boleh lebih besar dari tanggal akhir (endDate).'
-      );
+      setErrorMessage('Tanggal mulai tidak boleh lebih besar dari tanggal akhir.');
       setLoading(false);
       return;
     }
@@ -108,12 +99,7 @@ export function NotificationsLogPage() {
         startDate: startDate || undefined,
         endDate: endDate || undefined,
         marketingId: marketingId || undefined,
-        vehicleId: vehicleId || undefined,
-        isRead:
-          isReadFilter === ''
-            ? undefined
-            : isReadFilter === 'true',
-        notificationStatus: notificationStatus || undefined,
+        isRead: isReadFilter === '' ? undefined : isReadFilter === 'true',
         page,
         limit: DEFAULT_PAGINATION.limit,
       });
@@ -130,10 +116,7 @@ export function NotificationsLogPage() {
       if (requestId !== requestIdRef.current) {
         return;
       }
-      const parsed = extractApiError(
-        err,
-        'Gagal memuat log notifikasi lead WhatsApp.'
-      );
+      const parsed = extractApiError(err, 'Gagal memuat daftar lead masuk.');
       setErrorCode(parsed.code);
       setErrorMessage(parsed.message);
     } finally {
@@ -141,16 +124,7 @@ export function NotificationsLogPage() {
         setLoading(false);
       }
     }
-  }, [
-    startDate,
-    endDate,
-    marketingId,
-    vehicleId,
-    isReadFilter,
-    notificationStatus,
-    page,
-    refreshUnreadCount,
-  ]);
+  }, [startDate, endDate, marketingId, isReadFilter, page, refreshUnreadCount]);
 
   useEffect(() => {
     void fetchNotifications();
@@ -172,15 +146,15 @@ export function NotificationsLogPage() {
     try {
       const updated = await markNotificationAsRead(item.id);
       setItems((prev) =>
-        prev.map((row) => (row.id === updated.id ? updated : row))
+        prev.map((row) => (row.id === updated.id ? updated : row)),
+      );
+      setDetailLead((prev) =>
+        prev && prev.id === updated.id ? updated : prev,
       );
       setUnreadCount((prev) => Math.max(0, prev - 1));
       await refreshUnreadCount();
     } catch (err) {
-      const parsed = extractApiError(
-        err,
-        'Gagal menandai notifikasi sebagai telah dibaca.'
-      );
+      const parsed = extractApiError(err, 'Gagal menandai lead sebagai dibaca.');
       setErrorCode(parsed.code);
       setErrorMessage(parsed.message);
     } finally {
@@ -192,105 +166,60 @@ export function NotificationsLogPage() {
     setStartDate('');
     setEndDate('');
     setMarketingId('');
-    setVehicleId('');
     setIsReadFilter('');
-    setNotificationStatus('');
     setPage(1);
   };
 
   const columns: DataTableColumn<LeadNotificationItem>[] = [
     {
+      key: 'createdAt',
+      header: 'Waktu',
+      render: (row) => (
+        <span className="font-mono text-xs tabular-nums text-slate-600 whitespace-nowrap">
+          {formatDateTimeWib(row.createdAt)}
+        </span>
+      ),
+    },
+    {
       key: 'leadCode',
-      header: 'Lead Code',
+      header: 'Kode Ref',
       render: (row) => (
         <div className="flex items-center gap-2">
           {!row.isRead && (
             <span
-              className="h-2 w-2 shrink-0 rounded-full bg-amber-500"
+              className="h-2 w-2 shrink-0 bg-[#EA580C]"
               title="Belum dibaca"
             />
           )}
-          <div>
-            <div className="font-mono text-xs font-bold text-slate-900">
-              {row.leadCode}
-            </div>
-            <div className="text-[11px] text-slate-400">
-              {row.isRead ? 'Terbaca' : 'Baru'}
-            </div>
-          </div>
+          <span className="font-mono text-xs font-bold tabular-nums text-[#0F172A]">
+            {row.leadCode}
+          </span>
         </div>
       ),
     },
     {
-      key: 'customerPhone',
-      header: 'Nomor WA Customer',
-      render: (row) => {
-        const value = row.customerPhone?.trim();
-        if (!value || value === '-' || value === 'Tidak dicantumkan') {
-          return (
-            <span className="text-xs italic text-slate-400">
-              Tidak dicantumkan (-)
-            </span>
-          );
-        }
-        return (
-          <span className="font-mono text-xs font-semibold text-slate-800">
-            {value}
-          </span>
-        );
-      },
-    },
-    {
-      key: 'vehicleContext',
-      header: 'Konteks Kendaraan',
+      key: 'vehicle',
+      header: 'Unit',
       render: (row) => (
-        <span className="text-xs font-medium text-slate-800">
-          {row.vehicleNameSnapshot || 'Konsultasi Umum Showroom'}
+        <span className="block max-w-[240px] truncate text-xs font-semibold text-[#0F172A]">
+          {row.vehicleNameSnapshot || 'Konsultasi Umum'}
         </span>
       ),
     },
     {
       key: 'marketing',
-      header: 'Assigned Marketing',
+      header: 'Marketing',
       render: (row) => (
-        <span className="text-xs font-semibold text-slate-900">
+        <span className="text-xs font-medium text-[#334155]">
           {row.marketingNameSnapshot || '-'}
         </span>
       ),
     },
     {
-      key: 'assignment',
-      header: 'Assignment & Sumber',
+      key: 'status',
+      header: 'Status',
       render: (row) => (
-        <div className="space-y-1">
-          <StatusBadge status={row.assignmentType} />
-          <div className="font-mono text-[10px] text-slate-500">
-            {row.leadSource}
-          </div>
-        </div>
-      ),
-    },
-    {
-      key: 'notificationStatus',
-      header: 'Status Hermes',
-      align: 'center',
-      render: (row) => <StatusBadge status={row.notificationStatus} />,
-    },
-    {
-      key: 'timestamps',
-      header: 'Status Baca & Waktu (WIB)',
-      render: (row) => (
-        <div className="space-y-1">
-          <StatusBadge status={row.isRead ? 'READ' : 'UNREAD'} />
-          <div className="text-[11px] text-slate-500 whitespace-nowrap">
-            Masuk: {formatDateTimeWib(row.createdAt)}
-          </div>
-          {row.readAt && (
-            <div className="text-[10px] text-slate-400 whitespace-nowrap">
-              Dibaca: {formatDateTimeWib(row.readAt)}
-            </div>
-          )}
-        </div>
+        <StatusBadge status={row.isRead ? 'READ' : 'UNREAD'} sharp />
       ),
     },
     {
@@ -298,234 +227,174 @@ export function NotificationsLogPage() {
       header: 'Aksi',
       align: 'right',
       render: (row) => {
-        if (row.isRead) {
-          return (
-            <span className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-[11px] font-medium text-slate-500">
-              <CheckCheck className="h-3.5 w-3.5 text-emerald-600" />
-              Sudah Dibaca
-            </span>
-          );
-        }
-
         const isMarking = markingId === row.id;
         return (
-          <button
-            type="button"
-            disabled={isMarking}
-            onClick={() => void handleMarkAsRead(row)}
-            className="inline-flex items-center gap-1 rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white hover:bg-slate-800 disabled:opacity-60"
-          >
-            {isMarking ? (
-              <Loader2 className="h-3.5 w-3.5 animate-spin" />
+          <div className="flex items-center justify-end gap-1.5">
+            <button
+              type="button"
+              onClick={() => setDetailLead(row)}
+              className="inline-flex items-center gap-1 rounded-sm border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-[#334155] hover:border-[#1E3A8A] hover:text-[#1E3A8A]"
+            >
+              <Eye className="h-3.5 w-3.5" />
+              Detail
+            </button>
+
+            {row.isRead ? (
+              <span className="inline-flex items-center gap-1 rounded-sm border border-[#E2E8F0] bg-[#F8FAFC] px-2.5 py-1.5 text-[11px] font-medium text-slate-500">
+                <CheckCheck className="h-3.5 w-3.5 text-[#15803D]" />
+                Dibaca
+              </span>
             ) : (
-              <Check className="h-3.5 w-3.5" />
+              <button
+                type="button"
+                disabled={isMarking}
+                onClick={() => void handleMarkAsRead(row)}
+                className="inline-flex items-center gap-1 rounded-sm bg-[#1E3A8A] px-3 py-1.5 text-xs font-bold text-white hover:bg-[#1D4ED8] disabled:opacity-60"
+              >
+                {isMarking ? (
+                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                ) : (
+                  <Check className="h-3.5 w-3.5" />
+                )}
+                Dibaca
+              </button>
             )}
-            Tandai Dibaca
-          </button>
+          </div>
         );
       },
     },
   ];
 
+  const hasFilter =
+    Boolean(startDate) || Boolean(endDate) || Boolean(marketingId) || Boolean(isReadFilter);
+
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
-        <div>
-          <div className="flex items-center gap-3">
-            <h1 className="text-2xl font-bold tracking-tight text-slate-900">
-              Customer Notification Log
-            </h1>
-            <span
-              className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold ${
-                unreadCount > 0
-                  ? 'bg-amber-100 text-amber-900 border border-amber-300'
-                  : 'bg-slate-100 text-slate-700 border border-slate-200'
-              }`}
-            >
-              <Bell className="h-3.5 w-3.5" />
-              {unreadCount} Belum Dibaca
-            </span>
-          </div>
-          <p className="mt-1 text-sm text-slate-500">
-            Monitoring metadata lead WhatsApp resmi perusahaan (`LD-YYYYMMDD-XXXX`) dan
-            distribusi Round Robin / Manual.
-          </p>
+        <div className="flex items-center gap-3">
+          <h1 className="font-display text-3xl font-extrabold uppercase tracking-tight text-[#0F172A]">
+            Notifikasi Lead
+          </h1>
+          <span
+            className={`inline-flex items-center gap-1.5 rounded-sm px-2.5 py-1 font-mono text-xs font-bold tabular-nums ${
+              unreadCount > 0
+                ? 'bg-[#EA580C] text-white'
+                : 'border border-[#E2E8F0] bg-white text-slate-600'
+            }`}
+          >
+            <Bell className="h-3.5 w-3.5" />
+            {unreadCount} Baru
+          </span>
         </div>
 
         <button
           type="button"
           onClick={() => void fetchNotifications()}
           disabled={loading}
-          className="inline-flex items-center gap-2 rounded-lg bg-slate-900 px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800 disabled:opacity-60"
+          className="inline-flex items-center gap-2 rounded-sm border border-[#1E3A8A] bg-white px-4 py-2 text-xs font-bold uppercase tracking-wider text-[#1E3A8A] hover:bg-[#1E3A8A] hover:text-white disabled:opacity-60"
         >
           <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
-          Muat Ulang Log
+          Muat Ulang
         </button>
       </div>
 
-      {/* Privacy Notice (PRD Section 8) */}
-      <div className="flex items-start gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3 text-xs text-slate-700 shadow-sm">
-        <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-brand-accent" />
-        <div>
-          <span className="font-semibold text-slate-900">
-            Metadata Only (PRD Section 8):
-          </span>{' '}
-          Sistem Mustika 88 hanya menyimpan metadata routing dan status pengiriman
-          notifikasi ke Hermes. Isi percakapan WhatsApp customer tetap dikelola penuh
-          di Hermes Shared Inbox.
+      {/* Simple 1-Row Filter */}
+      <div className="flex items-end gap-3 rounded-md border border-[#E2E8F0] bg-white p-4">
+        <div className="w-40">
+          <label
+            htmlFor="notif-start-date"
+            className="mb-1 block text-xs font-semibold text-[#334155]"
+          >
+            Dari Tanggal
+          </label>
+          <input
+            id="notif-start-date"
+            type="date"
+            value={startDate}
+            onChange={(e) => {
+              setStartDate(e.target.value);
+              setPage(1);
+            }}
+            className="w-full rounded-sm border border-slate-300 bg-white px-2.5 py-2 text-xs text-[#0F172A] outline-none focus:border-[#1E3A8A]"
+          />
         </div>
-      </div>
 
-      {/* Filter Bar */}
-      <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-        <div className="grid grid-cols-12 items-end gap-3">
-          <div className="col-span-2">
-            <label
-              htmlFor="notif-start-date"
-              className="mb-1 block text-[11px] font-semibold uppercase text-slate-600"
-            >
-              Dari Tanggal (WIB)
-            </label>
-            <input
-              id="notif-start-date"
-              type="date"
-              value={startDate}
-              onChange={(e) => {
-                setStartDate(e.target.value);
-                setPage(1);
-              }}
-              className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-xs text-slate-900 outline-none focus:border-amber-600"
-            />
-          </div>
-
-          <div className="col-span-2">
-            <label
-              htmlFor="notif-end-date"
-              className="mb-1 block text-[11px] font-semibold uppercase text-slate-600"
-            >
-              Sampai Tanggal (WIB)
-            </label>
-            <input
-              id="notif-end-date"
-              type="date"
-              value={endDate}
-              onChange={(e) => {
-                setEndDate(e.target.value);
-                setPage(1);
-              }}
-              className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-xs text-slate-900 outline-none focus:border-amber-600"
-            />
-          </div>
-
-          <div className="col-span-2">
-            <label
-              htmlFor="notif-marketing-filter"
-              className="mb-1 block text-[11px] font-semibold uppercase text-slate-600"
-            >
-              Marketing
-            </label>
-            <select
-              id="notif-marketing-filter"
-              value={marketingId}
-              onChange={(e) => {
-                setMarketingId(e.target.value);
-                setPage(1);
-              }}
-              className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-xs text-slate-900 outline-none focus:border-amber-600"
-            >
-              <option value="">Semua Marketing</option>
-              {marketings.map((m) => (
-                <option key={m.id} value={m.id}>
-                  {m.name}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <div className="col-span-2">
-            <label
-              htmlFor="notif-vehicle-filter"
-              className="mb-1 block text-[11px] font-semibold uppercase text-slate-600"
-            >
-              Kendaraan
-            </label>
-            <select
-              id="notif-vehicle-filter"
-              value={vehicleId}
-              onChange={(e) => {
-                setVehicleId(e.target.value);
-                setPage(1);
-              }}
-              className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-xs text-slate-900 outline-none focus:border-amber-600"
-            >
-              <option value="">Semua Unit</option>
-              {vehicles.map((v) => (
-                <option key={v.id} value={v.id}>
-                  {v.name} ({v.year})
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <div className="col-span-2">
-            <label
-              htmlFor="notif-read-filter"
-              className="mb-1 block text-[11px] font-semibold uppercase text-slate-600"
-            >
-              Status Baca
-            </label>
-            <select
-              id="notif-read-filter"
-              value={isReadFilter}
-              onChange={(e) => {
-                setIsReadFilter(e.target.value as '' | 'true' | 'false');
-                setPage(1);
-              }}
-              className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-xs text-slate-900 outline-none focus:border-amber-600"
-            >
-              <option value="">Semua</option>
-              <option value="false">Belum Dibaca</option>
-              <option value="true">Sudah Dibaca</option>
-            </select>
-          </div>
-
-          <div className="col-span-2 flex items-end gap-2">
-            <div className="flex-1">
-              <label
-                htmlFor="notif-status-filter"
-                className="mb-1 block text-[11px] font-semibold uppercase text-slate-600"
-              >
-                Status Hermes
-              </label>
-              <select
-                id="notif-status-filter"
-                value={notificationStatus}
-                onChange={(e) => {
-                  setNotificationStatus(
-                    e.target.value as NotificationStatus | ''
-                  );
-                  setPage(1);
-                }}
-                className="w-full rounded-lg border border-slate-300 bg-white px-2 py-2 text-xs text-slate-900 outline-none focus:border-amber-600"
-              >
-                <option value="">Semua</option>
-                <option value="PENDING">PENDING</option>
-                <option value="SENT">SENT</option>
-                <option value="DELIVERED">DELIVERED</option>
-                <option value="FAILED">FAILED</option>
-              </select>
-            </div>
-
-            <button
-              type="button"
-              onClick={handleResetFilters}
-              title="Reset Filter"
-              className="inline-flex h-[34px] shrink-0 items-center justify-center rounded-lg border border-slate-300 bg-white px-2.5 text-slate-700 hover:bg-slate-50"
-            >
-              <RotateCcw className="h-3.5 w-3.5" />
-            </button>
-          </div>
+        <div className="w-40">
+          <label
+            htmlFor="notif-end-date"
+            className="mb-1 block text-xs font-semibold text-[#334155]"
+          >
+            Sampai Tanggal
+          </label>
+          <input
+            id="notif-end-date"
+            type="date"
+            value={endDate}
+            onChange={(e) => {
+              setEndDate(e.target.value);
+              setPage(1);
+            }}
+            className="w-full rounded-sm border border-slate-300 bg-white px-2.5 py-2 text-xs text-[#0F172A] outline-none focus:border-[#1E3A8A]"
+          />
         </div>
+
+        <div className="flex-1">
+          <label
+            htmlFor="notif-marketing-filter"
+            className="mb-1 block text-xs font-semibold text-[#334155]"
+          >
+            Marketing
+          </label>
+          <select
+            id="notif-marketing-filter"
+            value={marketingId}
+            onChange={(e) => {
+              setMarketingId(e.target.value);
+              setPage(1);
+            }}
+            className="w-full rounded-sm border border-slate-300 bg-white px-3 py-2 text-xs text-[#0F172A] outline-none focus:border-[#1E3A8A]"
+          >
+            <option value="">Semua Marketing</option>
+            {marketings.map((m) => (
+              <option key={m.id} value={m.id}>
+                {m.name}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        <div className="w-44">
+          <label
+            htmlFor="notif-read-filter"
+            className="mb-1 block text-xs font-semibold text-[#334155]"
+          >
+            Status Baca
+          </label>
+          <select
+            id="notif-read-filter"
+            value={isReadFilter}
+            onChange={(e) => {
+              setIsReadFilter(e.target.value as '' | 'true' | 'false');
+              setPage(1);
+            }}
+            className="w-full rounded-sm border border-slate-300 bg-white px-3 py-2 text-xs text-[#0F172A] outline-none focus:border-[#1E3A8A]"
+          >
+            <option value="">Semua</option>
+            <option value="false">Belum Dibaca</option>
+            <option value="true">Sudah Dibaca</option>
+          </select>
+        </div>
+
+        {hasFilter && (
+          <button
+            type="button"
+            onClick={handleResetFilters}
+            className="inline-flex h-[34px] items-center gap-1.5 rounded-sm border border-slate-300 bg-white px-3 text-xs font-semibold text-[#334155] hover:border-[#1E3A8A]"
+          >
+            <RotateCcw className="h-3.5 w-3.5" />
+            Reset
+          </button>
+        )}
       </div>
 
       {errorMessage && (
@@ -543,9 +412,8 @@ export function NotificationsLogPage() {
           data={items}
           keyExtractor={(row) => row.id}
           loading={loading}
-          loadingMessage="Memuat metadata notifikasi lead WhatsApp..."
-          emptyTitle="Belum ada notifikasi lead"
-          emptyDescription="Metadata aktivitas lead WhatsApp akan muncul di sini setelah calon pembeli menghubungi nomor resmi showroom."
+          loadingMessage="Memuat daftar lead masuk..."
+          emptyTitle="Belum ada lead masuk"
         />
       )}
 
@@ -553,9 +421,86 @@ export function NotificationsLogPage() {
         <Pagination
           pagination={pagination}
           onPageChange={setPage}
-          itemLabel="notifikasi lead"
+          itemLabel="lead"
         />
       )}
+
+      <Modal
+        isOpen={detailLead !== null}
+        onClose={() => setDetailLead(null)}
+        maxWidth="lg"
+        title={detailLead ? `Detail Lead ${detailLead.leadCode}` : 'Detail Lead'}
+        footer={
+          <>
+            {detailLead && !detailLead.isRead && (
+              <button
+                type="button"
+                disabled={markingId === detailLead.id}
+                onClick={() => void handleMarkAsRead(detailLead)}
+                className="inline-flex items-center gap-1.5 rounded-sm bg-[#EA580C] px-4 py-2 text-xs font-bold uppercase tracking-wider text-white hover:bg-[#C2410C] disabled:opacity-60"
+              >
+                <Check className="h-3.5 w-3.5" />
+                Tandai Sudah Dibaca
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => setDetailLead(null)}
+              className="rounded-sm bg-[#1E3A8A] px-4 py-2 text-xs font-bold uppercase tracking-wider text-white hover:bg-[#1D4ED8]"
+            >
+              Tutup
+            </button>
+          </>
+        }
+      >
+        {detailLead && (
+          <dl className="divide-y divide-[#E2E8F0] rounded-sm border border-[#E2E8F0] text-xs">
+            <div className="flex justify-between px-4 py-3 odd:bg-[#F8FAFC]">
+              <dt className="font-semibold text-slate-500">Kode Referensi</dt>
+              <dd className="font-mono font-bold tabular-nums text-[#0F172A]">
+                {detailLead.leadCode}
+              </dd>
+            </div>
+            <div className="flex justify-between px-4 py-3 odd:bg-[#F8FAFC]">
+              <dt className="font-semibold text-slate-500">Waktu Masuk</dt>
+              <dd className="font-mono tabular-nums text-[#0F172A]">
+                {formatDateTimeWib(detailLead.createdAt)}
+              </dd>
+            </div>
+            <div className="flex justify-between px-4 py-3 odd:bg-[#F8FAFC]">
+              <dt className="font-semibold text-slate-500">Unit</dt>
+              <dd className="font-semibold text-[#0F172A]">
+                {detailLead.vehicleNameSnapshot || 'Konsultasi Umum'}
+              </dd>
+            </div>
+            <div className="flex justify-between px-4 py-3 odd:bg-[#F8FAFC]">
+              <dt className="font-semibold text-slate-500">Marketing Ditugaskan</dt>
+              <dd className="font-semibold text-[#0F172A]">
+                {detailLead.marketingNameSnapshot || '-'}
+              </dd>
+            </div>
+            <div className="flex justify-between px-4 py-3 odd:bg-[#F8FAFC]">
+              <dt className="font-semibold text-slate-500">Kontak Customer</dt>
+              <dd className="font-mono text-[#334155]">
+                {formatCustomerContact(detailLead.customerPhone)}
+              </dd>
+            </div>
+            <div className="flex justify-between px-4 py-3 odd:bg-[#F8FAFC]">
+              <dt className="font-semibold text-slate-500">Metode &amp; Sumber</dt>
+              <dd className="font-mono text-[#334155]">
+                {detailLead.assignmentType} • {detailLead.leadSource}
+              </dd>
+            </div>
+            <div className="flex items-center justify-between px-4 py-3 odd:bg-[#F8FAFC]">
+              <dt className="font-semibold text-slate-500">Status</dt>
+              <dd className="flex items-center gap-2">
+                <StatusBadge status={detailLead.isRead ? 'READ' : 'UNREAD'} sharp />
+                <StatusBadge status={detailLead.notificationStatus} sharp />
+              </dd>
+            </div>
+          </dl>
+        )}
+      </Modal>
     </div>
   );
 }

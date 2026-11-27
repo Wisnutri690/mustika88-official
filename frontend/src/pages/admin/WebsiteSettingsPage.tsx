@@ -1,16 +1,10 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import {
-  Building2,
   CheckCircle2,
-  Clock,
   ExternalLink,
-  Globe,
   Loader2,
-  MapPin,
-  MessageCircle,
   RefreshCw,
   Save,
-  Share2,
 } from 'lucide-react';
 import { ErrorAlert, LoadingState } from '../../components/ui';
 import { extractApiError } from '../../services/api';
@@ -23,7 +17,6 @@ import type {
   SocialLinksConfig,
   WebsiteSettingItem,
 } from '../../types/settings';
-import { formatDateTimeWib } from '../../utils/formatDate';
 
 const DAY_FIELDS: Array<{ key: keyof OperatingHoursConfig; label: string }> = [
   { key: 'monday', label: 'Senin' },
@@ -43,20 +36,20 @@ export function WebsiteSettingsPage() {
   const [errorCode, setErrorCode] = useState<string | undefined>(undefined);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
 
-  // Company & Contact
+  // Info Showroom
   const [companyName, setCompanyName] = useState('');
   const [companyDescription, setCompanyDescription] = useState('');
   const [companyLogoUrl, setCompanyLogoUrl] = useState('');
-  const [officialWhatsappNumber, setOfficialWhatsappNumber] = useState('');
-  const [contactPhone, setContactPhone] = useState('');
-  const [contactEmail, setContactEmail] = useState('');
-
-  // Showroom Location & Maps
   const [showroomAddress, setShowroomAddress] = useState('');
   const [googleMapsUrl, setGoogleMapsUrl] = useState('');
   const [googleMapsEmbedUrl, setGoogleMapsEmbedUrl] = useState('');
 
-  // Operating Hours
+  // Kontak & WA Resmi
+  const [officialWhatsappNumber, setOfficialWhatsappNumber] = useState('');
+  const [contactPhone, setContactPhone] = useState('');
+  const [contactEmail, setContactEmail] = useState('');
+
+  // Jam Operasional
   const [operatingHours, setOperatingHours] = useState<OperatingHoursConfig>({
     monday: '',
     tuesday: '',
@@ -67,7 +60,7 @@ export function WebsiteSettingsPage() {
     sunday: '',
   });
 
-  // websiteConfig (preserve heroTitle, heroSubtitle, and any existing custom keys)
+  // Teks Beranda & Media Sosial
   const [heroTitle, setHeroTitle] = useState('');
   const [heroSubtitle, setHeroSubtitle] = useState('');
   const [socialLinks, setSocialLinks] = useState<SocialLinksConfig>({
@@ -104,7 +97,7 @@ export function WebsiteSettingsPage() {
     const config = settings.websiteConfig ?? {};
     setHeroTitle(typeof config.heroTitle === 'string' ? config.heroTitle : '');
     setHeroSubtitle(
-      typeof config.heroSubtitle === 'string' ? config.heroSubtitle : ''
+      typeof config.heroSubtitle === 'string' ? config.heroSubtitle : '',
     );
     const existingSocial = config.socialLinks ?? {};
     setSocialLinks({
@@ -125,10 +118,7 @@ export function WebsiteSettingsPage() {
       const data = await getAdminSettings();
       hydrateFormFromSettings(data);
     } catch (err) {
-      const parsed = extractApiError(
-        err,
-        'Gagal memuat konfigurasi Website Settings.'
-      );
+      const parsed = extractApiError(err, 'Gagal memuat pengaturan website.');
       setErrorCode(parsed.code);
       setErrorMessage(parsed.message);
     } finally {
@@ -154,11 +144,10 @@ export function WebsiteSettingsPage() {
 
     if (officialWhatsappNumber.trim().length < 7) {
       setErrorCode('VALIDATION_ERROR');
-      setErrorMessage('Nomor WhatsApp resmi perusahaan minimal 7 digit.');
+      setErrorMessage('Nomor WhatsApp resmi minimal 7 digit.');
       return;
     }
 
-    // Gabungkan operatingHours sambil mempertahankan key eksisting non-hari jika ada
     const mergedHours: Record<string, unknown> = {
       ...(rawSetting?.operatingHours ?? {}),
     };
@@ -166,7 +155,6 @@ export function WebsiteSettingsPage() {
       mergedHours[day.key] = (operatingHours[day.key] ?? '').trim() || '-';
     }
 
-    // Gabungkan websiteConfig tanpa menghapus properti existing (heroTitle, heroSubtitle, dll.)
     const existingConfig = rawSetting?.websiteConfig ?? {};
     const existingSocial = existingConfig.socialLinks ?? {};
     const mergedSocialLinks: Record<string, string> = {};
@@ -223,14 +211,9 @@ export function WebsiteSettingsPage() {
         websiteConfig: mergedWebsiteConfig,
       });
       hydrateFormFromSettings(updated);
-      setSuccessMessage(
-        'Pengaturan website & informasi showroom berhasil disimpan. Perubahan langsung tercermin di Official Website.'
-      );
+      setSuccessMessage('Pengaturan website berhasil disimpan.');
     } catch (err) {
-      const parsed = extractApiError(
-        err,
-        'Gagal menyimpan perubahan Website Settings.'
-      );
+      const parsed = extractApiError(err, 'Gagal menyimpan pengaturan website.');
       setErrorCode(parsed.code);
       setErrorMessage(parsed.message);
     } finally {
@@ -239,13 +222,13 @@ export function WebsiteSettingsPage() {
   };
 
   if (loading && !rawSetting) {
-    return <LoadingState message="Memuat konfigurasi Website Settings..." />;
+    return <LoadingState message="Memuat pengaturan website..." />;
   }
 
   if (errorMessage && !rawSetting) {
     return (
       <ErrorAlert
-        title="Gagal Memuat Website Settings"
+        title="Gagal Memuat Pengaturan"
         message={errorMessage}
         code={errorCode}
         onRetry={() => void fetchSettings()}
@@ -255,29 +238,17 @@ export function WebsiteSettingsPage() {
 
   return (
     <form onSubmit={(e) => void handleSubmit(e)} className="space-y-6">
-      {/* Page Header */}
       <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">
-            Website Settings
-          </h1>
-          <p className="mt-1 text-sm text-slate-500">
-            Konfigurasi singleton (`WebsiteSetting id = 1`) untuk profil showroom,
-            1 nomor WhatsApp resmi, Google Maps, jam operasional, dan media sosial.
-          </p>
-        </div>
+        <h1 className="font-display text-3xl font-extrabold uppercase tracking-tight text-[#0F172A]">
+          Pengaturan Website
+        </h1>
 
         <div className="flex items-center gap-3">
-          {rawSetting && (
-            <span className="text-xs text-slate-500">
-              Terakhir diperbarui: {formatDateTimeWib(rawSetting.updatedAt)}
-            </span>
-          )}
           <button
             type="button"
             onClick={() => void fetchSettings()}
             disabled={loading || saving}
-            className="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50"
+            className="inline-flex items-center gap-2 rounded-sm border border-[#1E3A8A] bg-white px-4 py-2 text-xs font-bold uppercase tracking-wider text-[#1E3A8A] hover:bg-[#1E3A8A] hover:text-white disabled:opacity-50"
           >
             <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
             Muat Ulang
@@ -285,7 +256,7 @@ export function WebsiteSettingsPage() {
           <button
             type="submit"
             disabled={saving}
-            className="inline-flex items-center gap-2 rounded-lg bg-slate-900 px-5 py-2 text-xs font-semibold text-white hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-60"
+            className="inline-flex items-center gap-2 rounded-sm bg-[#EA580C] px-5 py-2 text-xs font-bold uppercase tracking-wider text-white hover:bg-[#C2410C] disabled:opacity-60"
           >
             {saving ? (
               <Loader2 className="h-4 w-4 animate-spin" />
@@ -298,15 +269,15 @@ export function WebsiteSettingsPage() {
       </div>
 
       {successMessage && (
-        <div className="flex items-center justify-between rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900">
+        <div className="flex items-center justify-between rounded-sm border border-emerald-300 border-l-4 border-l-[#15803D] bg-emerald-50 px-4 py-3 text-sm text-emerald-950">
           <div className="flex items-center gap-2">
-            <CheckCircle2 className="h-5 w-5 shrink-0 text-emerald-600" />
+            <CheckCircle2 className="h-4 w-4 shrink-0 text-[#15803D]" />
             <span>{successMessage}</span>
           </div>
           <button
             type="button"
             onClick={() => setSuccessMessage(null)}
-            className="text-xs font-semibold text-emerald-700 hover:underline"
+            className="text-xs font-bold text-[#15803D] hover:underline"
           >
             Tutup
           </button>
@@ -321,26 +292,21 @@ export function WebsiteSettingsPage() {
         />
       )}
 
-      {/* Main 2-Column Desktop Settings Layout */}
       <div className="grid grid-cols-12 items-start gap-6">
-        {/* Left Column (7 Cols): Company Profile, WA Resmi, Showroom & Maps */}
+        {/* Left Column: 1. Info Showroom & 2. Kontak & WA Resmi */}
         <div className="col-span-7 space-y-6">
-          {/* Company Profile */}
-          <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
-            <div className="flex items-center gap-2 border-b border-slate-100 pb-3">
-              <Building2 className="h-4 w-4 text-brand-accent" />
-              <h2 className="text-sm font-bold text-slate-900">
-                Profil Perusahaan Showroom
-              </h2>
-            </div>
+          <section className="rounded-md border border-[#E2E8F0] bg-white p-6 space-y-4">
+            <h2 className="border-b border-[#E2E8F0] pb-3 font-display text-lg font-bold uppercase tracking-tight text-[#1E3A8A]">
+              Info Showroom
+            </h2>
 
-            <div className="mt-4 space-y-4">
-              <div>
+            <div className="grid grid-cols-12 gap-4">
+              <div className="col-span-6">
                 <label
                   htmlFor="setting-company-name"
-                  className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-700"
+                  className="mb-1.5 block text-xs font-semibold text-[#334155]"
                 >
-                  Nama Perusahaan <span className="text-rose-600">*</span>
+                  Nama Showroom <span className="text-rose-600">*</span>
                 </label>
                 <input
                   id="setting-company-name"
@@ -350,42 +316,23 @@ export function WebsiteSettingsPage() {
                   maxLength={150}
                   value={companyName}
                   onChange={(e) => setCompanyName(e.target.value)}
-                  className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900 outline-none focus:border-amber-600 focus:ring-2 focus:ring-amber-500/20"
+                  className="w-full rounded-sm border border-slate-300 bg-white px-3.5 py-2 text-sm text-[#0F172A] outline-none focus:border-[#1E3A8A]"
                 />
               </div>
 
-              <div>
-                <label
-                  htmlFor="setting-company-desc"
-                  className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-700"
-                >
-                  Deskripsi Perusahaan <span className="text-rose-600">*</span>
-                </label>
-                <textarea
-                  id="setting-company-desc"
-                  rows={3}
-                  required
-                  minLength={2}
-                  maxLength={5000}
-                  value={companyDescription}
-                  onChange={(e) => setCompanyDescription(e.target.value)}
-                  className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900 outline-none focus:border-amber-600 focus:ring-2 focus:ring-amber-500/20"
-                />
-              </div>
-
-              <div>
+              <div className="col-span-6">
                 <label
                   htmlFor="setting-logo-url"
-                  className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-700"
+                  className="mb-1.5 block text-xs font-semibold text-[#334155]"
                 >
-                  URL Logo Perusahaan (Opsional)
+                  URL Logo (Opsional)
                 </label>
-                <div className="flex items-center gap-3">
+                <div className="flex items-center gap-2">
                   {companyLogoUrl.trim().startsWith('http') && (
                     <img
                       src={companyLogoUrl.trim()}
-                      alt="Logo Preview"
-                      className="h-10 w-10 shrink-0 rounded-lg border border-slate-200 object-contain bg-slate-50 p-1"
+                      alt="Logo"
+                      className="h-9 w-9 shrink-0 rounded-sm border border-[#E2E8F0] object-cover"
                     />
                   )}
                   <input
@@ -395,124 +342,57 @@ export function WebsiteSettingsPage() {
                     value={companyLogoUrl}
                     onChange={(e) => setCompanyLogoUrl(e.target.value)}
                     placeholder="https://..."
-                    className="flex-1 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900 outline-none focus:border-amber-600"
+                    className="flex-1 rounded-sm border border-slate-300 bg-white px-3 py-2 text-sm text-[#0F172A] outline-none focus:border-[#1E3A8A]"
                   />
                 </div>
               </div>
             </div>
-          </div>
 
-          {/* Official WhatsApp & Contacts */}
-          <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
-            <div className="flex items-center gap-2 border-b border-slate-100 pb-3">
-              <MessageCircle className="h-4 w-4 text-emerald-600" />
-              <h2 className="text-sm font-bold text-slate-900">
-                WhatsApp Resmi &amp; Informasi Kontak
-              </h2>
+            <div>
+              <label
+                htmlFor="setting-company-desc"
+                className="mb-1.5 block text-xs font-semibold text-[#334155]"
+              >
+                Deskripsi Showroom <span className="text-rose-600">*</span>
+              </label>
+              <textarea
+                id="setting-company-desc"
+                rows={3}
+                required
+                minLength={2}
+                maxLength={5000}
+                value={companyDescription}
+                onChange={(e) => setCompanyDescription(e.target.value)}
+                className="w-full rounded-sm border border-slate-300 bg-white px-3.5 py-2 text-sm text-[#0F172A] outline-none focus:border-[#1E3A8A]"
+              />
             </div>
 
-            <div className="mt-4 space-y-4">
-              <div className="rounded-lg border border-emerald-200 bg-emerald-50/70 px-3.5 py-3">
-                <label
-                  htmlFor="setting-official-wa"
-                  className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-emerald-950"
-                >
-                  1 Nomor WhatsApp Resmi Perusahaan{' '}
-                  <span className="text-rose-600">*</span>
-                </label>
-                <input
-                  id="setting-official-wa"
-                  type="text"
-                  required
-                  minLength={7}
-                  maxLength={25}
-                  value={officialWhatsappNumber}
-                  onChange={(e) => setOfficialWhatsappNumber(e.target.value)}
-                  placeholder="6281234567890"
-                  className="w-full rounded-lg border border-emerald-300 bg-white px-3.5 py-2 font-mono text-sm font-semibold text-slate-900 outline-none focus:border-emerald-600"
-                />
-                <p className="mt-1.5 text-[11px] text-emerald-900">
-                  Digunakan sebagai satu-satunya tujuan redirect seluruh CTA
-                  WhatsApp di Official Website serta fallback saat seluruh tim
-                  marketing OFFLINE / ON_LEAVE.
-                </p>
-              </div>
-
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <label
-                    htmlFor="setting-contact-phone"
-                    className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-700"
-                  >
-                    Telepon Kantor (Opsional)
-                  </label>
-                  <input
-                    id="setting-contact-phone"
-                    type="text"
-                    maxLength={30}
-                    value={contactPhone}
-                    onChange={(e) => setContactPhone(e.target.value)}
-                    placeholder="(021) 555-0188"
-                    className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900 outline-none focus:border-amber-600"
-                  />
-                </div>
-
-                <div>
-                  <label
-                    htmlFor="setting-contact-email"
-                    className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-700"
-                  >
-                    Email Resmi (Opsional)
-                  </label>
-                  <input
-                    id="setting-contact-email"
-                    type="email"
-                    maxLength={150}
-                    value={contactEmail}
-                    onChange={(e) => setContactEmail(e.target.value)}
-                    placeholder="info@mustika88.id"
-                    className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900 outline-none focus:border-amber-600"
-                  />
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* Showroom Location & Google Maps */}
-          <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
-            <div className="flex items-center gap-2 border-b border-slate-100 pb-3">
-              <MapPin className="h-4 w-4 text-brand-accent" />
-              <h2 className="text-sm font-bold text-slate-900">
-                Lokasi Showroom &amp; Google Maps
-              </h2>
+            <div>
+              <label
+                htmlFor="setting-address"
+                className="mb-1.5 block text-xs font-semibold text-[#334155]"
+              >
+                Alamat Showroom <span className="text-rose-600">*</span>
+              </label>
+              <textarea
+                id="setting-address"
+                rows={2}
+                required
+                minLength={5}
+                maxLength={1000}
+                value={showroomAddress}
+                onChange={(e) => setShowroomAddress(e.target.value)}
+                className="w-full rounded-sm border border-slate-300 bg-white px-3.5 py-2 text-sm text-[#0F172A] outline-none focus:border-[#1E3A8A]"
+              />
             </div>
 
-            <div className="mt-4 space-y-4">
-              <div>
-                <label
-                  htmlFor="setting-address"
-                  className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-700"
-                >
-                  Alamat Lengkap Showroom <span className="text-rose-600">*</span>
-                </label>
-                <textarea
-                  id="setting-address"
-                  rows={2}
-                  required
-                  minLength={5}
-                  maxLength={1000}
-                  value={showroomAddress}
-                  onChange={(e) => setShowroomAddress(e.target.value)}
-                  className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900 outline-none focus:border-amber-600"
-                />
-              </div>
-
+            <div className="grid grid-cols-2 gap-4">
               <div>
                 <label
                   htmlFor="setting-maps-url"
-                  className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-700"
+                  className="mb-1.5 block text-xs font-semibold text-[#334155]"
                 >
-                  Google Maps Link URL (Opsional)
+                  Link Google Maps (Opsional)
                 </label>
                 <div className="flex items-center gap-2">
                   <input
@@ -521,17 +401,17 @@ export function WebsiteSettingsPage() {
                     maxLength={1000}
                     value={googleMapsUrl}
                     onChange={(e) => setGoogleMapsUrl(e.target.value)}
-                    placeholder="https://maps.google.com/?q=..."
-                    className="flex-1 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900 outline-none focus:border-amber-600"
+                    placeholder="https://maps.google.com/..."
+                    className="flex-1 rounded-sm border border-slate-300 bg-white px-3 py-2 text-xs text-[#0F172A] outline-none focus:border-[#1E3A8A]"
                   />
                   {googleMapsUrl.trim().startsWith('http') && (
                     <a
                       href={googleMapsUrl.trim()}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100"
+                      aria-label="Buka Google Maps"
+                      className="rounded-sm border border-slate-300 bg-white p-2 text-[#1E3A8A] hover:bg-slate-50"
                     >
-                      Buka
                       <ExternalLink className="h-3.5 w-3.5" />
                     </a>
                   )}
@@ -541,9 +421,9 @@ export function WebsiteSettingsPage() {
               <div>
                 <label
                   htmlFor="setting-maps-embed-url"
-                  className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-700"
+                  className="mb-1.5 block text-xs font-semibold text-[#334155]"
                 >
-                  Google Maps Embed URL (Opsional)
+                  Link Embed Peta (Opsional)
                 </label>
                 <input
                   id="setting-maps-embed-url"
@@ -551,34 +431,98 @@ export function WebsiteSettingsPage() {
                   maxLength={1000}
                   value={googleMapsEmbedUrl}
                   onChange={(e) => setGoogleMapsEmbedUrl(e.target.value)}
-                  placeholder="https://www.google.com/maps/embed?pb=..."
-                  className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900 outline-none focus:border-amber-600"
+                  placeholder="https://www.google.com/maps/embed?..."
+                  className="w-full rounded-sm border border-slate-300 bg-white px-3 py-2 text-xs text-[#0F172A] outline-none focus:border-[#1E3A8A]"
                 />
               </div>
             </div>
-          </div>
-        </div>
+          </section>
 
-        {/* Right Column (5 Cols): Operating Hours + websiteConfig (Hero + Social Links) */}
-        <div className="col-span-5 space-y-6">
-          {/* Operating Hours */}
-          <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
-            <div className="flex items-center gap-2 border-b border-slate-100 pb-3">
-              <Clock className="h-4 w-4 text-brand-accent" />
-              <h2 className="text-sm font-bold text-slate-900">
-                Jam Operasional Showroom
-              </h2>
+          <section className="rounded-md border border-[#E2E8F0] bg-white p-6 space-y-4">
+            <h2 className="border-b border-[#E2E8F0] pb-3 font-display text-lg font-bold uppercase tracking-tight text-[#1E3A8A]">
+              Kontak &amp; WA Resmi
+            </h2>
+
+            <div>
+              <label
+                htmlFor="setting-official-wa"
+                className="mb-1.5 block text-xs font-semibold text-[#334155]"
+              >
+                Nomor WhatsApp Resmi (Fallback Showroom){' '}
+                <span className="text-rose-600">*</span>
+              </label>
+              <input
+                id="setting-official-wa"
+                type="text"
+                required
+                minLength={7}
+                maxLength={25}
+                value={officialWhatsappNumber}
+                onChange={(e) => setOfficialWhatsappNumber(e.target.value)}
+                placeholder="6281234567890"
+                className="w-full rounded-sm border border-slate-300 bg-white px-3.5 py-2.5 font-mono text-sm font-semibold tabular-nums text-[#0F172A] outline-none focus:border-[#1E3A8A]"
+              />
+              <p className="mt-1 text-xs text-slate-500">
+                Digunakan sebagai cadangan apabila tim marketing sedang offline.
+              </p>
             </div>
 
-            <div className="mt-4 space-y-3">
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <label
+                  htmlFor="setting-contact-phone"
+                  className="mb-1.5 block text-xs font-semibold text-[#334155]"
+                >
+                  Telepon Kantor (Opsional)
+                </label>
+                <input
+                  id="setting-contact-phone"
+                  type="text"
+                  maxLength={30}
+                  value={contactPhone}
+                  onChange={(e) => setContactPhone(e.target.value)}
+                  placeholder="(021) 555-0188"
+                  className="w-full rounded-sm border border-slate-300 bg-white px-3.5 py-2 font-mono text-sm text-[#0F172A] outline-none focus:border-[#1E3A8A]"
+                />
+              </div>
+
+              <div>
+                <label
+                  htmlFor="setting-contact-email"
+                  className="mb-1.5 block text-xs font-semibold text-[#334155]"
+                >
+                  Email Resmi (Opsional)
+                </label>
+                <input
+                  id="setting-contact-email"
+                  type="email"
+                  maxLength={150}
+                  value={contactEmail}
+                  onChange={(e) => setContactEmail(e.target.value)}
+                  placeholder="info@mustika88.id"
+                  className="w-full rounded-sm border border-slate-300 bg-white px-3.5 py-2 text-sm text-[#0F172A] outline-none focus:border-[#1E3A8A]"
+                />
+              </div>
+            </div>
+          </section>
+        </div>
+
+        {/* Right Column: 3. Jam Operasional & 4. Beranda + Sosial */}
+        <div className="col-span-5 space-y-6">
+          <section className="rounded-md border border-[#E2E8F0] bg-white p-6">
+            <h2 className="border-b border-[#E2E8F0] pb-3 font-display text-lg font-bold uppercase tracking-tight text-[#1E3A8A]">
+              Jam Operasional
+            </h2>
+
+            <div className="mt-4 divide-y divide-[#E2E8F0]">
               {DAY_FIELDS.map((day) => (
                 <div
                   key={day.key}
-                  className="grid grid-cols-12 items-center gap-3"
+                  className="grid grid-cols-12 items-center gap-3 py-2.5"
                 >
                   <label
                     htmlFor={`hours-${String(day.key)}`}
-                    className="col-span-4 text-xs font-semibold text-slate-700"
+                    className="col-span-4 text-xs font-semibold text-[#334155]"
                   >
                     {day.label}
                   </label>
@@ -592,157 +536,142 @@ export function WebsiteSettingsPage() {
                         [day.key]: e.target.value,
                       }))
                     }
-                    placeholder="08:30 - 17:00 atau Tutup"
-                    className="col-span-8 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs text-slate-900 outline-none focus:border-amber-600"
+                    placeholder="08:30 - 17:00"
+                    className="col-span-8 rounded-sm border border-slate-300 bg-white px-3 py-1.5 font-mono text-xs tabular-nums text-[#0F172A] outline-none focus:border-[#1E3A8A]"
                   />
                 </div>
               ))}
             </div>
-          </div>
+          </section>
 
-          {/* Website Config: Hero Copy & Social Links */}
-          <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
-            <div className="flex items-center gap-2 border-b border-slate-100 pb-3">
-              <Globe className="h-4 w-4 text-brand-accent" />
-              <h2 className="text-sm font-bold text-slate-900">
-                Konfigurasi Website &amp; Social Links
-              </h2>
+          <section className="rounded-md border border-[#E2E8F0] bg-white p-6 space-y-4">
+            <h2 className="border-b border-[#E2E8F0] pb-3 font-display text-lg font-bold uppercase tracking-tight text-[#1E3A8A]">
+              Beranda &amp; Media Sosial
+            </h2>
+
+            <div>
+              <label
+                htmlFor="setting-hero-title"
+                className="mb-1.5 block text-xs font-semibold text-[#334155]"
+              >
+                Judul Utama Beranda
+              </label>
+              <input
+                id="setting-hero-title"
+                type="text"
+                value={heroTitle}
+                onChange={(e) => setHeroTitle(e.target.value)}
+                placeholder="Mustika 88 Showroom"
+                className="w-full rounded-sm border border-slate-300 bg-white px-3 py-2 text-xs text-[#0F172A] outline-none focus:border-[#1E3A8A]"
+              />
             </div>
 
-            <div className="mt-4 space-y-4">
-              <div className="rounded-lg border border-slate-200 bg-slate-50/70 p-3.5 space-y-3">
-                <div className="text-[11px] font-bold uppercase tracking-wider text-slate-600">
-                  Konten Hero (`websiteConfig`)
-                </div>
-                <div>
-                  <label
-                    htmlFor="setting-hero-title"
-                    className="mb-1 block text-xs font-semibold text-slate-700"
-                  >
-                    Hero Title
-                  </label>
-                  <input
-                    id="setting-hero-title"
-                    type="text"
-                    value={heroTitle}
-                    onChange={(e) => setHeroTitle(e.target.value)}
-                    placeholder="Mustika 88 Integrated Showroom"
-                    className="w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs text-slate-900 outline-none focus:border-amber-600"
-                  />
-                </div>
-                <div>
-                  <label
-                    htmlFor="setting-hero-subtitle"
-                    className="mb-1 block text-xs font-semibold text-slate-700"
-                  >
-                    Hero Subtitle
-                  </label>
-                  <textarea
-                    id="setting-hero-subtitle"
-                    rows={2}
-                    value={heroSubtitle}
-                    onChange={(e) => setHeroSubtitle(e.target.value)}
-                    className="w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs text-slate-900 outline-none focus:border-amber-600"
-                  />
-                </div>
+            <div>
+              <label
+                htmlFor="setting-hero-subtitle"
+                className="mb-1.5 block text-xs font-semibold text-[#334155]"
+              >
+                Subjudul Beranda
+              </label>
+              <textarea
+                id="setting-hero-subtitle"
+                rows={2}
+                value={heroSubtitle}
+                onChange={(e) => setHeroSubtitle(e.target.value)}
+                className="w-full rounded-sm border border-slate-300 bg-white px-3 py-2 text-xs text-[#0F172A] outline-none focus:border-[#1E3A8A]"
+              />
+            </div>
+
+            <div className="grid grid-cols-2 gap-3 border-t border-[#E2E8F0] pt-4">
+              <div>
+                <label
+                  htmlFor="social-instagram"
+                  className="mb-1 block text-xs font-semibold text-[#334155]"
+                >
+                  Instagram
+                </label>
+                <input
+                  id="social-instagram"
+                  type="url"
+                  value={socialLinks.instagram ?? ''}
+                  onChange={(e) =>
+                    setSocialLinks((prev) => ({
+                      ...prev,
+                      instagram: e.target.value,
+                    }))
+                  }
+                  placeholder="https://instagram.com/..."
+                  className="w-full rounded-sm border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-[#0F172A] outline-none focus:border-[#1E3A8A]"
+                />
               </div>
 
-              <div className="space-y-3">
-                <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-slate-700">
-                  <Share2 className="h-3.5 w-3.5 text-brand-accent" />
-                  <span>Tautan Media Sosial (`websiteConfig.socialLinks`)</span>
-                </div>
+              <div>
+                <label
+                  htmlFor="social-facebook"
+                  className="mb-1 block text-xs font-semibold text-[#334155]"
+                >
+                  Facebook
+                </label>
+                <input
+                  id="social-facebook"
+                  type="url"
+                  value={socialLinks.facebook ?? ''}
+                  onChange={(e) =>
+                    setSocialLinks((prev) => ({
+                      ...prev,
+                      facebook: e.target.value,
+                    }))
+                  }
+                  placeholder="https://facebook.com/..."
+                  className="w-full rounded-sm border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-[#0F172A] outline-none focus:border-[#1E3A8A]"
+                />
+              </div>
 
-                <div>
-                  <label
-                    htmlFor="social-instagram"
-                    className="mb-1 block text-xs font-semibold text-slate-700"
-                  >
-                    Instagram URL
-                  </label>
-                  <input
-                    id="social-instagram"
-                    type="url"
-                    value={socialLinks.instagram ?? ''}
-                    onChange={(e) =>
-                      setSocialLinks((prev) => ({
-                        ...prev,
-                        instagram: e.target.value,
-                      }))
-                    }
-                    placeholder="https://instagram.com/mustika88"
-                    className="w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs text-slate-900 outline-none focus:border-amber-600"
-                  />
-                </div>
+              <div>
+                <label
+                  htmlFor="social-tiktok"
+                  className="mb-1 block text-xs font-semibold text-[#334155]"
+                >
+                  TikTok
+                </label>
+                <input
+                  id="social-tiktok"
+                  type="url"
+                  value={socialLinks.tiktok ?? ''}
+                  onChange={(e) =>
+                    setSocialLinks((prev) => ({
+                      ...prev,
+                      tiktok: e.target.value,
+                    }))
+                  }
+                  placeholder="https://tiktok.com/..."
+                  className="w-full rounded-sm border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-[#0F172A] outline-none focus:border-[#1E3A8A]"
+                />
+              </div>
 
-                <div>
-                  <label
-                    htmlFor="social-facebook"
-                    className="mb-1 block text-xs font-semibold text-slate-700"
-                  >
-                    Facebook URL
-                  </label>
-                  <input
-                    id="social-facebook"
-                    type="url"
-                    value={socialLinks.facebook ?? ''}
-                    onChange={(e) =>
-                      setSocialLinks((prev) => ({
-                        ...prev,
-                        facebook: e.target.value,
-                      }))
-                    }
-                    placeholder="https://facebook.com/mustika88"
-                    className="w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs text-slate-900 outline-none focus:border-amber-600"
-                  />
-                </div>
-
-                <div>
-                  <label
-                    htmlFor="social-tiktok"
-                    className="mb-1 block text-xs font-semibold text-slate-700"
-                  >
-                    TikTok URL
-                  </label>
-                  <input
-                    id="social-tiktok"
-                    type="url"
-                    value={socialLinks.tiktok ?? ''}
-                    onChange={(e) =>
-                      setSocialLinks((prev) => ({
-                        ...prev,
-                        tiktok: e.target.value,
-                      }))
-                    }
-                    placeholder="https://tiktok.com/@mustika88"
-                    className="w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs text-slate-900 outline-none focus:border-amber-600"
-                  />
-                </div>
-
-                <div>
-                  <label
-                    htmlFor="social-youtube"
-                    className="mb-1 block text-xs font-semibold text-slate-700"
-                  >
-                    YouTube URL
-                  </label>
-                  <input
-                    id="social-youtube"
-                    type="url"
-                    value={socialLinks.youtube ?? ''}
-                    onChange={(e) =>
-                      setSocialLinks((prev) => ({
-                        ...prev,
-                        youtube: e.target.value,
-                      }))
-                    }
-                    placeholder="https://youtube.com/@mustika88"
-                    className="w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs text-slate-900 outline-none focus:border-amber-600"
-                  />
-                </div>
+              <div>
+                <label
+                  htmlFor="social-youtube"
+                  className="mb-1 block text-xs font-semibold text-[#334155]"
+                >
+                  YouTube
+                </label>
+                <input
+                  id="social-youtube"
+                  type="url"
+                  value={socialLinks.youtube ?? ''}
+                  onChange={(e) =>
+                    setSocialLinks((prev) => ({
+                      ...prev,
+                      youtube: e.target.value,
+                    }))
+                  }
+                  placeholder="https://youtube.com/..."
+                  className="w-full rounded-sm border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-[#0F172A] outline-none focus:border-[#1E3A8A]"
+                />
               </div>
             </div>
-          </div>
+          </section>
         </div>
       </div>
     </form>
