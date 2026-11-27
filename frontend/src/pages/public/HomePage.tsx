@@ -224,8 +224,8 @@ export function HomePage() {
 
   return (
     <div>
-      {/* 1. Light-Dominant Commercial Truck Hero with Diagonal Fleet Stripes & Scrim */}
-      <section className="relative overflow-hidden border-b border-slate-300 bg-blueprint-grid-white">
+      {/* 1. Light-Dominant Commercial Truck Hero with Real Photography Backdrop */}
+      <section className="relative overflow-hidden border-b border-slate-200 bg-white">
         <HeroTruckBackdrop />
 
         <div className="relative z-10 mx-auto max-w-7xl px-4 pb-12 pt-11 sm:px-6 sm:pb-16 sm:pt-14 lg:px-8 lg:pb-20 lg:pt-16">
@@ -248,7 +248,7 @@ export function HomePage() {
 
               <form
                 onSubmit={handleQuickSearchSubmit}
-                className="mt-6 flex flex-col gap-2 rounded-md border border-slate-300 bg-white p-1.5 shadow-sm sm:flex-row sm:items-center"
+                className="mt-6 flex flex-col gap-2 rounded-xl border border-slate-200/80 bg-white/95 p-1.5 shadow-sm transition-shadow duration-200 focus-within:shadow-md sm:flex-row sm:items-center"
               >
                 <div className="relative min-w-0 flex-1">
                   <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
@@ -258,12 +258,12 @@ export function HomePage() {
                     onChange={(event) => setQuickSearch(event.target.value)}
                     placeholder="Cari merek truk, model, tahun, atau nama unit..."
                     aria-label="Cari kendaraan di katalog"
-                    className="w-full rounded-sm border-0 bg-transparent py-2.5 pl-9 pr-3 text-sm text-[#0F172A] placeholder:text-slate-400 focus:outline-none"
+                    className="w-full rounded-lg border-0 bg-transparent py-2.5 pl-9 pr-3 text-sm text-[#0F172A] placeholder:text-slate-400 focus:outline-none"
                   />
                 </div>
                 <button
                   type="submit"
-                  className="inline-flex shrink-0 items-center justify-center gap-2 rounded-sm bg-[#EA580C] px-5 py-2.5 text-xs font-bold uppercase tracking-wider text-white transition-colors hover:bg-[#C2410C]"
+                  className="inline-flex shrink-0 items-center justify-center gap-2 rounded-lg bg-[#EA580C] px-5 py-2.5 text-xs font-bold uppercase tracking-wider text-white transition-colors hover:bg-[#C2410C]"
                 >
                   <span>Cari Unit</span>
                   <ArrowRight className="h-4 w-4" />
@@ -273,7 +273,7 @@ export function HomePage() {
               <div className="mt-5 flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:items-center">
                 <Link
                   to="/vehicles"
-                  className="inline-flex items-center justify-center gap-2 rounded-sm bg-[#1E3A8A] px-5 py-3 text-xs font-bold uppercase tracking-wider text-white transition-colors hover:bg-[#1D4ED8]"
+                  className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#1E3A8A] px-5 py-3 text-xs font-bold uppercase tracking-wider text-white shadow-sm transition-colors hover:bg-[#1D4ED8]"
                 >
                   <CarFront className="h-4 w-4" />
                   <span>Lihat Semua Katalog</span>
@@ -282,7 +282,7 @@ export function HomePage() {
                 <button
                   type="button"
                   onClick={() => openWhatsappLead({ leadSource: 'FLOATING_WA' })}
-                  className="inline-flex items-center justify-center gap-2 rounded-sm bg-[#15803D] px-5 py-3 text-xs font-bold uppercase tracking-wider text-white transition-colors hover:bg-[#166534]"
+                  className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#15803D] px-5 py-3 text-xs font-bold uppercase tracking-wider text-white shadow-sm transition-colors hover:bg-[#166534]"
                 >
                   <MessageCircle className="h-4 w-4" />
                   <span>Konsultasi WhatsApp</span>
@@ -292,13 +292,13 @@ export function HomePage() {
 
             {/* Structured Showroom Inventory Spec Ledger */}
             <div className="min-w-0 lg:col-span-5">
-              <div className="overflow-hidden rounded-md border border-slate-300 bg-white/95 shadow-sm">
+              <div className="overflow-hidden rounded-xl border border-slate-200/80 bg-white/95 shadow-sm transition-all duration-200 hover:shadow-md">
                 <div aria-hidden="true" className="flex h-1.5 w-full">
                   <div className="w-[65%] bg-[#EA580C]" />
                   <div className="w-[20%] bg-fleet-stripes" />
                   <div className="w-[15%] bg-[#1E3A8A]" />
                 </div>
-                <div className="flex items-center justify-between border-b border-slate-300 bg-[#1E3A8A] px-5 py-3.5 text-white">
+                <div className="flex items-center justify-between border-b border-slate-200/80 bg-[#1E3A8A] px-5 py-3.5 text-white">
                   <div>
                     <div className="font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-blue-200">
                       Lembar Ringkasan Showroom
@@ -310,7 +310,7 @@ export function HomePage() {
                   <CarFront className="h-6 w-6 text-white/90" />
                 </div>
 
-                <ul className="divide-y divide-slate-200 px-5 text-xs leading-relaxed text-[#334155]">
+                <ul className="divide-y divide-slate-200/80 px-5 text-xs leading-relaxed text-[#334155]">
                   <li className="flex items-start gap-2.5 py-3">
                     <CheckSquare className="mt-0.5 h-4 w-4 shrink-0 text-[#EA580C]" />
                     <span>
@@ -342,7 +342,7 @@ export function HomePage() {
                   </li>
                 </ul>
 
-                <div className="grid grid-cols-2 divide-x divide-slate-300 border-t border-slate-300 bg-[#F8FAFC]">
+                <div className="grid grid-cols-2 divide-x divide-slate-200/80 border-t border-slate-200/80 bg-[#F8FAFC]">
                   <div className="p-4">
                     <div className="font-mono text-[10px] font-semibold uppercase tracking-wider text-slate-500">
                       Unit Katalog Aktif
@@ -370,17 +370,17 @@ export function HomePage() {
 
       <FleetStripeDivider />
 
-      {/* 2. Featured / Newest Vehicles on Blueprint Grid */}
+      {/* 2. Featured / Newest Vehicles with Cargo Fleet Backdrop */}
       <section className="relative overflow-hidden bg-blueprint-grid py-12 sm:py-16">
         <BlueprintBackdrop
-          position="bottom-right"
+          variant="cargo"
+          position="right"
           tag="MUSTIKA 88 // INVENTORI PILIHAN"
           watermarkText="MUSTIKA 88"
-          variant="cargo-box"
         />
 
         <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col gap-4 border-b border-slate-300 pb-5 sm:flex-row sm:items-end sm:justify-between">
+          <div className="flex flex-col gap-4 border-b border-slate-200 pb-5 sm:flex-row sm:items-end sm:justify-between">
             <div>
               <div className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-[#1E3A8A]">
                 {isFeaturedFallback ? 'Stok Terbaru' : 'Unit Unggulan'}
@@ -398,7 +398,7 @@ export function HomePage() {
 
             <Link
               to="/vehicles"
-              className="inline-flex shrink-0 items-center gap-2 self-start rounded-sm border border-[#1E3A8A] bg-white px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-[#1E3A8A] transition-colors hover:bg-[#1E3A8A] hover:text-white sm:self-auto"
+              className="inline-flex shrink-0 items-center gap-2 self-start rounded-lg border border-[#1E3A8A] bg-white px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-[#1E3A8A] shadow-sm transition-colors hover:bg-[#1E3A8A] hover:text-white sm:self-auto"
             >
               <span>Lihat Semua Unit</span>
               <ArrowRight className="h-3.5 w-3.5" />
@@ -425,7 +425,7 @@ export function HomePage() {
                   <button
                     type="button"
                     onClick={() => openWhatsappLead({ leadSource: 'FLOATING_WA' })}
-                    className="inline-flex items-center gap-2 rounded-sm bg-[#15803D] px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-white hover:bg-[#166534]"
+                    className="inline-flex items-center gap-2 rounded-lg bg-[#15803D] px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-white hover:bg-[#166534]"
                   >
                     <MessageCircle className="h-4 w-4" />
                     <span>Tanya Stok ke Marketing</span>
@@ -447,16 +447,16 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* 3. Dynamic Categories Border-Grid (Zero Card Soup) */}
+      {/* 3. Dynamic Categories Border-Grid */}
       {categories.length > 0 && (
         <>
           <FleetStripeDivider />
           <section className="relative overflow-hidden bg-blueprint-grid-white py-12 sm:py-14">
             <BlueprintBackdrop
-              position="top-right"
+              variant="heavy"
+              position="left"
               tag="MUSTIKA 88 // KATEGORI UNIT"
               watermarkText="COMMERCIAL FLEET"
-              variant="tractor-head"
             />
 
             <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -477,27 +477,29 @@ export function HomePage() {
                 </Link>
               </div>
 
-              <div className="mt-6 grid grid-cols-2 border-l border-t-2 border-t-[#1E3A8A] border-slate-300 bg-white sm:grid-cols-3 lg:grid-cols-4">
-                {categories.map((category, index) => (
-                  <Link
-                    key={category.name}
-                    to={`/vehicles?category=${encodeURIComponent(category.name)}`}
-                    className="group flex min-w-0 items-center justify-between gap-3 border-b border-r border-slate-300 p-4 transition-colors hover:bg-[#F8FAFC]"
-                  >
-                    <div className="min-w-0">
-                      <div className="font-mono text-[10px] font-semibold tabular-nums text-[#EA580C]">
-                        {String(index + 1).padStart(2, '0')}
+              <div className="mt-6 overflow-hidden rounded-xl border border-slate-200/80 border-t-[3px] border-t-[#1E3A8A] bg-white/95 shadow-sm">
+                <div className="grid grid-cols-2 divide-x divide-y divide-slate-200/80 sm:grid-cols-3 lg:grid-cols-4">
+                  {categories.map((category, index) => (
+                    <Link
+                      key={category.name}
+                      to={`/vehicles?category=${encodeURIComponent(category.name)}`}
+                      className="group flex min-w-0 items-center justify-between gap-3 p-4 transition-colors hover:bg-[#F8FAFC]"
+                    >
+                      <div className="min-w-0">
+                        <div className="font-mono text-[10px] font-semibold tabular-nums text-[#EA580C]">
+                          {String(index + 1).padStart(2, '0')}
+                        </div>
+                        <div className="mt-1 truncate font-display text-lg font-bold uppercase tracking-tight text-[#0F172A] group-hover:text-[#1E3A8A]">
+                          {category.name}
+                        </div>
+                        <div className="mt-0.5 font-mono text-xs tabular-nums text-slate-500">
+                          {category.count} unit aktif
+                        </div>
                       </div>
-                      <div className="mt-1 truncate font-display text-lg font-bold uppercase tracking-tight text-[#0F172A] group-hover:text-[#1E3A8A]">
-                        {category.name}
-                      </div>
-                      <div className="mt-0.5 font-mono text-xs tabular-nums text-slate-500">
-                        {category.count} unit aktif
-                      </div>
-                    </div>
-                    <ArrowRight className="h-4 w-4 shrink-0 text-slate-400 transition-transform group-hover:translate-x-0.5 group-hover:text-[#1E3A8A]" />
-                  </Link>
-                ))}
+                      <ArrowRight className="h-4 w-4 shrink-0 text-slate-400 transition-transform group-hover:translate-x-0.5 group-hover:text-[#1E3A8A]" />
+                    </Link>
+                  ))}
+                </div>
               </div>
             </div>
           </section>
@@ -509,10 +511,10 @@ export function HomePage() {
       {/* 4. Operational Showroom Standards (Numbered Horizontal Ledger Grid) */}
       <section className="relative overflow-hidden bg-blueprint-grid py-12 sm:py-16">
         <BlueprintBackdrop
-          position="bottom-left"
+          variant="hero"
+          position="left"
           tag="MUSTIKA 88 // PROSEDUR SHOWROOM"
           watermarkText="MUSTIKA 88"
-          variant="dump-truck"
         />
 
         <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -529,17 +531,17 @@ export function HomePage() {
             </p>
           </div>
 
-          <div className="mt-8 overflow-hidden rounded-md border border-slate-300 bg-white">
+          <div className="mt-8 overflow-hidden rounded-xl border border-slate-200/80 bg-white/95 shadow-sm">
             <div aria-hidden="true" className="flex h-1 w-full">
               <div className="w-[70%] bg-[#1E3A8A]" />
               <div className="w-[15%] bg-fleet-stripes" />
               <div className="w-[15%] bg-[#EA580C]" />
             </div>
-            <div className="grid grid-cols-1 divide-y divide-slate-300 sm:grid-cols-2 sm:divide-x sm:divide-y-0 lg:grid-cols-4">
+            <div className="grid grid-cols-1 divide-y divide-slate-200/80 sm:grid-cols-2 sm:divide-x sm:divide-y-0 lg:grid-cols-4">
               {SHOWROOM_STANDARDS.map((item) => (
                 <div
                   key={item.code}
-                  className="flex flex-col p-5 sm:border-b sm:border-slate-300 lg:border-b-0"
+                  className="flex flex-col p-5 sm:border-b sm:border-slate-200/80 lg:border-b-0"
                 >
                   <div className="font-mono text-xs font-semibold tabular-nums tracking-widest text-[#EA580C]">
                     [{item.code}]
@@ -565,14 +567,14 @@ export function HomePage() {
         className="relative scroll-mt-20 overflow-hidden bg-blueprint-grid-white py-12 sm:py-16"
       >
         <BlueprintBackdrop
-          position="top-right"
+          variant="cargo"
+          position="right"
           tag="MUSTIKA 88 // TIM MARKETING"
           watermarkText="COMMERCIAL FLEET"
-          variant="cargo-box"
         />
 
         <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col gap-3 border-b border-slate-300 pb-5 sm:flex-row sm:items-end sm:justify-between">
+          <div className="flex flex-col gap-3 border-b border-slate-200 pb-5 sm:flex-row sm:items-end sm:justify-between">
             <div>
               <div className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-[#1E3A8A]">
                 Konsultan Penjualan Resmi
@@ -608,7 +610,7 @@ export function HomePage() {
                   <button
                     type="button"
                     onClick={() => openWhatsappLead({ leadSource: 'FLOATING_WA' })}
-                    className="inline-flex items-center gap-2 rounded-sm bg-[#15803D] px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-white hover:bg-[#166534]"
+                    className="inline-flex items-center gap-2 rounded-lg bg-[#15803D] px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-white hover:bg-[#166534]"
                   >
                     <MessageCircle className="h-4 w-4" />
                     <span>Hubungi Showroom</span>
@@ -623,22 +625,22 @@ export function HomePage() {
                   return (
                     <article
                       key={marketing.id}
-                      className="flex min-w-0 flex-col overflow-hidden rounded-md border border-slate-300 bg-[#F8FAFC] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#1E3A8A] hover:shadow-md"
+                      className="flex min-w-0 flex-col overflow-hidden rounded-xl border border-slate-200/80 bg-white shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-[#1E3A8A]/70 hover:shadow-md"
                     >
                       <div aria-hidden="true" className="flex h-1 w-full shrink-0">
                         <div className="w-3/4 bg-[#1E3A8A]" />
                         <div className="w-1/4 bg-[#EA580C]" />
                       </div>
                       <div className="flex flex-1 flex-col p-5">
-                        <div className="flex items-center gap-3.5 border-b border-slate-200 pb-4">
+                        <div className="flex items-center gap-3.5 border-b border-slate-200/80 pb-4">
                           {marketing.photoUrl ? (
                             <img
                               src={marketing.photoUrl}
                               alt={marketing.name}
-                              className="h-14 w-14 shrink-0 rounded-sm border border-slate-300 object-cover"
+                              className="h-14 w-14 shrink-0 rounded-lg border border-slate-200 object-cover"
                             />
                           ) : (
-                            <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-sm bg-[#1E3A8A] font-display text-base font-bold text-white">
+                            <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-lg bg-[#1E3A8A] font-display text-base font-bold text-white">
                               {getInitials(marketing.name)}
                             </div>
                           )}
@@ -650,7 +652,7 @@ export function HomePage() {
                               <StatusBadge
                                 status={marketing.status}
                                 label="Aktif Melayani"
-                                sharp
+                                rounded="md"
                               />
                             </div>
                           </div>
@@ -670,7 +672,7 @@ export function HomePage() {
                               leadSource: 'FLOATING_WA',
                             })
                           }
-                          className="mt-5 inline-flex w-full items-center justify-center gap-1.5 rounded-sm bg-[#15803D] px-3.5 py-2.5 text-xs font-bold uppercase tracking-wider text-white transition-colors hover:bg-[#166534]"
+                          className="mt-5 inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-[#15803D] px-3.5 py-2.5 text-xs font-bold uppercase tracking-wider text-white transition-colors hover:bg-[#166534]"
                         >
                           <MessageCircle className="h-3.5 w-3.5 shrink-0" />
                           <span>Chat dengan {firstName}</span>
@@ -693,15 +695,15 @@ export function HomePage() {
         className="relative scroll-mt-20 overflow-hidden bg-blueprint-grid py-12 sm:py-16"
       >
         <BlueprintBackdrop
-          position="bottom-right"
+          variant="heavy"
+          position="right"
           tag="MUSTIKA 88 // LOKASI DEALER"
           watermarkText="MUSTIKA 88"
-          variant="tractor-head"
         />
 
         <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
-            <div className="overflow-hidden rounded-md border border-slate-300 bg-white lg:col-span-5">
+            <div className="overflow-hidden rounded-xl border border-slate-200/80 bg-white shadow-sm transition-all duration-200 hover:shadow-md lg:col-span-5">
               <div aria-hidden="true" className="flex h-1.5 w-full">
                 <div className="w-[70%] bg-[#1E3A8A]" />
                 <div className="w-[15%] bg-fleet-stripes" />
@@ -715,7 +717,7 @@ export function HomePage() {
                   Lokasi &amp; Jam Operasional
                 </h2>
 
-                <div className="mt-5 flex items-start gap-3 rounded-sm border border-slate-300 border-l-4 border-l-[#EA580C] bg-[#F8FAFC] p-4">
+                <div className="mt-5 flex items-start gap-3 rounded-lg border border-slate-200 border-l-4 border-l-[#EA580C] bg-[#F8FAFC] p-4">
                   <MapPin className="mt-0.5 h-5 w-5 shrink-0 text-[#1E3A8A]" />
                   <div className="min-w-0 text-sm leading-relaxed text-[#334155]">
                     <div className="font-display text-base font-bold uppercase tracking-tight text-[#0F172A]">
@@ -732,7 +734,7 @@ export function HomePage() {
                     <Clock className="h-4 w-4 text-[#EA580C]" />
                     <span>Jadwal Buka Showroom</span>
                   </div>
-                  <dl className="mt-3 divide-y divide-slate-200 border-y border-slate-300 text-xs">
+                  <dl className="mt-3 divide-y divide-slate-200 border-y border-slate-200 text-xs">
                     {OPERATING_DAY_ENTRIES.map((day) => {
                       const hours = settings.operatingHours?.[day.key];
                       return (
@@ -758,7 +760,7 @@ export function HomePage() {
                       href={settings.googleMapsUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex flex-1 items-center justify-center gap-2 rounded-sm border border-[#1E3A8A] bg-white px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-[#1E3A8A] hover:bg-[#1E3A8A] hover:text-white"
+                      className="inline-flex flex-1 items-center justify-center gap-2 rounded-lg border border-[#1E3A8A] bg-white px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-[#1E3A8A] transition-colors hover:bg-[#1E3A8A] hover:text-white"
                     >
                       <span>Buka Google Maps</span>
                       <ExternalLink className="h-3.5 w-3.5" />
@@ -767,7 +769,7 @@ export function HomePage() {
                   <button
                     type="button"
                     onClick={() => openWhatsappLead({ leadSource: 'FLOATING_WA' })}
-                    className="inline-flex flex-1 items-center justify-center gap-2 rounded-sm bg-[#15803D] px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-white hover:bg-[#166534]"
+                    className="inline-flex flex-1 items-center justify-center gap-2 rounded-lg bg-[#15803D] px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-white transition-colors hover:bg-[#166534]"
                   >
                     <MessageCircle className="h-3.5 w-3.5" />
                     <span>Janji Kunjungan</span>
@@ -776,7 +778,7 @@ export function HomePage() {
               </div>
             </div>
 
-            <div className="overflow-hidden rounded-md border border-slate-300 border-t-4 border-t-[#1E3A8A] bg-white lg:col-span-7">
+            <div className="overflow-hidden rounded-xl border border-slate-200/80 border-t-4 border-t-[#1E3A8A] bg-white shadow-sm transition-all duration-200 hover:shadow-md lg:col-span-7">
               {isSafeHttpsEmbedUrl(settings.googleMapsEmbedUrl) ? (
                 <iframe
                   title={`Peta Lokasi ${settings.companyName}`}
@@ -787,7 +789,7 @@ export function HomePage() {
                 />
               ) : (
                 <div className="flex h-full min-h-[320px] flex-col items-center justify-center bg-[#F8FAFC] p-8 text-center">
-                  <div className="flex h-12 w-12 items-center justify-center rounded-sm border border-[#1E3A8A] bg-white text-[#1E3A8A]">
+                  <div className="flex h-12 w-12 items-center justify-center rounded-lg border border-[#1E3A8A] bg-white text-[#1E3A8A]">
                     <MapPin className="h-6 w-6" />
                   </div>
                   <h3 className="mt-4 font-display text-xl font-bold uppercase tracking-tight text-[#0F172A]">
@@ -801,7 +803,7 @@ export function HomePage() {
                       href={settings.googleMapsUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="mt-5 inline-flex items-center gap-2 rounded-sm bg-[#1E3A8A] px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-white hover:bg-[#1D4ED8]"
+                      className="mt-5 inline-flex items-center gap-2 rounded-lg bg-[#1E3A8A] px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-white hover:bg-[#1D4ED8]"
                     >
                       <span>Lihat Rute Google Maps</span>
                       <ExternalLink className="h-3.5 w-3.5" />

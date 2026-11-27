@@ -320,13 +320,13 @@ export function WhatsappLeadModal() {
       onClick={handleClose}
     >
       <div
-        className="flex max-h-[92vh] w-full flex-col overflow-hidden rounded-t-lg border border-slate-300 border-t-4 border-t-[#1E3A8A] bg-white shadow-2xl sm:max-w-lg sm:rounded-lg"
+        className="flex max-h-[92vh] w-full flex-col overflow-hidden rounded-t-2xl border border-slate-200/80 border-t-4 border-t-[#1E3A8A] bg-white shadow-2xl sm:max-w-lg sm:rounded-xl"
         onClick={(event) => event.stopPropagation()}
       >
         {/* Header */}
         <div className="flex shrink-0 items-start justify-between gap-3 border-b border-slate-200 bg-[#F8FAFC] px-5 py-4">
           <div className="flex min-w-0 items-center gap-3">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-sm bg-[#15803D] text-white">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#15803D] text-white">
               <MessageCircle className="h-5 w-5" />
             </div>
             <div className="min-w-0">
@@ -347,7 +347,7 @@ export function WhatsappLeadModal() {
             onClick={handleClose}
             disabled={submitting}
             aria-label="Tutup modal konsultasi WhatsApp"
-            className="rounded-sm border border-slate-200 bg-white p-1.5 text-slate-500 transition-colors hover:border-slate-300 hover:text-[#0F172A] disabled:cursor-not-allowed disabled:opacity-50"
+            className="rounded-lg border border-slate-200 bg-white p-1.5 text-slate-500 transition-colors hover:border-slate-300 hover:text-[#0F172A] disabled:cursor-not-allowed disabled:opacity-50"
           >
             <X className="h-4 w-4" />
           </button>
@@ -356,8 +356,8 @@ export function WhatsappLeadModal() {
         {/* Body */}
         <div className="min-h-0 flex-1 space-y-4 overflow-y-auto p-5">
           {whatsappTrigger.vehicleId && whatsappTrigger.vehicleName && (
-            <div className="flex items-center gap-3.5 rounded-md border border-slate-300 border-l-4 border-l-[#EA580C] bg-[#F8FAFC] p-3">
-              <div className="h-14 w-20 shrink-0 overflow-hidden rounded-sm border border-slate-300 bg-slate-100">
+            <div className="flex items-center gap-3.5 rounded-xl border border-slate-200/80 border-l-4 border-l-[#EA580C] bg-[#F8FAFC] p-3">
+              <div className="h-14 w-20 shrink-0 overflow-hidden rounded-lg border border-slate-200 bg-slate-100">
                 {whatsappTrigger.vehicleImageUrl ? (
                   <img
                     src={whatsappTrigger.vehicleImageUrl}
@@ -376,14 +376,17 @@ export function WhatsappLeadModal() {
                     Unit Dipilih
                   </span>
                   {whatsappTrigger.vehicleStatus && (
-                    <StatusBadge status={whatsappTrigger.vehicleStatus} sharp />
+                    <StatusBadge
+                      status={whatsappTrigger.vehicleStatus}
+                      rounded="md"
+                    />
                   )}
                 </div>
                 <div className="mt-0.5 truncate font-display text-base font-bold uppercase text-[#0F172A]">
                   {whatsappTrigger.vehicleName}
                 </div>
                 {whatsappTrigger.vehicleCatalogPrice && (
-                  <div className="mt-0.5 font-mono text-xs font-bold tabular-nums text-[#0F172A]">
+                  <div className="mt-0.5 font-mono text-xs font-semibold tabular-nums text-[#0F172A]">
                     {formatRupiah(whatsappTrigger.vehicleCatalogPrice)}
                   </div>
                 )}
@@ -393,7 +396,7 @@ export function WhatsappLeadModal() {
 
           {successResult ? (
             <div className="space-y-4">
-              <div className="rounded-md border border-emerald-300 bg-emerald-50 p-4 text-emerald-950">
+              <div className="rounded-xl border border-emerald-300 bg-emerald-50 p-4 text-emerald-950">
                 <div className="flex items-start gap-3">
                   <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-[#15803D]" />
                   <div className="min-w-0 flex-1">
@@ -411,12 +414,12 @@ export function WhatsappLeadModal() {
                 </div>
               </div>
 
-              <div className="space-y-3 rounded-md border border-slate-300 bg-[#F8FAFC] p-4 text-xs">
+              <div className="space-y-3 rounded-xl border border-slate-200/80 bg-[#F8FAFC] p-4 text-xs">
                 <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-2.5">
                   <span className="font-mono text-[11px] uppercase tracking-wider text-slate-500">
                     Kode Referensi Lead
                   </span>
-                  <span className="rounded-sm bg-[#1E3A8A] px-2.5 py-1 font-mono text-xs font-bold tabular-nums text-white">
+                  <span className="rounded-md bg-[#1E3A8A] px-2.5 py-1 font-mono text-xs font-semibold tabular-nums text-white">
                     {successResult.lead.leadCode}
                   </span>
                 </div>
@@ -427,10 +430,10 @@ export function WhatsappLeadModal() {
                       <img
                         src={successResult.lead.assignedMarketing.photoUrl}
                         alt={successResult.lead.assignedMarketing.name}
-                        className="h-11 w-11 shrink-0 rounded-sm border border-slate-300 object-cover"
+                        className="h-11 w-11 shrink-0 rounded-lg border border-slate-200 object-cover"
                       />
                     ) : (
-                      <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-sm bg-[#1E3A8A] font-display text-sm font-bold text-white">
+                      <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-[#1E3A8A] font-display text-sm font-bold text-white">
                         {getInitials(successResult.lead.assignedMarketing.name)}
                       </div>
                     )}
@@ -454,7 +457,7 @@ export function WhatsappLeadModal() {
                       {successResult.lead.vehicleNameSnapshot}
                     </div>
                     {successResult.lead.vehicleCatalogPrice && (
-                      <div className="mt-0.5 font-mono font-bold tabular-nums text-[#EA580C]">
+                      <div className="mt-0.5 font-mono font-semibold tabular-nums text-[#EA580C]">
                         {formatRupiah(successResult.lead.vehicleCatalogPrice)}
                       </div>
                     )}
@@ -471,7 +474,7 @@ export function WhatsappLeadModal() {
                 <button
                   type="button"
                   onClick={handleClose}
-                  className="inline-flex items-center justify-center rounded-sm border border-slate-300 bg-white px-4 py-2.5 text-xs font-semibold uppercase tracking-wider text-[#334155] hover:bg-slate-50"
+                  className="inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-xs font-semibold uppercase tracking-wider text-[#334155] hover:bg-slate-50"
                 >
                   Tutup
                 </button>
@@ -479,7 +482,7 @@ export function WhatsappLeadModal() {
                   href={successResult.lead.whatsappRedirectUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center justify-center gap-1.5 rounded-sm bg-[#15803D] px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-white hover:bg-[#166534]"
+                  className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#15803D] px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-white hover:bg-[#166534]"
                 >
                   <MessageCircle className="h-4 w-4" />
                   <span>Buka WhatsApp Sekarang</span>
@@ -500,10 +503,10 @@ export function WhatsappLeadModal() {
                     onClick={() => handleModeChange('AUTO_ROUND_ROBIN')}
                     disabled={submitting}
                     aria-pressed={assignmentType === 'AUTO_ROUND_ROBIN'}
-                    className={`flex items-start gap-2.5 rounded-sm border p-3 text-left transition-colors ${
+                    className={`flex items-start gap-2.5 rounded-lg border p-3 text-left transition-colors ${
                       assignmentType === 'AUTO_ROUND_ROBIN'
                         ? 'border-[#1E3A8A] bg-blue-50/70'
-                        : 'border-slate-300 bg-white hover:bg-slate-50'
+                        : 'border-slate-200 bg-white hover:bg-slate-50'
                     }`}
                   >
                     <Zap
@@ -528,10 +531,10 @@ export function WhatsappLeadModal() {
                     onClick={() => handleModeChange('MANUAL_SELECTION')}
                     disabled={submitting}
                     aria-pressed={assignmentType === 'MANUAL_SELECTION'}
-                    className={`flex items-start gap-2.5 rounded-sm border p-3 text-left transition-colors ${
+                    className={`flex items-start gap-2.5 rounded-lg border p-3 text-left transition-colors ${
                       assignmentType === 'MANUAL_SELECTION'
                         ? 'border-[#1E3A8A] bg-blue-50/70'
-                        : 'border-slate-300 bg-white hover:bg-slate-50'
+                        : 'border-slate-200 bg-white hover:bg-slate-50'
                     }`}
                   >
                     <Users
@@ -571,7 +574,7 @@ export function WhatsappLeadModal() {
                   </div>
 
                   {marketingsLoading ? (
-                    <div className="flex items-center gap-2 rounded-sm border border-slate-300 bg-[#F8FAFC] p-3.5 text-xs text-slate-600">
+                    <div className="flex items-center gap-2 rounded-lg border border-slate-200 bg-[#F8FAFC] p-3.5 text-xs text-slate-600">
                       <Loader2 className="h-4 w-4 animate-spin text-[#1E3A8A]" />
                       <span>Memuat daftar marketing aktif...</span>
                     </div>
@@ -582,13 +585,13 @@ export function WhatsappLeadModal() {
                       onRetry={() => void fetchMarketings()}
                     />
                   ) : marketings.length === 0 ? (
-                    <div className="rounded-sm border border-amber-300 bg-amber-50 p-3.5 text-xs text-amber-900">
+                    <div className="rounded-lg border border-amber-300 bg-amber-50 p-3.5 text-xs text-amber-900">
                       Saat ini belum ada marketing yang berstatus aktif. Silakan
                       gunakan mode <strong>Hubungi Cepat</strong> atau hubungi
                       WhatsApp resmi showroom.
                     </div>
                   ) : (
-                    <div className="max-h-56 divide-y divide-slate-200 overflow-y-auto rounded-sm border border-slate-300 bg-white">
+                    <div className="max-h-56 divide-y divide-slate-200 overflow-y-auto rounded-lg border border-slate-200 bg-white">
                       {marketings.map((marketing) => {
                         const isSelected = selectedMarketingId === marketing.id;
                         return (
@@ -612,10 +615,10 @@ export function WhatsappLeadModal() {
                               <img
                                 src={marketing.photoUrl}
                                 alt={marketing.name}
-                                className="h-10 w-10 shrink-0 rounded-sm border border-slate-300 object-cover"
+                                className="h-10 w-10 shrink-0 rounded-lg border border-slate-200 object-cover"
                               />
                             ) : (
-                              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-sm bg-[#1E3A8A] font-display text-sm font-bold text-white">
+                              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#1E3A8A] font-display text-sm font-bold text-white">
                                 {getInitials(marketing.name)}
                               </div>
                             )}
@@ -628,7 +631,7 @@ export function WhatsappLeadModal() {
                                 <StatusBadge
                                   status={marketing.status}
                                   label="Aktif"
-                                  sharp
+                                  rounded="md"
                                 />
                               </div>
                               {marketing.bio?.trim() && (
@@ -651,7 +654,7 @@ export function WhatsappLeadModal() {
                 </div>
               )}
 
-              <p className="rounded-sm border border-slate-200 bg-[#F8FAFC] px-3 py-2.5 text-[11px] leading-relaxed text-slate-600">
+              <p className="rounded-lg border border-slate-200 bg-[#F8FAFC] px-3 py-2.5 text-[11px] leading-relaxed text-slate-600">
                 Klik <strong>Lanjut ke WhatsApp</strong> untuk langsung membuka
                 ruang obrolan WhatsApp bersama marketing showroom dengan pesan
                 otomatis berisi referensi unit.
@@ -661,7 +664,7 @@ export function WhatsappLeadModal() {
               {fallbackNotice && (
                 <div
                   role="alert"
-                  className="space-y-3 rounded-sm border border-amber-300 border-l-4 border-l-[#EA580C] bg-amber-50 p-4 text-xs text-amber-950"
+                  className="space-y-3 rounded-xl border border-amber-300 border-l-4 border-l-[#EA580C] bg-amber-50 p-4 text-xs text-amber-950"
                 >
                   <div className="flex items-start gap-2.5">
                     <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[#EA580C]" />
@@ -683,7 +686,7 @@ export function WhatsappLeadModal() {
                         href={fallbackDirectUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1.5 rounded-sm bg-[#15803D] px-3.5 py-2 text-xs font-bold uppercase tracking-wider text-white hover:bg-[#166534]"
+                        className="inline-flex items-center gap-1.5 rounded-lg bg-[#15803D] px-3.5 py-2 text-xs font-bold uppercase tracking-wider text-white hover:bg-[#166534]"
                       >
                         <MessageCircle className="h-3.5 w-3.5" />
                         <span>Chat WhatsApp Resmi Showroom</span>
@@ -695,7 +698,7 @@ export function WhatsappLeadModal() {
                       <button
                         type="button"
                         onClick={() => handleModeChange('AUTO_ROUND_ROBIN')}
-                        className="inline-flex items-center gap-1.5 rounded-sm border border-[#EA580C] bg-white px-3.5 py-2 text-xs font-semibold uppercase tracking-wider text-[#EA580C] hover:bg-orange-50"
+                        className="inline-flex items-center gap-1.5 rounded-lg border border-[#EA580C] bg-white px-3.5 py-2 text-xs font-semibold uppercase tracking-wider text-[#EA580C] hover:bg-orange-50"
                       >
                         <Zap className="h-3.5 w-3.5" />
                         <span>Coba Hubungi Cepat</span>
@@ -719,14 +722,14 @@ export function WhatsappLeadModal() {
                   type="button"
                   onClick={handleClose}
                   disabled={submitting}
-                  className="inline-flex items-center justify-center rounded-sm border border-slate-300 bg-white px-4 py-2.5 text-xs font-semibold uppercase tracking-wider text-[#334155] hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
+                  className="inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-xs font-semibold uppercase tracking-wider text-[#334155] hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   Batal
                 </button>
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="inline-flex items-center justify-center gap-2 rounded-sm bg-[#15803D] px-5 py-2.5 text-xs font-bold uppercase tracking-wider text-white transition-colors hover:bg-[#166534] disabled:cursor-not-allowed disabled:opacity-60"
+                  className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#15803D] px-5 py-2.5 text-xs font-bold uppercase tracking-wider text-white transition-colors hover:bg-[#166534] disabled:cursor-not-allowed disabled:opacity-60"
                 >
                   {submitting ? (
                     <>

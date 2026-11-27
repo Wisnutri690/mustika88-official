@@ -106,10 +106,10 @@ function PublicLayoutShell() {
               <img
                 src={settings.companyLogoUrl}
                 alt={settings.companyName}
-                className="h-10 w-10 shrink-0 rounded-sm border border-slate-300 object-cover"
+                className="h-10 w-10 shrink-0 rounded-lg border border-slate-200 object-cover"
               />
             ) : (
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-sm border border-[#1E3A8A] border-b-2 border-b-[#EA580C] bg-[#1E3A8A] font-display text-lg font-bold tracking-wider text-white">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-[#1E3A8A] border-b-2 border-b-[#EA580C] bg-[#1E3A8A] font-display text-lg font-bold tracking-wider text-white">
                 M88
               </div>
             )}
@@ -151,7 +151,7 @@ function PublicLayoutShell() {
             <button
               type="button"
               onClick={() => openWhatsappLead({ leadSource: 'FLOATING_WA' })}
-              className="inline-flex items-center gap-1.5 rounded-sm bg-[#15803D] px-3.5 py-2 text-xs font-semibold uppercase tracking-wider text-white transition-colors hover:bg-[#166534]"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-[#15803D] px-4 py-2 text-xs font-semibold uppercase tracking-wider text-white transition-colors hover:bg-[#166534]"
             >
               <MessageCircle className="h-3.5 w-3.5" />
               <span>Hubungi Kami</span>
@@ -163,7 +163,7 @@ function PublicLayoutShell() {
             onClick={() => setMobileMenuOpen((prev) => !prev)}
             aria-expanded={mobileMenuOpen}
             aria-label={mobileMenuOpen ? 'Tutup menu navigasi' : 'Buka menu navigasi'}
-            className="inline-flex items-center justify-center rounded-sm border border-slate-300 bg-white p-2 text-[#0F172A] transition-colors hover:bg-slate-100 md:hidden"
+            className="inline-flex items-center justify-center rounded-lg border border-slate-200 bg-white p-2 text-[#0F172A] transition-colors hover:bg-slate-100 md:hidden"
           >
             {mobileMenuOpen ? (
               <X className="h-5 w-5" />
@@ -185,7 +185,7 @@ function PublicLayoutShell() {
             className="fixed inset-0 bg-[#0F172A]/60"
             onClick={() => setMobileMenuOpen(false)}
           />
-          <div className="fixed inset-y-0 right-0 flex w-72 max-w-[85vw] flex-col border-l border-slate-300 bg-white shadow-xl">
+          <div className="fixed inset-y-0 right-0 flex w-72 max-w-[85vw] flex-col border-l border-slate-200 bg-white shadow-xl">
             <div className="flex items-center justify-between border-b border-slate-200 px-5 py-4">
               <div className="min-w-0">
                 <div className="truncate font-display text-lg font-bold uppercase text-[#0F172A]">
@@ -199,7 +199,7 @@ function PublicLayoutShell() {
                 type="button"
                 onClick={() => setMobileMenuOpen(false)}
                 aria-label="Tutup menu"
-                className="rounded-sm border border-slate-200 p-1.5 text-slate-500 hover:bg-slate-100 hover:text-[#0F172A]"
+                className="rounded-lg border border-slate-200 p-1.5 text-slate-500 hover:bg-slate-100 hover:text-[#0F172A]"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -252,7 +252,7 @@ function PublicLayoutShell() {
                   setMobileMenuOpen(false);
                   openWhatsappLead({ leadSource: 'FLOATING_WA' });
                 }}
-                className="inline-flex w-full items-center justify-center gap-2 rounded-sm bg-[#15803D] px-4 py-3 text-xs font-bold uppercase tracking-wider text-white hover:bg-[#166534]"
+                className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[#15803D] px-4 py-3 text-xs font-bold uppercase tracking-wider text-white hover:bg-[#166534]"
               >
                 <MessageCircle className="h-4 w-4" />
                 <span>Konsultasi WhatsApp</span>
@@ -269,10 +269,10 @@ function PublicLayoutShell() {
       <footer className="relative overflow-hidden bg-blueprint-grid text-[#334155]">
         <FleetStripeDivider />
         <BlueprintBackdrop
-          position="bottom-right"
+          variant="heavy"
+          position="right"
           tag="MUSTIKA 88 // DEALER RESMI"
           watermarkText="COMMERCIAL FLEET"
-          variant="tractor-head"
           density="footer"
         />
 
@@ -284,10 +284,10 @@ function PublicLayoutShell() {
                   <img
                     src={settings.companyLogoUrl}
                     alt={settings.companyName}
-                    className="h-10 w-10 shrink-0 rounded-sm border border-slate-300 bg-white object-cover"
+                    className="h-10 w-10 shrink-0 rounded-lg border border-slate-200 bg-white object-cover"
                   />
                 ) : (
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-sm border-b-2 border-[#EA580C] bg-[#1E3A8A] font-display text-lg font-bold tracking-wider text-white">
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border-b-2 border-[#EA580C] bg-[#1E3A8A] font-display text-lg font-bold tracking-wider text-white">
                     M88
                   </div>
                 )}
@@ -313,7 +313,7 @@ function PublicLayoutShell() {
                       href={item.url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 rounded-sm border border-slate-300 bg-white px-2.5 py-1.5 font-mono text-[11px] font-semibold uppercase text-[#1E3A8A] transition-colors hover:border-[#1E3A8A] hover:bg-[#1E3A8A] hover:text-white"
+                      className="inline-flex items-center gap-1 rounded-lg border border-slate-200/80 bg-white px-2.5 py-1.5 font-mono text-[11px] font-semibold uppercase text-[#1E3A8A] shadow-sm transition-colors hover:border-[#1E3A8A] hover:bg-[#1E3A8A] hover:text-white"
                     >
                       <span>{item.label}</span>
                       <ExternalLink className="h-3 w-3" />
@@ -412,7 +412,7 @@ function PublicLayoutShell() {
                 <Clock className="h-3.5 w-3.5 text-[#EA580C]" />
                 <span>Jam Operasional</span>
               </h3>
-              <dl className="mt-4 divide-y divide-slate-300 border-y border-slate-300 bg-white/95 px-3 py-1 text-xs">
+              <dl className="mt-4 divide-y divide-slate-200 rounded-xl border border-slate-200/80 bg-white/95 px-3.5 py-1 text-xs shadow-sm">
                 {OPERATING_DAY_ENTRIES.map((day) => {
                   const hours = settings.operatingHours?.[day.key];
                   return (
@@ -452,7 +452,7 @@ function PublicLayoutShell() {
           aria-label="Konsultasi via WhatsApp"
           className={`${
             isVehicleDetailPage ? 'hidden lg:inline-flex' : 'inline-flex'
-          } fixed bottom-5 right-5 z-30 items-center gap-2 rounded-sm border border-[#14532D] bg-[#15803D] px-4 py-3 text-xs font-bold uppercase tracking-wider text-white shadow-md transition-colors hover:bg-[#166534]`}
+          } fixed bottom-5 right-5 z-30 items-center gap-2 rounded-lg border border-[#14532D] bg-[#15803D] px-4 py-3 text-xs font-bold uppercase tracking-wider text-white shadow-md transition-colors hover:bg-[#166534]`}
         >
           <MessageCircle className="h-4 w-4 shrink-0" />
           <span className="hidden sm:inline">Konsultasi WhatsApp</span>

@@ -262,21 +262,21 @@ export function PublicCatalogPage() {
   return (
     <div className="relative min-h-full overflow-hidden bg-blueprint-grid py-8 sm:py-12">
       <BlueprintBackdrop
-        position="top-right"
+        variant="cargo"
+        position="right"
         tag="MUSTIKA 88 // KATALOG INVENTORI"
         watermarkText="COMMERCIAL FLEET"
-        variant="cargo-box"
       />
       <BlueprintBackdrop
-        position="bottom-left"
+        variant="heavy"
+        position="left"
         tag="MUSTIKA 88 // UNIT TERSEDIA"
         watermarkText="MUSTIKA 88"
-        variant="dump-truck"
       />
 
       <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         {/* Page Header */}
-        <div className="flex flex-col gap-4 border-b border-slate-300 pb-6 sm:flex-row sm:items-end sm:justify-between">
+        <div className="flex flex-col gap-4 border-b border-slate-200 pb-6 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <div className="border-l-4 border-[#EA580C] pl-3">
               <span className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-[#1E3A8A]">
@@ -295,7 +295,7 @@ export function PublicCatalogPage() {
           <button
             type="button"
             onClick={() => openWhatsappLead({ leadSource: 'WEBSITE_CATALOG' })}
-            className="inline-flex shrink-0 items-center justify-center gap-2 self-start rounded-sm bg-[#15803D] px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-white transition-colors hover:bg-[#166534] sm:self-auto"
+            className="inline-flex shrink-0 items-center justify-center gap-2 self-start rounded-lg bg-[#15803D] px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-white shadow-sm transition-colors hover:bg-[#166534] sm:self-auto"
           >
             <MessageCircle className="h-4 w-4" />
             <span>Tanya Rekomendasi Unit</span>
@@ -303,240 +303,240 @@ export function PublicCatalogPage() {
         </div>
 
         {/* Search + Filter Toolbar */}
-        <div className="mt-6 overflow-hidden rounded-md border border-slate-300 bg-white">
+        <div className="mt-6 overflow-hidden rounded-xl border border-slate-200/80 bg-white shadow-sm">
           <div aria-hidden="true" className="flex h-1 w-full">
             <div className="w-3/4 bg-[#1E3A8A]" />
             <div className="w-[12.5%] bg-fleet-stripes" />
             <div className="w-[12.5%] bg-[#EA580C]" />
           </div>
           <div className="p-4 sm:p-5">
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-            <form
-              onSubmit={handleSearchSubmit}
-              className="relative min-w-0 flex-1"
-            >
-              <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-              <input
-                type="search"
-                value={searchInput}
-                onChange={(event) => setSearchInput(event.target.value)}
-                placeholder="Cari merek, model, tahun, atau nama unit..."
-                aria-label="Cari kendaraan"
-                className="w-full rounded-sm border border-slate-300 bg-[#F8FAFC] py-2.5 pl-10 pr-4 text-sm text-[#0F172A] placeholder:text-slate-400 focus:border-[#1E3A8A] focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#1E3A8A]"
-              />
-            </form>
-
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={() => setMobileFilterOpen((prev) => !prev)}
-                aria-expanded={mobileFilterOpen}
-                className="inline-flex flex-1 items-center justify-center gap-2 rounded-sm border border-slate-300 bg-white px-3.5 py-2.5 text-xs font-semibold uppercase tracking-wider text-[#334155] hover:border-[#1E3A8A] md:hidden"
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+              <form
+                onSubmit={handleSearchSubmit}
+                className="relative min-w-0 flex-1"
               >
-                <SlidersHorizontal className="h-4 w-4" />
-                <span>Filter &amp; Urutkan</span>
-                {activeFilterCount > 0 && (
-                  <span className="rounded-sm bg-[#EA580C] px-1.5 py-0.5 font-mono text-[10px] font-bold tabular-nums text-white">
-                    {activeFilterCount}
-                  </span>
-                )}
-              </button>
+                <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                <input
+                  type="search"
+                  value={searchInput}
+                  onChange={(event) => setSearchInput(event.target.value)}
+                  placeholder="Cari merek, model, tahun, atau nama unit..."
+                  aria-label="Cari kendaraan"
+                  className="w-full rounded-lg border border-slate-300 bg-[#F8FAFC] py-2.5 pl-10 pr-4 text-sm text-[#0F172A] placeholder:text-slate-400 focus:border-[#1E3A8A] focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#1E3A8A]"
+                />
+              </form>
 
-              {activeFilterCount > 0 && (
+              <div className="flex items-center gap-2">
                 <button
                   type="button"
-                  onClick={handleResetFilters}
-                  className="inline-flex items-center justify-center gap-1.5 rounded-sm border border-slate-300 bg-white px-3.5 py-2.5 text-xs font-semibold uppercase tracking-wider text-[#334155] hover:border-[#EA580C] hover:text-[#EA580C]"
+                  onClick={() => setMobileFilterOpen((prev) => !prev)}
+                  aria-expanded={mobileFilterOpen}
+                  className="inline-flex flex-1 items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-xs font-semibold uppercase tracking-wider text-[#334155] hover:border-[#1E3A8A] md:hidden"
                 >
-                  <RotateCcw className="h-3.5 w-3.5" />
-                  <span>Reset</span>
+                  <SlidersHorizontal className="h-4 w-4" />
+                  <span>Filter &amp; Urutkan</span>
+                  {activeFilterCount > 0 && (
+                    <span className="rounded-md bg-[#EA580C] px-1.5 py-0.5 font-mono text-[10px] font-semibold tabular-nums text-white">
+                      {activeFilterCount}
+                    </span>
+                  )}
                 </button>
-              )}
-            </div>
-          </div>
 
-          <div
-            className={`mt-4 grid grid-cols-1 gap-3 border-t border-slate-200 pt-4 sm:grid-cols-2 lg:grid-cols-5 ${
-              mobileFilterOpen ? 'grid' : 'hidden md:grid'
-            }`}
-          >
-            <div>
-              <label
-                htmlFor="filter-category"
-                className="mb-1 block font-mono text-[11px] font-semibold uppercase tracking-wider text-[#1E3A8A]"
-              >
-                Kategori
-              </label>
-              <select
-                id="filter-category"
-                value={urlCategory}
-                onChange={(event) =>
-                  updateParams((next) => {
-                    const val = event.target.value;
-                    if (val) next.set('category', val);
-                    else next.delete('category');
-                    next.delete('page');
-                  })
-                }
-                className="w-full rounded-sm border border-slate-300 bg-white px-3 py-2 text-xs font-medium text-[#0F172A] focus:border-[#1E3A8A] focus:outline-none"
-              >
-                <option value="">Semua Kategori</option>
-                {mergedCategories.map((cat) => (
-                  <option key={cat} value={cat}>
-                    {cat}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div>
-              <label
-                htmlFor="filter-condition"
-                className="mb-1 block font-mono text-[11px] font-semibold uppercase tracking-wider text-[#1E3A8A]"
-              >
-                Kondisi
-              </label>
-              <select
-                id="filter-condition"
-                value={urlCondition}
-                onChange={(event) =>
-                  updateParams((next) => {
-                    const val = event.target.value;
-                    if (val) next.set('condition', val);
-                    else next.delete('condition');
-                    next.delete('page');
-                  })
-                }
-                className="w-full rounded-sm border border-slate-300 bg-white px-3 py-2 text-xs font-medium text-[#0F172A] focus:border-[#1E3A8A] focus:outline-none"
-              >
-                <option value="">Semua Kondisi</option>
-                <option value="NEW">Baru (NEW)</option>
-                <option value="USED">Bekas (USED)</option>
-              </select>
-            </div>
-
-            <div>
-              <label
-                htmlFor="filter-status"
-                className="mb-1 block font-mono text-[11px] font-semibold uppercase tracking-wider text-[#1E3A8A]"
-              >
-                Status Unit
-              </label>
-              <select
-                id="filter-status"
-                value={urlStatus}
-                onChange={(event) =>
-                  updateParams((next) => {
-                    const val = event.target.value;
-                    if (val) next.set('status', val);
-                    else next.delete('status');
-                    next.delete('page');
-                  })
-                }
-                className="w-full rounded-sm border border-slate-300 bg-white px-3 py-2 text-xs font-medium text-[#0F172A] focus:border-[#1E3A8A] focus:outline-none"
-              >
-                <option value="">Tersedia &amp; Booking</option>
-                <option value="AVAILABLE">Available (Tersedia)</option>
-                <option value="BOOKING">Booking</option>
-              </select>
-            </div>
-
-            <div>
-              <label
-                htmlFor="filter-sort"
-                className="mb-1 block font-mono text-[11px] font-semibold uppercase tracking-wider text-[#1E3A8A]"
-              >
-                Urutkan
-              </label>
-              <select
-                id="filter-sort"
-                value={urlSort}
-                onChange={(event) =>
-                  updateParams((next) => {
-                    const val = event.target.value;
-                    if (val && val !== 'newest') next.set('sort', val);
-                    else next.delete('sort');
-                    next.delete('page');
-                  })
-                }
-                className="w-full rounded-sm border border-slate-300 bg-white px-3 py-2 text-xs font-medium text-[#0F172A] focus:border-[#1E3A8A] focus:outline-none"
-              >
-                <option value="newest">Terbaru Ditambahkan</option>
-                <option value="price_asc">Harga Terendah</option>
-                <option value="price_desc">Harga Tertinggi</option>
-              </select>
-            </div>
-
-            <div className="flex items-end">
-              <button
-                type="button"
-                aria-pressed={urlFeatured}
-                onClick={() =>
-                  updateParams((next) => {
-                    if (!urlFeatured) next.set('featured', 'true');
-                    else next.delete('featured');
-                    next.delete('page');
-                  })
-                }
-                className={`inline-flex w-full items-center justify-center gap-1.5 rounded-sm border px-3 py-2 text-xs font-bold uppercase tracking-wider transition-colors ${
-                  urlFeatured
-                    ? 'border-[#EA580C] bg-[#EA580C] text-white'
-                    : 'border-slate-300 bg-white text-[#334155] hover:border-[#EA580C] hover:text-[#EA580C]'
-                }`}
-              >
-                <Tag className="h-3.5 w-3.5" />
-                <span>Unit Unggulan</span>
-              </button>
-            </div>
-          </div>
-
-          {mergedCategories.length > 0 && (
-            <div className="mt-4 flex flex-wrap items-center gap-1.5 border-t border-slate-200 pt-3">
-              <span className="mr-1 inline-flex items-center gap-1 font-mono text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-                <Filter className="h-3 w-3 text-[#1E3A8A]" />
-                Kategori:
-              </span>
-              <button
-                type="button"
-                onClick={() =>
-                  updateParams((next) => {
-                    next.delete('category');
-                    next.delete('page');
-                  })
-                }
-                className={`rounded-sm border px-2.5 py-1 font-mono text-[11px] font-semibold uppercase transition-colors ${
-                  urlCategory === ''
-                    ? 'border-[#1E3A8A] bg-[#1E3A8A] text-white'
-                    : 'border-slate-300 bg-[#F8FAFC] text-[#334155] hover:border-[#1E3A8A]'
-                }`}
-              >
-                Semua
-              </button>
-              {mergedCategories.map((cat) => {
-                const active = urlCategory === cat;
-                return (
+                {activeFilterCount > 0 && (
                   <button
-                    key={cat}
                     type="button"
-                    onClick={() =>
-                      updateParams((next) => {
-                        if (active) next.delete('category');
-                        else next.set('category', cat);
-                        next.delete('page');
-                      })
-                    }
-                    className={`rounded-sm border px-2.5 py-1 font-mono text-[11px] font-semibold uppercase transition-colors ${
-                      active
-                        ? 'border-[#EA580C] bg-[#EA580C] text-white'
-                        : 'border-slate-300 bg-[#F8FAFC] text-[#334155] hover:border-[#1E3A8A]'
-                    }`}
+                    onClick={handleResetFilters}
+                    className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-xs font-semibold uppercase tracking-wider text-[#334155] hover:border-[#EA580C] hover:text-[#EA580C]"
                   >
-                    {cat}
+                    <RotateCcw className="h-3.5 w-3.5" />
+                    <span>Reset</span>
                   </button>
-                );
-              })}
+                )}
+              </div>
             </div>
-          )}
+
+            <div
+              className={`mt-4 grid grid-cols-1 gap-3 border-t border-slate-200 pt-4 sm:grid-cols-2 lg:grid-cols-5 ${
+                mobileFilterOpen ? 'grid' : 'hidden md:grid'
+              }`}
+            >
+              <div>
+                <label
+                  htmlFor="filter-category"
+                  className="mb-1 block font-mono text-[11px] font-semibold uppercase tracking-wider text-[#1E3A8A]"
+                >
+                  Kategori
+                </label>
+                <select
+                  id="filter-category"
+                  value={urlCategory}
+                  onChange={(event) =>
+                    updateParams((next) => {
+                      const val = event.target.value;
+                      if (val) next.set('category', val);
+                      else next.delete('category');
+                      next.delete('page');
+                    })
+                  }
+                  className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-medium text-[#0F172A] focus:border-[#1E3A8A] focus:outline-none"
+                >
+                  <option value="">Semua Kategori</option>
+                  {mergedCategories.map((cat) => (
+                    <option key={cat} value={cat}>
+                      {cat}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div>
+                <label
+                  htmlFor="filter-condition"
+                  className="mb-1 block font-mono text-[11px] font-semibold uppercase tracking-wider text-[#1E3A8A]"
+                >
+                  Kondisi
+                </label>
+                <select
+                  id="filter-condition"
+                  value={urlCondition}
+                  onChange={(event) =>
+                    updateParams((next) => {
+                      const val = event.target.value;
+                      if (val) next.set('condition', val);
+                      else next.delete('condition');
+                      next.delete('page');
+                    })
+                  }
+                  className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-medium text-[#0F172A] focus:border-[#1E3A8A] focus:outline-none"
+                >
+                  <option value="">Semua Kondisi</option>
+                  <option value="NEW">Baru (NEW)</option>
+                  <option value="USED">Bekas (USED)</option>
+                </select>
+              </div>
+
+              <div>
+                <label
+                  htmlFor="filter-status"
+                  className="mb-1 block font-mono text-[11px] font-semibold uppercase tracking-wider text-[#1E3A8A]"
+                >
+                  Status Unit
+                </label>
+                <select
+                  id="filter-status"
+                  value={urlStatus}
+                  onChange={(event) =>
+                    updateParams((next) => {
+                      const val = event.target.value;
+                      if (val) next.set('status', val);
+                      else next.delete('status');
+                      next.delete('page');
+                    })
+                  }
+                  className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-medium text-[#0F172A] focus:border-[#1E3A8A] focus:outline-none"
+                >
+                  <option value="">Tersedia &amp; Booking</option>
+                  <option value="AVAILABLE">Available (Tersedia)</option>
+                  <option value="BOOKING">Booking</option>
+                </select>
+              </div>
+
+              <div>
+                <label
+                  htmlFor="filter-sort"
+                  className="mb-1 block font-mono text-[11px] font-semibold uppercase tracking-wider text-[#1E3A8A]"
+                >
+                  Urutkan
+                </label>
+                <select
+                  id="filter-sort"
+                  value={urlSort}
+                  onChange={(event) =>
+                    updateParams((next) => {
+                      const val = event.target.value;
+                      if (val && val !== 'newest') next.set('sort', val);
+                      else next.delete('sort');
+                      next.delete('page');
+                    })
+                  }
+                  className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-medium text-[#0F172A] focus:border-[#1E3A8A] focus:outline-none"
+                >
+                  <option value="newest">Terbaru Ditambahkan</option>
+                  <option value="price_asc">Harga Terendah</option>
+                  <option value="price_desc">Harga Tertinggi</option>
+                </select>
+              </div>
+
+              <div className="flex items-end">
+                <button
+                  type="button"
+                  aria-pressed={urlFeatured}
+                  onClick={() =>
+                    updateParams((next) => {
+                      if (!urlFeatured) next.set('featured', 'true');
+                      else next.delete('featured');
+                      next.delete('page');
+                    })
+                  }
+                  className={`inline-flex w-full items-center justify-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-bold uppercase tracking-wider transition-colors ${
+                    urlFeatured
+                      ? 'border-[#EA580C] bg-[#EA580C] text-white'
+                      : 'border-slate-300 bg-white text-[#334155] hover:border-[#EA580C] hover:text-[#EA580C]'
+                  }`}
+                >
+                  <Tag className="h-3.5 w-3.5" />
+                  <span>Unit Unggulan</span>
+                </button>
+              </div>
+            </div>
+
+            {mergedCategories.length > 0 && (
+              <div className="mt-4 flex flex-wrap items-center gap-1.5 border-t border-slate-200 pt-3">
+                <span className="mr-1 inline-flex items-center gap-1 font-mono text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                  <Filter className="h-3 w-3 text-[#1E3A8A]" />
+                  Kategori:
+                </span>
+                <button
+                  type="button"
+                  onClick={() =>
+                    updateParams((next) => {
+                      next.delete('category');
+                      next.delete('page');
+                    })
+                  }
+                  className={`rounded-lg border px-3 py-1 font-mono text-[11px] font-semibold uppercase transition-colors ${
+                    urlCategory === ''
+                      ? 'border-[#1E3A8A] bg-[#1E3A8A] text-white'
+                      : 'border-slate-300 bg-[#F8FAFC] text-[#334155] hover:border-[#1E3A8A]'
+                  }`}
+                >
+                  Semua
+                </button>
+                {mergedCategories.map((cat) => {
+                  const active = urlCategory === cat;
+                  return (
+                    <button
+                      key={cat}
+                      type="button"
+                      onClick={() =>
+                        updateParams((next) => {
+                          if (active) next.delete('category');
+                          else next.set('category', cat);
+                          next.delete('page');
+                        })
+                      }
+                      className={`rounded-lg border px-3 py-1 font-mono text-[11px] font-semibold uppercase transition-colors ${
+                        active
+                          ? 'border-[#EA580C] bg-[#EA580C] text-white'
+                          : 'border-slate-300 bg-[#F8FAFC] text-[#334155] hover:border-[#1E3A8A]'
+                      }`}
+                    >
+                      {cat}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
           </div>
         </div>
 
@@ -573,7 +573,7 @@ export function PublicCatalogPage() {
                   <button
                     type="button"
                     onClick={handleResetFilters}
-                    className="inline-flex items-center gap-1.5 rounded-sm bg-[#1E3A8A] px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-white hover:bg-[#1D4ED8]"
+                    className="inline-flex items-center gap-1.5 rounded-lg bg-[#1E3A8A] px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-white hover:bg-[#1D4ED8]"
                   >
                     <RotateCcw className="h-3.5 w-3.5" />
                     <span>Reset Semua Filter</span>
@@ -584,7 +584,7 @@ export function PublicCatalogPage() {
                     onClick={() =>
                       openWhatsappLead({ leadSource: 'WEBSITE_CATALOG' })
                     }
-                    className="inline-flex items-center gap-1.5 rounded-sm bg-[#15803D] px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-white hover:bg-[#166534]"
+                    className="inline-flex items-center gap-1.5 rounded-lg bg-[#15803D] px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-white hover:bg-[#166534]"
                   >
                     <MessageCircle className="h-3.5 w-3.5" />
                     <span>Tanya Ketersediaan Stok</span>
