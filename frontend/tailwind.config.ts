@@ -5,9 +5,16 @@ const config: Config = {
   theme: {
     extend: {
       fontFamily: {
-        display: ['"Chakra Petch"', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+        display: ['"Space Grotesk"', 'ui-sans-serif', 'system-ui', 'sans-serif'],
         sans: ['"Plus Jakarta Sans"', 'ui-sans-serif', 'system-ui', 'sans-serif'],
         mono: ['"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+      },
+      letterSpacing: {
+        editorial: '-0.03em',
+      },
+      lineHeight: {
+        'editorial-tight': '0.96',
+        editorial: '1.02',
       },
       colors: {
         brand: {

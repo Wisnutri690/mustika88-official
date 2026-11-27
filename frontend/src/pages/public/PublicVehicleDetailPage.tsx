@@ -281,7 +281,7 @@ export function PublicVehicleDetailPage() {
         {/* Breadcrumb */}
         <nav
           aria-label="Breadcrumb"
-          className="mb-6 flex flex-wrap items-center gap-1.5 font-mono text-xs text-slate-500"
+          className="mb-6 flex flex-wrap items-center gap-1.5 border-b border-slate-900/10 pb-4 font-mono text-xs text-slate-500"
         >
           <Link to="/" className="hover:text-[#1E3A8A]">
             Beranda
@@ -301,14 +301,14 @@ export function PublicVehicleDetailPage() {
           <div className="min-w-0 space-y-6 lg:col-span-7">
             <RevealOnScroll
               initialVisible
-              className="overflow-hidden rounded-xl border border-slate-200/80 bg-white shadow-sm transition-all duration-200 hover:shadow-md"
+              className="overflow-hidden rounded-xl border border-slate-900/15 bg-white shadow-sm transition-all duration-200 hover:shadow-md"
             >
               <div aria-hidden="true" className="flex h-1 w-full">
                 <div className="w-[72%] bg-[#1E3A8A]" />
                 <div className="w-[14%] bg-fleet-stripes" />
                 <div className="w-[14%] bg-[#EA580C]" />
               </div>
-              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200/80 bg-[#F8FAFC] px-4 py-3 sm:px-5">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-900/10 bg-[#F8FAFC] px-4 py-3 sm:px-5">
                 <div className="flex items-center gap-2">
                   <button
                     type="button"
@@ -316,7 +316,7 @@ export function PublicVehicleDetailPage() {
                     className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 font-mono text-xs font-semibold uppercase tracking-wider transition-colors ${
                       activeMediaTab === 'photos'
                         ? 'border-[#1E3A8A] bg-[#1E3A8A] text-white'
-                        : 'border-slate-300 bg-white text-[#334155] hover:border-[#1E3A8A]'
+                        : 'border-slate-900/15 bg-white text-[#334155] hover:border-[#1E3A8A]'
                     }`}
                   >
                     <ImageIcon className="h-3.5 w-3.5" />
@@ -331,7 +331,7 @@ export function PublicVehicleDetailPage() {
                     className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 font-mono text-xs font-semibold uppercase tracking-wider transition-colors ${
                       activeMediaTab === 'videos'
                         ? 'border-[#1E3A8A] bg-[#1E3A8A] text-white'
-                        : 'border-slate-300 bg-white text-[#334155] hover:border-[#1E3A8A]'
+                        : 'border-slate-900/15 bg-white text-[#334155] hover:border-[#1E3A8A]'
                     }`}
                   >
                     <PlayCircle className="h-3.5 w-3.5" />
@@ -352,7 +352,7 @@ export function PublicVehicleDetailPage() {
 
               {activeMediaTab === 'photos' ? (
                 <div className="p-4 sm:p-5">
-                  <div className="aspect-[16/10] overflow-hidden rounded-lg border border-slate-200/80 bg-slate-100">
+                  <div className="aspect-[16/10] overflow-hidden rounded-lg border border-slate-900/10 bg-slate-100">
                     {activePhoto ? (
                       <img
                         src={activePhoto.url}
@@ -382,7 +382,7 @@ export function PublicVehicleDetailPage() {
                             className={`aspect-[4/3] overflow-hidden rounded-lg border-2 transition-all ${
                               selected
                                 ? 'border-[#EA580C]'
-                                : 'border-slate-200 opacity-75 hover:border-[#1E3A8A] hover:opacity-100'
+                                : 'border-slate-900/10 opacity-75 hover:border-[#1E3A8A] hover:opacity-100'
                             }`}
                           >
                             <img
@@ -411,7 +411,7 @@ export function PublicVehicleDetailPage() {
                     </div>
                   ) : (
                     <>
-                      <div className="aspect-video overflow-hidden rounded-lg border border-slate-200 bg-[#0F172A]">
+                      <div className="aspect-video overflow-hidden rounded-lg border border-slate-900/15 bg-[#0F172A]">
                         {activeVideoEmbedUrl ? (
                           <iframe
                             title={`Video ${vehicle.name}`}
@@ -455,7 +455,7 @@ export function PublicVehicleDetailPage() {
                               className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-2 font-mono text-xs font-semibold ${
                                 index === selectedVideoIndex
                                   ? 'border-[#EA580C] bg-orange-50 text-[#EA580C]'
-                                  : 'border-slate-300 bg-white text-[#334155] hover:border-[#1E3A8A]'
+                                  : 'border-slate-900/15 bg-white text-[#334155] hover:border-[#1E3A8A]'
                               }`}
                             >
                               <PlayCircle className="h-3.5 w-3.5" />
@@ -470,30 +470,35 @@ export function PublicVehicleDetailPage() {
               )}
             </RevealOnScroll>
 
-            {/* Technical Spec Table (Border Grid, zero card soup) */}
+            {/* Technical Spec Table (Swiss Hairline Grid + Kinetic Scale Header) */}
             <RevealOnScroll>
-              <section className="overflow-hidden rounded-xl border border-slate-200/80 bg-white shadow-sm transition-all duration-200 hover:shadow-md">
+              <section className="overflow-hidden rounded-xl border border-slate-900/15 bg-white shadow-sm transition-all duration-200 hover:shadow-md">
                 <div aria-hidden="true" className="flex h-1 w-full">
                   <div className="w-[72%] bg-[#1E3A8A]" />
                   <div className="w-[14%] bg-fleet-stripes" />
                   <div className="w-[14%] bg-[#EA580C]" />
                 </div>
-                <div className="border-b border-slate-200/80 bg-[#F8FAFC] px-5 py-3.5">
-                  <div className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#1E3A8A]">
-                    Lembar Teknis
+                <div className="border-b border-slate-900/10 bg-[#F8FAFC] px-5 py-4">
+                  <div className="font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-[#EA580C] tabular-nums">
+                    01 / LEMBAR TEKNIS
                   </div>
-                  <h2 className="mt-0.5 font-display text-xl font-bold uppercase tracking-tight text-[#0F172A]">
-                    Spesifikasi Utama Kendaraan
+                  <h2 className="mt-1.5 text-[#0F172A]">
+                    <span className="block font-sans text-xs font-medium tracking-normal text-slate-500 sm:text-sm">
+                      Rincian parameter mesin &amp; bodi —
+                    </span>
+                    <span className="font-editorial mt-1 block text-2xl font-bold sm:text-3xl">
+                      Spesifikasi <span className="text-[#1E3A8A]">Utama</span>
+                    </span>
                   </h2>
                 </div>
 
-                <dl className="grid grid-cols-1 border-t border-slate-200/80 sm:grid-cols-2 lg:grid-cols-3">
+                <dl className="grid grid-cols-1 border-t border-slate-900/10 sm:grid-cols-2 lg:grid-cols-3">
                   {coreSpecs.map((spec) => (
                     <div
                       key={spec.label}
-                      className="min-w-0 border-b border-r border-slate-200/80 p-4"
+                      className="min-w-0 border-b border-r border-slate-900/10 p-4"
                     >
-                      <dt className="font-mono text-[10px] font-semibold uppercase tracking-wider text-slate-500">
+                      <dt className="font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-500">
                         {spec.label}
                       </dt>
                       <dd
@@ -508,11 +513,11 @@ export function PublicVehicleDetailPage() {
                 </dl>
 
                 {specificationEntries.length > 0 && (
-                  <div className="border-t border-slate-200/80 p-5">
-                    <h3 className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#1E3A8A]">
+                  <div className="border-t border-slate-900/10 p-5">
+                    <h3 className="font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-[#1E3A8A]">
                       Detail Spesifikasi Tambahan
                     </h3>
-                    <dl className="mt-3 divide-y divide-slate-200 overflow-hidden rounded-lg border border-slate-200">
+                    <dl className="mt-3 divide-y divide-slate-900/10 overflow-hidden rounded-lg border border-slate-900/10">
                       {specificationEntries.map(([key, value]) => (
                         <div
                           key={key}
@@ -534,19 +539,24 @@ export function PublicVehicleDetailPage() {
 
             {/* Vehicle Description */}
             <RevealOnScroll>
-              <section className="overflow-hidden rounded-xl border border-slate-200/80 border-t-[3px] border-t-[#1E3A8A] bg-white p-5 shadow-sm transition-all duration-200 hover:shadow-md sm:p-6">
-                <div className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#1E3A8A]">
-                  Catatan Showroom
+              <section className="overflow-hidden rounded-xl border border-slate-900/15 border-t-[3px] border-t-[#1E3A8A] bg-white p-5 shadow-sm transition-all duration-200 hover:shadow-md sm:p-6">
+                <div className="font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-[#EA580C] tabular-nums">
+                  02 / CATATAN SHOWROOM
                 </div>
-                <h2 className="mt-0.5 font-display text-xl font-bold uppercase tracking-tight text-[#0F172A]">
-                  Deskripsi &amp; Kondisi Unit
+                <h2 className="mt-1.5 text-[#0F172A]">
+                  <span className="block font-sans text-xs font-medium tracking-normal text-slate-500 sm:text-sm">
+                    Laporan kelengkapan &amp; inspeksi —
+                  </span>
+                  <span className="font-editorial mt-1 block text-2xl font-bold sm:text-3xl">
+                    Kondisi <span className="text-[#EA580C]">Unit</span>
+                  </span>
                 </h2>
                 {vehicle.description?.trim() ? (
-                  <p className="mt-3 whitespace-pre-line text-sm leading-relaxed text-[#334155]">
+                  <p className="mt-4 border-t border-slate-900/10 pt-4 whitespace-pre-line text-sm leading-relaxed text-[#334155]">
                     {vehicle.description}
                   </p>
                 ) : (
-                  <p className="mt-3 text-sm text-slate-500">
+                  <p className="mt-4 border-t border-slate-900/10 pt-4 text-sm leading-relaxed text-slate-500">
                     Unit {vehicle.name} siap ditinjau langsung di showroom{' '}
                     {settings.companyName}. Hubungi tim marketing kami untuk informasi
                     kelengkapan surat, riwayat unit, dan penawaran terbaik.
@@ -558,15 +568,15 @@ export function PublicVehicleDetailPage() {
 
           {/* Right Column: Price Summary & Consultation Sheet */}
           <div className="min-w-0 space-y-5 lg:col-span-5">
-            <div className="overflow-hidden rounded-xl border border-slate-200/80 bg-white shadow-sm transition-all duration-200 hover:shadow-md lg:sticky lg:top-24">
-              <div aria-hidden="true" className="flex h-1.5 w-full">
+            <div className="overflow-hidden rounded-xl border border-slate-900/15 bg-white shadow-sm transition-all duration-200 hover:shadow-md lg:sticky lg:top-24">
+              <div aria-hidden="true" className="flex h-1 w-full">
                 <div className="w-[65%] bg-[#1E3A8A]" />
                 <div className="w-[20%] bg-fleet-stripes" />
                 <div className="w-[15%] bg-[#EA580C]" />
               </div>
               <RevealOnScroll initialVisible delayMs={80}>
                 <div className="p-5 sm:p-6">
-                  <div className="flex flex-wrap items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-2 border-b border-slate-900/10 pb-4">
                     <StatusBadge status={vehicle.status} size="md" rounded="md" />
                     <StatusBadge
                       status={vehicle.condition}
@@ -581,16 +591,16 @@ export function PublicVehicleDetailPage() {
                     )}
                   </div>
 
-                  <h1 className="mt-4 font-display text-3xl font-bold uppercase leading-tight tracking-tight text-[#0F172A]">
-                    {vehicle.name}
-                  </h1>
-                  <p className="mt-1 font-mono text-xs font-medium uppercase tracking-wider tabular-nums text-slate-500">
-                    {vehicle.brand} • {vehicle.model} • {vehicle.year} •{' '}
+                  <p className="mt-4 font-mono text-xs font-semibold uppercase tracking-[0.14em] tabular-nums text-[#1E3A8A]">
+                    {vehicle.brand} / {vehicle.model} / {vehicle.year} /{' '}
                     {vehicle.category}
                   </p>
+                  <h1 className="font-editorial mt-2 text-3xl font-bold text-[#0F172A] sm:text-4xl">
+                    {vehicle.name}
+                  </h1>
 
-                  <div className="mt-5 rounded-lg border border-slate-200 border-l-4 border-l-[#EA580C] bg-[#F8FAFC] p-4">
-                    <div className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#1E3A8A]">
+                  <div className="mt-5 rounded-xl border border-slate-900/10 border-l-4 border-l-[#EA580C] bg-[#F8FAFC] p-4">
+                    <div className="font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-[#1E3A8A]">
                       Harga Katalog Showroom
                     </div>
                     <div className="mt-1 font-mono text-2xl font-semibold tabular-nums tracking-tight text-[#0F172A] sm:text-3xl">
@@ -603,7 +613,7 @@ export function PublicVehicleDetailPage() {
                   </div>
 
                   {vehicle.status === 'BOOKING' && (
-                    <div className="mt-4 rounded-lg border border-amber-300 border-l-4 border-l-amber-600 bg-amber-50 px-4 py-3 text-xs leading-relaxed text-amber-950">
+                    <div className="mt-4 rounded-xl border border-amber-300 border-l-4 border-l-amber-600 bg-amber-50 px-4 py-3 text-xs leading-relaxed text-amber-950">
                       Unit ini berstatus <strong>BOOKING</strong>. Anda tetap dapat
                       menghubungi tim marketing kami untuk informasi status antrean atau
                       alternatif unit serupa yang tersedia.
@@ -638,14 +648,14 @@ export function PublicVehicleDetailPage() {
                     </Link>
                   </div>
 
-                  <div className="mt-6 border-t border-slate-200 pt-5">
-                    <div className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#1E3A8A]">
+                  <div className="mt-6 border-t border-slate-900/10 pt-5">
+                    <div className="font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-[#1E3A8A]">
                       Lokasi Showroom
                     </div>
                     <div className="mt-3 flex items-start gap-2.5 text-xs text-slate-600">
                       <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#EA580C]" />
                       <div>
-                        <div className="font-display font-bold uppercase tracking-tight text-[#0F172A]">
+                        <div className="font-editorial text-sm font-bold text-[#0F172A]">
                           {settings.companyName}
                         </div>
                         <p className="mt-0.5 leading-relaxed">
@@ -673,10 +683,10 @@ export function PublicVehicleDetailPage() {
       </div>
 
       {/* Mobile Sticky Bottom Unit CTA */}
-      <div className="fixed inset-x-0 bottom-0 z-20 border-t-2 border-[#1E3A8A] bg-white px-4 py-3 shadow-lg lg:hidden">
+      <div className="fixed inset-x-0 bottom-0 z-20 border-t border-slate-900/15 bg-white px-4 py-3 shadow-lg lg:hidden">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-3">
           <div className="min-w-0">
-            <div className="truncate font-display text-xs font-bold uppercase tracking-tight text-slate-600">
+            <div className="font-editorial truncate text-xs font-bold text-slate-600">
               {vehicle.name}
             </div>
             <div className="truncate font-mono text-sm font-semibold tabular-nums text-[#0F172A]">

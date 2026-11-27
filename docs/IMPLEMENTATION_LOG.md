@@ -429,3 +429,20 @@
   - Menambahkan utilitas `.scrollbar-none`, memperluas padding vertikal antar-section pada tampilan mobile, serta mengubah daftar **Unit Pilihan Showroom**, **Prosedur & Transparansi (Standar Layanan)**, dan **Tim Marketing Showroom** menjadi slider geser horizontal (`snap-x snap-mandatory`) pada layar `< 768px` sambil mempertahankan grid desktop.
 - **Validasi:**
   - `npm.cmd --prefix frontend run typecheck` (`tsc --noEmit`, exit code `0`) dan `npm.cmd --prefix frontend run build` (`vite v6.4.6`, `1708 modules transformed`, `dist/index.html 0.88 kB`, `dist/assets/index-Bb8uj5iT.css 48.15 kB`, `dist/assets/index-D9IJ9Oya.js 519.30 kB`, exit code `0`).
+
+---
+
+## Desain Editorial Grotesk (Swiss Grid + Kinetic Scale Typography) (`style/automotive-visual-upgrade`)
+
+**Tanggal:** 2026-11-27  
+**Branch:** `style/automotive-visual-upgrade` *(lanjutan dari commit `690b7f4`)*  
+**Status:** Selesai & Tervalidasi (`typecheck` & `build` frontend lulus; `backend/`, `schema.prisma`, `package.json`, `vite.config.ts`, dan `/admin/*` tidak berubah).
+
+- **Tipografi Editorial Grotesk & Kinetic Scale ([index.html](file:///c:/Mustika88-Marketing-Center/frontend/index.html), [tailwind.config.ts](file:///c:/Mustika88-Marketing-Center/frontend/tailwind.config.ts), [index.css](file:///c:/Mustika88-Marketing-Center/frontend/src/index.css)):**
+  - Memuat Google Fonts **`Space Grotesk`** (`500, 600, 700`), **`Plus Jakarta Sans`** (`400, 500, 600, 700`), dan **`JetBrains Mono`** (`500, 600`), serta memetakan `font-display` ke `'Space Grotesk'` dengan `.font-editorial` (`tracking -0.03em`, `line-height 1.02`) dan `tabular-nums`.
+  - Menerapkan kontras skala kata (*kinetic scale*) antara baris konteks pengantar berukuran normal dan kata kunci display besar `Space Grotesk` beraksen `#1E3A8A` / `#EA580C` pada Hero & header seksi.
+- **Struktur Editorial Swiss Grid & Kartu Unit Bersih ([PublicLayout.tsx](file:///c:/Mustika88-Marketing-Center/frontend/src/layouts/PublicLayout.tsx), [HomePage.tsx](file:///c:/Mustika88-Marketing-Center/frontend/src/pages/public/HomePage.tsx), [PublicCatalogPage.tsx](file:///c:/Mustika88-Marketing-Center/frontend/src/pages/public/PublicCatalogPage.tsx), [PublicVehicleDetailPage.tsx](file:///c:/Mustika88-Marketing-Center/frontend/src/pages/public/PublicVehicleDetailPage.tsx), [PublicVehicleCard.tsx](file:///c:/Mustika88-Marketing-Center/frontend/src/components/public/PublicVehicleCard.tsx), [BlueprintBackdrop.tsx](file:///c:/Mustika88-Marketing-Center/frontend/src/components/public/BlueprintBackdrop.tsx)):**
+  - Menambahkan garis hairline editorial, penanda seksi `01 / STOK TERSEDIA`..`05 / LOKASI SHOWROOM`, serta header asimetris 12-kolom dengan mempertahankan latar foto truk asli transparan (`hero-truck.jpg`, `fleet-cargo.jpg`, `fleet-heavy.jpg`), routing WA Admin hanya di header, `RevealOnScroll`, dan horizontal swipe slider mobile.
+  - Memperbarui [PublicVehicleCard.tsx](file:///c:/Mustika88-Marketing-Center/frontend/src/components/public/PublicVehicleCard.tsx) sehingga foto unit bersih tanpa badge menumpuk di atas foto, disertai judul `Space Grotesk`, kisi hairline spesifikasi, dan blok harga `JetBrains Mono` (`tabular-nums`).
+- **Validasi:**
+  - `npm.cmd --prefix frontend run typecheck` (`tsc --noEmit`, exit code `0`) dan `npm.cmd --prefix frontend run build` (`vite v6.4.6`, `1708 modules transformed`, `dist/index.html 0.88 kB`, `dist/assets/index-CNKO-DIz.css 48.96 kB`, `dist/assets/index-D5YniCUh.js 525.08 kB`, exit code `0`).

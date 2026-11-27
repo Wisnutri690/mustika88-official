@@ -10,6 +10,18 @@
   }
 }
 
+@layer components {
+  .font-editorial {
+    font-family: 'Space Grotesk', ui-sans-serif, system-ui, sans-serif;
+    letter-spacing: -0.03em;
+    line-height: 1.02;
+  }
+
+  .swiss-hairline {
+    border-color: rgba(15, 23, 42, 0.14);
+  }
+}
+
 .bg-blueprint-grid {
   background-color: #f8fafc;
   background-image: linear-gradient(

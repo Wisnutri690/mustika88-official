@@ -276,32 +276,37 @@ export function PublicCatalogPage() {
       />
 
       <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        {/* Page Header */}
+        {/* Page Header (Swiss Grid + Kinetic Scale) */}
         <RevealOnScroll initialVisible>
-          <div className="flex flex-col gap-4 border-b border-slate-200 pb-6 sm:flex-row sm:items-end sm:justify-between">
-            <div>
-              <div className="border-l-4 border-[#EA580C] pl-3">
-                <span className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-[#1E3A8A]">
-                  Showroom Inventory Ledger
-                </span>
+          <div className="grid grid-cols-1 gap-5 border-b border-slate-900/15 pb-6 lg:grid-cols-12 lg:items-end">
+            <div className="min-w-0 lg:col-span-7">
+              <div className="font-mono text-xs font-semibold uppercase tracking-[0.18em] text-[#EA580C] tabular-nums">
+                01 / KATALOG INVENTORI RESMI
               </div>
-              <h1 className="mt-2 font-display text-3xl font-bold uppercase tracking-tight text-[#0F172A] sm:text-4xl">
-                Katalog Kendaraan
+              <h1 className="mt-2 text-[#0F172A]">
+                <span className="block font-sans text-sm font-medium tracking-normal text-[#334155] sm:text-base">
+                  Telusuri unit tersedia &amp; status booking —
+                </span>
+                <span className="mt-1.5 block font-display text-4xl font-bold tracking-[-0.03em] leading-[0.95] sm:text-6xl lg:text-[64px]">
+                  Katalog <span className="text-[#1E3A8A]">Kendaraan</span>
+                </span>
               </h1>
-              <p className="mt-1 text-sm text-[#334155]">
-                Cari unit kendaraan baru maupun bekas berdasarkan kategori, kondisi,
-                status ketersediaan, dan urutan harga.
-              </p>
             </div>
 
-            <button
-              type="button"
-              onClick={() => openWhatsappLead({ leadSource: 'WEBSITE_CATALOG' })}
-              className="inline-flex shrink-0 items-center justify-center gap-2 self-start rounded-lg bg-[#15803D] px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-white shadow-sm transition-colors hover:bg-[#166534] sm:self-auto"
-            >
-              <MessageCircle className="h-4 w-4" />
-              <span>Tanya Rekomendasi Unit</span>
-            </button>
+            <div className="flex flex-col items-start gap-3.5 lg:col-span-5 lg:items-end lg:text-right">
+              <p className="max-w-md text-sm leading-relaxed text-[#334155]">
+                Cari unit kendaraan baru maupun bekas berdasarkan kategori, kondisi,
+                status ketersediaan, dan urutan harga katalog.
+              </p>
+              <button
+                type="button"
+                onClick={() => openWhatsappLead({ leadSource: 'WEBSITE_CATALOG' })}
+                className="inline-flex shrink-0 items-center justify-center gap-2 rounded-lg bg-[#15803D] px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-white shadow-sm transition-colors hover:bg-[#166534]"
+              >
+                <MessageCircle className="h-4 w-4" />
+                <span>Tanya Rekomendasi Unit</span>
+              </button>
+            </div>
           </div>
         </RevealOnScroll>
 
@@ -309,7 +314,7 @@ export function PublicCatalogPage() {
         <RevealOnScroll
           initialVisible
           delayMs={70}
-          className="mt-7 overflow-hidden rounded-xl border border-slate-200/80 bg-white shadow-sm"
+          className="mt-7 overflow-hidden rounded-xl border border-slate-900/15 bg-white shadow-sm"
         >
           <div aria-hidden="true" className="flex h-1 w-full">
             <div className="w-3/4 bg-[#1E3A8A]" />
@@ -329,7 +334,7 @@ export function PublicCatalogPage() {
                   onChange={(event) => setSearchInput(event.target.value)}
                   placeholder="Cari merek, model, tahun, atau nama unit..."
                   aria-label="Cari kendaraan"
-                  className="w-full rounded-lg border border-slate-300 bg-[#F8FAFC] py-2.5 pl-10 pr-4 text-sm text-[#0F172A] placeholder:text-slate-400 focus:border-[#1E3A8A] focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#1E3A8A]"
+                  className="w-full rounded-lg border border-slate-900/15 bg-[#F8FAFC] py-2.5 pl-10 pr-4 text-sm text-[#0F172A] placeholder:text-slate-400 focus:border-[#1E3A8A] focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#1E3A8A]"
                 />
               </form>
 
@@ -338,7 +343,7 @@ export function PublicCatalogPage() {
                   type="button"
                   onClick={() => setMobileFilterOpen((prev) => !prev)}
                   aria-expanded={mobileFilterOpen}
-                  className="inline-flex flex-1 items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-xs font-semibold uppercase tracking-wider text-[#334155] hover:border-[#1E3A8A] md:hidden"
+                  className="inline-flex flex-1 items-center justify-center gap-2 rounded-lg border border-slate-900/15 bg-white px-3.5 py-2.5 text-xs font-semibold uppercase tracking-wider text-[#334155] hover:border-[#1E3A8A] md:hidden"
                 >
                   <SlidersHorizontal className="h-4 w-4" />
                   <span>Filter &amp; Urutkan</span>
@@ -353,7 +358,7 @@ export function PublicCatalogPage() {
                   <button
                     type="button"
                     onClick={handleResetFilters}
-                    className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-xs font-semibold uppercase tracking-wider text-[#334155] hover:border-[#EA580C] hover:text-[#EA580C]"
+                    className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-slate-900/15 bg-white px-3.5 py-2.5 text-xs font-semibold uppercase tracking-wider text-[#334155] hover:border-[#EA580C] hover:text-[#EA580C]"
                   >
                     <RotateCcw className="h-3.5 w-3.5" />
                     <span>Reset</span>
@@ -363,14 +368,14 @@ export function PublicCatalogPage() {
             </div>
 
             <div
-              className={`mt-4 grid grid-cols-1 gap-3 border-t border-slate-200 pt-4 sm:grid-cols-2 lg:grid-cols-5 ${
+              className={`mt-4 grid grid-cols-1 gap-3 border-t border-slate-900/10 pt-4 sm:grid-cols-2 lg:grid-cols-5 ${
                 mobileFilterOpen ? 'grid' : 'hidden md:grid'
               }`}
             >
               <div>
                 <label
                   htmlFor="filter-category"
-                  className="mb-1 block font-mono text-[11px] font-semibold uppercase tracking-wider text-[#1E3A8A]"
+                  className="mb-1 block font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[#1E3A8A]"
                 >
                   Kategori
                 </label>
@@ -385,7 +390,7 @@ export function PublicCatalogPage() {
                       next.delete('page');
                     })
                   }
-                  className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-medium text-[#0F172A] focus:border-[#1E3A8A] focus:outline-none"
+                  className="w-full rounded-lg border border-slate-900/15 bg-white px-3 py-2 text-xs font-medium text-[#0F172A] focus:border-[#1E3A8A] focus:outline-none"
                 >
                   <option value="">Semua Kategori</option>
                   {mergedCategories.map((cat) => (
@@ -399,7 +404,7 @@ export function PublicCatalogPage() {
               <div>
                 <label
                   htmlFor="filter-condition"
-                  className="mb-1 block font-mono text-[11px] font-semibold uppercase tracking-wider text-[#1E3A8A]"
+                  className="mb-1 block font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[#1E3A8A]"
                 >
                   Kondisi
                 </label>
@@ -414,7 +419,7 @@ export function PublicCatalogPage() {
                       next.delete('page');
                     })
                   }
-                  className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-medium text-[#0F172A] focus:border-[#1E3A8A] focus:outline-none"
+                  className="w-full rounded-lg border border-slate-900/15 bg-white px-3 py-2 text-xs font-medium text-[#0F172A] focus:border-[#1E3A8A] focus:outline-none"
                 >
                   <option value="">Semua Kondisi</option>
                   <option value="NEW">Baru (NEW)</option>
@@ -425,7 +430,7 @@ export function PublicCatalogPage() {
               <div>
                 <label
                   htmlFor="filter-status"
-                  className="mb-1 block font-mono text-[11px] font-semibold uppercase tracking-wider text-[#1E3A8A]"
+                  className="mb-1 block font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[#1E3A8A]"
                 >
                   Status Unit
                 </label>
@@ -440,7 +445,7 @@ export function PublicCatalogPage() {
                       next.delete('page');
                     })
                   }
-                  className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-medium text-[#0F172A] focus:border-[#1E3A8A] focus:outline-none"
+                  className="w-full rounded-lg border border-slate-900/15 bg-white px-3 py-2 text-xs font-medium text-[#0F172A] focus:border-[#1E3A8A] focus:outline-none"
                 >
                   <option value="">Tersedia &amp; Booking</option>
                   <option value="AVAILABLE">Available (Tersedia)</option>
@@ -451,7 +456,7 @@ export function PublicCatalogPage() {
               <div>
                 <label
                   htmlFor="filter-sort"
-                  className="mb-1 block font-mono text-[11px] font-semibold uppercase tracking-wider text-[#1E3A8A]"
+                  className="mb-1 block font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[#1E3A8A]"
                 >
                   Urutkan
                 </label>
@@ -466,7 +471,7 @@ export function PublicCatalogPage() {
                       next.delete('page');
                     })
                   }
-                  className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-medium text-[#0F172A] focus:border-[#1E3A8A] focus:outline-none"
+                  className="w-full rounded-lg border border-slate-900/15 bg-white px-3 py-2 text-xs font-medium text-[#0F172A] focus:border-[#1E3A8A] focus:outline-none"
                 >
                   <option value="newest">Terbaru Ditambahkan</option>
                   <option value="price_asc">Harga Terendah</option>
@@ -488,7 +493,7 @@ export function PublicCatalogPage() {
                   className={`inline-flex w-full items-center justify-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-bold uppercase tracking-wider transition-colors ${
                     urlFeatured
                       ? 'border-[#EA580C] bg-[#EA580C] text-white'
-                      : 'border-slate-300 bg-white text-[#334155] hover:border-[#EA580C] hover:text-[#EA580C]'
+                      : 'border-slate-900/15 bg-white text-[#334155] hover:border-[#EA580C] hover:text-[#EA580C]'
                   }`}
                 >
                   <Tag className="h-3.5 w-3.5" />
@@ -498,8 +503,8 @@ export function PublicCatalogPage() {
             </div>
 
             {mergedCategories.length > 0 && (
-              <div className="mt-4 flex flex-wrap items-center gap-1.5 border-t border-slate-200 pt-3">
-                <span className="mr-1 inline-flex items-center gap-1 font-mono text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+              <div className="mt-4 flex flex-wrap items-center gap-1.5 border-t border-slate-900/10 pt-3">
+                <span className="mr-1 inline-flex items-center gap-1 font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-500">
                   <Filter className="h-3 w-3 text-[#1E3A8A]" />
                   Kategori:
                 </span>
@@ -514,7 +519,7 @@ export function PublicCatalogPage() {
                   className={`rounded-lg border px-3 py-1 font-mono text-[11px] font-semibold uppercase transition-colors ${
                     urlCategory === ''
                       ? 'border-[#1E3A8A] bg-[#1E3A8A] text-white'
-                      : 'border-slate-300 bg-[#F8FAFC] text-[#334155] hover:border-[#1E3A8A]'
+                      : 'border-slate-900/15 bg-[#F8FAFC] text-[#334155] hover:border-[#1E3A8A]'
                   }`}
                 >
                   Semua
@@ -535,7 +540,7 @@ export function PublicCatalogPage() {
                       className={`rounded-lg border px-3 py-1 font-mono text-[11px] font-semibold uppercase transition-colors ${
                         active
                           ? 'border-[#EA580C] bg-[#EA580C] text-white'
-                          : 'border-slate-300 bg-[#F8FAFC] text-[#334155] hover:border-[#1E3A8A]'
+                          : 'border-slate-900/15 bg-[#F8FAFC] text-[#334155] hover:border-[#1E3A8A]'
                       }`}
                     >
                       {cat}
@@ -549,11 +554,11 @@ export function PublicCatalogPage() {
 
         {/* Result Count */}
         {!loading && !errorMessage && (
-          <RevealOnScroll className="mt-6 flex flex-wrap items-center justify-between gap-2 font-mono text-xs tabular-nums text-[#334155]">
+          <RevealOnScroll className="mt-6 flex flex-wrap items-center justify-between gap-2 border-b border-slate-900/15 pb-3 font-mono text-xs tabular-nums text-[#334155]">
             <div>
-              TOTAL HASIL:{' '}
-              <span className="font-semibold text-[#0F172A]">{pagination.total}</span>{' '}
-              UNIT
+              TOTAL HASIL //{' '}
+              <span className="font-semibold text-[#1E3A8A]">{pagination.total}</span>{' '}
+              UNIT DITEMUKAN
             </div>
           </RevealOnScroll>
         )}
