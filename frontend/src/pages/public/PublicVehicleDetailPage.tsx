@@ -486,8 +486,9 @@ export function PublicVehicleDetailPage() {
                     <span className="block font-sans text-base font-normal tracking-normal text-slate-600 sm:text-xl">
                       Rincian parameter mesin &amp; bodi —
                     </span>
-                    <span className="font-editorial mt-1 block text-3xl font-bold sm:text-5xl">
-                      Spesifikasi <span className="text-[#1E3A8A]">Utama</span>
+                    <span className="font-editorial mt-1 block text-3xl font-extrabold sm:text-5xl">
+                      Spesifikasi{' '}
+                      <span className="font-black text-[#1E3A8A]">Utama</span>
                     </span>
                   </h2>
                 </div>
@@ -547,16 +548,17 @@ export function PublicVehicleDetailPage() {
                   <span className="block font-sans text-base font-normal tracking-normal text-slate-600 sm:text-xl">
                     Laporan kelengkapan &amp; inspeksi —
                   </span>
-                  <span className="font-editorial mt-1 block text-3xl font-bold sm:text-5xl">
-                    Kondisi <span className="text-[#EA580C]">Unit</span>
+                  <span className="font-editorial mt-1 block text-3xl font-extrabold sm:text-5xl">
+                    Kondisi{' '}
+                    <span className="font-black text-[#EA580C]">Unit</span>
                   </span>
                 </h2>
                 {vehicle.description?.trim() ? (
-                  <p className="mt-4 border-t border-slate-900/10 pt-4 whitespace-pre-line text-sm leading-relaxed text-[#334155]">
+                  <p className="mt-4 border-t border-slate-900/10 pt-4 whitespace-pre-line font-sans text-sm font-normal leading-relaxed text-slate-600">
                     {vehicle.description}
                   </p>
                 ) : (
-                  <p className="mt-4 border-t border-slate-900/10 pt-4 text-sm leading-relaxed text-slate-500">
+                  <p className="mt-4 border-t border-slate-900/10 pt-4 font-sans text-sm font-normal leading-relaxed text-slate-500">
                     Unit {vehicle.name} siap ditinjau langsung di showroom{' '}
                     {settings.companyName}. Hubungi tim marketing kami untuk informasi
                     kelengkapan surat, riwayat unit, dan penawaran terbaik.
@@ -595,7 +597,7 @@ export function PublicVehicleDetailPage() {
                     {vehicle.brand} / {vehicle.model} / {vehicle.year} /{' '}
                     {vehicle.category}
                   </p>
-                  <h1 className="font-editorial mt-2 text-3xl font-bold text-[#0F172A] sm:text-4xl">
+                  <h1 className="font-editorial mt-2 text-3xl font-black text-[#0F172A] sm:text-4xl">
                     {vehicle.name}
                   </h1>
 

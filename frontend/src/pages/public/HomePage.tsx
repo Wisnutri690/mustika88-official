@@ -283,7 +283,7 @@ export function HomePage() {
               </div>
 
               <h1 className="mt-5 max-w-full text-[#0F172A]">
-                <span className="block break-words font-display text-[3.25rem] font-bold leading-[0.92] tracking-[-0.04em] sm:text-7xl lg:text-[5.5rem]">
+                <span className="block break-words font-display text-[3.25rem] font-black leading-[0.92] tracking-[-0.03em] sm:text-7xl lg:text-[5.5rem]">
                   {heroHeadline.brandPrefix ? (
                     <>
                       <span className="text-[#0F172A]">
@@ -299,7 +299,7 @@ export function HomePage() {
                     </span>
                   )}
                 </span>
-                <span className="mt-2.5 block font-display text-xl font-medium leading-tight tracking-[-0.02em] text-[#334155] sm:mt-3 sm:text-3xl lg:text-4xl">
+                <span className="mt-2.5 block font-sans text-xl font-medium leading-tight tracking-normal text-[#334155] sm:mt-3 sm:text-3xl lg:text-4xl">
                   {heroHeadline.continuation}
                 </span>
               </h1>
@@ -369,7 +369,7 @@ export function HomePage() {
                     <div className="font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-blue-200">
                       Lembar Ringkasan Showroom
                     </div>
-                    <div className="font-editorial truncate text-lg font-bold text-white">
+                    <div className="font-editorial truncate text-lg font-extrabold text-white">
                       {settings.companyName}
                     </div>
                   </div>
@@ -458,14 +458,16 @@ export function HomePage() {
                       ? 'Koleksi armada masuk terkini —'
                       : 'Pilihan unit operasional terbaik —'}
                   </span>
-                  <span className="mt-1 block font-display text-3xl font-bold leading-[0.98] tracking-[-0.03em] sm:text-5xl">
+                  <span className="mt-1 block font-display text-3xl font-extrabold leading-[0.98] tracking-[-0.03em] sm:text-5xl">
                     {isFeaturedFallback ? (
                       <>
-                        Stok <span className="text-[#1E3A8A]">Terbaru</span>
+                        Stok{' '}
+                        <span className="font-black text-[#1E3A8A]">Terbaru</span>
                       </>
                     ) : (
                       <>
-                        Unit <span className="text-[#EA580C]">Unggulan</span>
+                        Unit{' '}
+                        <span className="font-black text-[#EA580C]">Unggulan</span>
                       </>
                     )}
                   </span>
@@ -565,8 +567,9 @@ export function HomePage() {
                       <span className="block font-sans text-base font-normal tracking-normal text-slate-600 sm:text-xl">
                         Telusuri armada berdasarkan jenis —
                       </span>
-                      <span className="mt-1 block font-display text-3xl font-bold leading-[0.98] tracking-[-0.03em] sm:text-5xl">
-                        Kategori <span className="text-[#1E3A8A]">Unit</span>
+                      <span className="mt-1 block font-display text-3xl font-extrabold leading-[0.98] tracking-[-0.03em] sm:text-5xl">
+                        Kategori{' '}
+                        <span className="font-black text-[#1E3A8A]">Unit</span>
                       </span>
                     </h2>
                   </div>
@@ -600,7 +603,7 @@ export function HomePage() {
                         <div className="font-mono text-[10px] font-semibold tabular-nums text-[#EA580C]">
                           {String(index + 1).padStart(2, '0')}
                         </div>
-                        <div className="font-editorial mt-1 truncate text-lg font-bold text-[#0F172A] group-hover:text-[#1E3A8A]">
+                        <div className="font-editorial mt-1 truncate text-lg font-extrabold text-[#0F172A] group-hover:text-[#1E3A8A]">
                           {category.name}
                         </div>
                         <div className="mt-0.5 font-mono text-xs tabular-nums text-slate-500">
@@ -639,8 +642,9 @@ export function HomePage() {
                   <span className="block font-sans text-base font-normal tracking-normal text-slate-600 sm:text-xl">
                     Prosedur &amp; transparansi showroom {settings.companyName} —
                   </span>
-                  <span className="mt-1 block font-display text-3xl font-bold leading-[0.98] tracking-[-0.03em] sm:text-5xl">
-                    Standar <span className="text-[#1E3A8A]">Layanan</span>
+                  <span className="mt-1 block font-display text-3xl font-extrabold leading-[0.98] tracking-[-0.03em] sm:text-5xl">
+                    Standar{' '}
+                    <span className="font-black text-[#1E3A8A]">Layanan</span>
                   </span>
                 </h2>
               </div>
@@ -674,7 +678,7 @@ export function HomePage() {
                     <div className="font-mono text-xs font-semibold tabular-nums tracking-[0.18em] text-[#EA580C]">
                       [{item.code}]
                     </div>
-                    <h3 className="font-editorial mt-3 text-xl font-bold text-[#1E3A8A]">
+                    <h3 className="font-editorial mt-3 text-xl font-extrabold text-[#1E3A8A]">
                       {item.title}
                     </h3>
                     <p className="mt-2 font-sans text-xs font-normal leading-relaxed text-slate-600">
@@ -713,8 +717,9 @@ export function HomePage() {
                   <span className="block font-sans text-base font-normal tracking-normal text-slate-600 sm:text-xl">
                     Konsultasi pengadaan unit langsung bersama —
                   </span>
-                  <span className="mt-1 block font-display text-3xl font-bold leading-[0.98] tracking-[-0.03em] sm:text-5xl">
-                    Konsultan <span className="text-[#EA580C]">Resmi</span>
+                  <span className="mt-1 block font-display text-3xl font-extrabold leading-[0.98] tracking-[-0.03em] sm:text-5xl">
+                    Konsultan{' '}
+                    <span className="font-black text-[#EA580C]">Resmi</span>
                   </span>
                 </h2>
               </div>
@@ -794,12 +799,12 @@ export function HomePage() {
                                 className="h-14 w-14 shrink-0 rounded-lg border border-slate-900/15 object-cover"
                               />
                             ) : (
-                              <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-lg bg-[#1E3A8A] font-display text-base font-bold text-white">
+                              <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-lg bg-[#1E3A8A] font-display text-base font-extrabold text-white">
                                 {getInitials(marketing.name)}
                               </div>
                             )}
                             <div className="min-w-0">
-                              <h3 className="font-editorial truncate text-lg font-bold text-[#0F172A]">
+                              <h3 className="font-editorial truncate text-lg font-extrabold text-[#0F172A]">
                                 {marketing.name}
                               </h3>
                               <div className="mt-1">
@@ -867,8 +872,9 @@ export function HomePage() {
                   <span className="block font-sans text-base font-normal tracking-normal text-slate-600 sm:text-xl">
                     Survei fisik, cek dokumen, &amp; uji unit langsung di —
                   </span>
-                  <span className="mt-1 block font-display text-3xl font-bold leading-[0.98] tracking-[-0.03em] sm:text-5xl">
-                    Showroom <span className="text-[#1E3A8A]">Resmi</span>
+                  <span className="mt-1 block font-display text-3xl font-extrabold leading-[0.98] tracking-[-0.03em] sm:text-5xl">
+                    Showroom{' '}
+                    <span className="font-black text-[#1E3A8A]">Resmi</span>
                   </span>
                 </h2>
               </div>

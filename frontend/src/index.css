@@ -12,7 +12,7 @@
 
 @layer components {
   .font-editorial {
-    font-family: 'Space Grotesk', ui-sans-serif, system-ui, sans-serif;
+    font-family: 'Archivo', 'Space Grotesk', ui-sans-serif, system-ui, sans-serif;
     letter-spacing: -0.03em;
     line-height: 1.02;
   }

@@ -287,8 +287,9 @@ export function PublicCatalogPage() {
                 <span className="block font-sans text-base font-normal tracking-normal text-slate-600 sm:text-xl">
                   Telusuri unit tersedia &amp; status booking —
                 </span>
-                <span className="mt-1 block font-display text-3xl font-bold leading-[0.98] tracking-[-0.03em] sm:text-5xl">
-                  Katalog <span className="text-[#1E3A8A]">Kendaraan</span>
+                <span className="mt-1 block font-display text-3xl font-extrabold leading-[0.98] tracking-[-0.03em] sm:text-5xl">
+                  Katalog{' '}
+                  <span className="font-black text-[#1E3A8A]">Kendaraan</span>
                 </span>
               </h1>
             </div>

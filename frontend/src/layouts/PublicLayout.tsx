@@ -110,12 +110,12 @@ function PublicLayoutShell() {
                 className="h-10 w-10 shrink-0 rounded-lg border border-slate-900/15 object-cover"
               />
             ) : (
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-[#1E3A8A] border-b-2 border-b-[#EA580C] bg-[#1E3A8A] font-display text-base font-bold tracking-tight text-white">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-[#1E3A8A] border-b-2 border-b-[#EA580C] bg-[#1E3A8A] font-display text-base font-black tracking-tight text-white">
                 M88
               </div>
             )}
             <div className="min-w-0">
-              <div className="font-editorial truncate text-xl font-bold text-[#0F172A] sm:text-2xl">
+              <div className="font-editorial truncate text-xl font-extrabold text-[#0F172A] sm:text-2xl">
                 {settings.companyName}
               </div>
               <div className="truncate font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-[#1E3A8A]">
@@ -187,7 +187,7 @@ function PublicLayoutShell() {
           <div className="fixed inset-y-0 right-0 flex w-72 max-w-[85vw] flex-col border-l border-slate-900/15 bg-white shadow-xl">
             <div className="flex items-center justify-between border-b border-slate-900/10 px-5 py-4">
               <div className="min-w-0">
-                <div className="font-editorial truncate text-lg font-bold text-[#0F172A]">
+                <div className="font-editorial truncate text-lg font-extrabold text-[#0F172A]">
                   {settings.companyName}
                 </div>
                 <div className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#1E3A8A]">
@@ -282,12 +282,12 @@ function PublicLayoutShell() {
                     className="h-10 w-10 shrink-0 rounded-lg border border-slate-900/15 bg-white object-cover"
                   />
                 ) : (
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border-b-2 border-[#EA580C] bg-[#1E3A8A] font-display text-base font-bold tracking-tight text-white">
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border-b-2 border-[#EA580C] bg-[#1E3A8A] font-display text-base font-black tracking-tight text-white">
                     M88
                   </div>
                 )}
                 <div className="min-w-0">
-                  <div className="font-editorial truncate text-xl font-bold text-[#0F172A]">
+                  <div className="font-editorial truncate text-xl font-extrabold text-[#0F172A]">
                     {settings.companyName}
                   </div>
                   <div className="font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-[#EA580C]">

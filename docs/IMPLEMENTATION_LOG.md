@@ -463,3 +463,20 @@
   - Menyeragamkan judul seksi dengan sub-frasa `text-base sm:text-xl font-normal` dan kata kunci display `font-display font-bold text-3xl sm:text-5xl`.
 - **Validasi:**
   - `npm.cmd --prefix frontend run typecheck` (`tsc --noEmit`, exit code `0`) dan `npm.cmd --prefix frontend run build` (`vite v6.4.6`, `1708 modules transformed`, `dist/index.html 0.89 kB`, `dist/assets/index-DW-agx5Y.css 49.07 kB`, `dist/assets/index-BIHil93V.js 525.15 kB`, exit code `0`).
+
+---
+
+## Pemasangan Font Lokal `@fontsource/archivo` (`700`, `800`, `900`) (`style/automotive-visual-upgrade`)
+
+**Tanggal:** 2026-11-27  
+**Branch:** `style/automotive-visual-upgrade` *(lanjutan dari commit `a22d9bf`)*  
+**Status:** Selesai & Tervalidasi (`typecheck` & `build` frontend lulus; `backend/`, `schema.prisma`, `vite.config.ts`, alur tombol WhatsApp, dan `/admin/*` tidak berubah).
+
+- **Instalasi & Konfigurasi Font Lokal ([package.json](file:///c:/Mustika88-Marketing-Center/frontend/package.json), [main.tsx](file:///c:/Mustika88-Marketing-Center/frontend/src/main.tsx), [tailwind.config.ts](file:///c:/Mustika88-Marketing-Center/frontend/tailwind.config.ts), [index.css](file:///c:/Mustika88-Marketing-Center/frontend/src/index.css)):**
+  - Memasang paket `@fontsource/archivo` (`^5.3.0`) pada `frontend/` serta mengimpor bobot lokal `700.css`, `800.css`, dan `900.css` di `frontend/src/main.tsx`.
+  - Memetakan `fontFamily.display` dan `.font-editorial` ke `'Archivo', 'Space Grotesk', sans-serif`, sementara `font-sans` (`Plus Jakarta Sans`) dan `font-mono` (`JetBrains Mono`) tetap dipertahankan.
+- **Penerapan Bobot `font-black` (`900`) & `font-extrabold` (`800`) ([HomePage.tsx](file:///c:/Mustika88-Marketing-Center/frontend/src/pages/public/HomePage.tsx), [PublicCatalogPage.tsx](file:///c:/Mustika88-Marketing-Center/frontend/src/pages/public/PublicCatalogPage.tsx), [PublicVehicleDetailPage.tsx](file:///c:/Mustika88-Marketing-Center/frontend/src/pages/public/PublicVehicleDetailPage.tsx), [PublicLayout.tsx](file:///c:/Mustika88-Marketing-Center/frontend/src/layouts/PublicLayout.tsx)):**
+  - Menerapkan `font-display font-black` (`900`, `tracking-[-0.03em]`, `leading-[0.92]`) pada focal point **`Mustika 88`** di Hero serta `font-sans font-medium` pada teks lanjutannya.
+  - Menerapkan `font-extrabold` / `font-black` pada kata kunci utama setiap judul seksi serta brand wordmark di Navbar/Footer/Detail unit, dan `font-sans font-normal` untuk kata pengantar/pendampingnya.
+- **Validasi:**
+  - `npm.cmd --prefix frontend run typecheck` (`tsc --noEmit`, exit code `0`) dan `npm.cmd --prefix frontend run build` (`vite v6.4.6`, `1711 modules transformed`, aset `archivo-*.woff2`/`woff` ter-bundle, `dist/index.html 0.89 kB`, `dist/assets/index-JuzDUJdk.css 52.63 kB`, `dist/assets/index-Df2HuYIg.js 525.40 kB`, exit code `0`).
