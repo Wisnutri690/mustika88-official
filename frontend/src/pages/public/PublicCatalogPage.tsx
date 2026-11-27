@@ -18,10 +18,11 @@ import { useSearchParams } from 'react-router-dom';
 import { BlueprintBackdrop } from '../../components/public/BlueprintBackdrop';
 import { PublicPagination } from '../../components/public/PublicPagination';
 import { PublicVehicleCard } from '../../components/public/PublicVehicleCard';
-import { ShowroomWhatsappButton } from '../../components/public/ShowroomWhatsappButton';
+import { RevealOnScroll } from '../../components/public/RevealOnScroll';
 import { EmptyState } from '../../components/ui/EmptyState';
 import { ErrorAlert } from '../../components/ui/ErrorAlert';
 import { LoadingState } from '../../components/ui/LoadingState';
+import { usePublicSettings } from '../../contexts/PublicSettingsContext';
 import { extractApiError } from '../../services/api';
 import { listPublicVehicles } from '../../services/public.service';
 import type { PaginationMeta } from '../../types/api';
@@ -69,6 +70,7 @@ function parsePageParam(value: string | null): number {
 
 export function PublicCatalogPage() {
   const [searchParams, setSearchParams] = useSearchParams();
+  const { openWhatsappLead } = usePublicSettings();
 
   const urlSearch = searchParams.get('search') ?? '';
   const urlCategory = searchParams.get('category') ?? '';
@@ -259,7 +261,7 @@ export function PublicCatalogPage() {
   };
 
   return (
-    <div className="relative min-h-full overflow-hidden bg-blueprint-grid py-8 sm:py-12">
+    <div className="relative min-h-full overflow-hidden bg-blueprint-grid py-10 sm:py-14">
       <BlueprintBackdrop
         variant="cargo"
         position="right"
@@ -275,32 +277,40 @@ export function PublicCatalogPage() {
 
       <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         {/* Page Header */}
-        <div className="flex flex-col gap-4 border-b border-slate-200 pb-6 sm:flex-row sm:items-end sm:justify-between">
-          <div>
-            <div className="border-l-4 border-[#EA580C] pl-3">
-              <span className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-[#1E3A8A]">
-                Showroom Inventory Ledger
-              </span>
+        <RevealOnScroll initialVisible>
+          <div className="flex flex-col gap-4 border-b border-slate-200 pb-6 sm:flex-row sm:items-end sm:justify-between">
+            <div>
+              <div className="border-l-4 border-[#EA580C] pl-3">
+                <span className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-[#1E3A8A]">
+                  Showroom Inventory Ledger
+                </span>
+              </div>
+              <h1 className="mt-2 font-display text-3xl font-bold uppercase tracking-tight text-[#0F172A] sm:text-4xl">
+                Katalog Kendaraan
+              </h1>
+              <p className="mt-1 text-sm text-[#334155]">
+                Cari unit kendaraan baru maupun bekas berdasarkan kategori, kondisi,
+                status ketersediaan, dan urutan harga.
+              </p>
             </div>
-            <h1 className="mt-2 font-display text-3xl font-bold uppercase tracking-tight text-[#0F172A] sm:text-4xl">
-              Katalog Kendaraan
-            </h1>
-            <p className="mt-1 text-sm text-[#334155]">
-              Cari unit kendaraan baru maupun bekas berdasarkan kategori, kondisi,
-              status ketersediaan, dan urutan harga.
-            </p>
-          </div>
 
-          <ShowroomWhatsappButton
-            className="inline-flex shrink-0 items-center justify-center gap-2 self-start rounded-lg bg-[#15803D] px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-white shadow-sm transition-colors hover:bg-[#166534] sm:self-auto"
-          >
-            <MessageCircle className="h-4 w-4" />
-            <span>Tanya Rekomendasi Unit</span>
-          </ShowroomWhatsappButton>
-        </div>
+            <button
+              type="button"
+              onClick={() => openWhatsappLead({ leadSource: 'WEBSITE_CATALOG' })}
+              className="inline-flex shrink-0 items-center justify-center gap-2 self-start rounded-lg bg-[#15803D] px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-white shadow-sm transition-colors hover:bg-[#166534] sm:self-auto"
+            >
+              <MessageCircle className="h-4 w-4" />
+              <span>Tanya Rekomendasi Unit</span>
+            </button>
+          </div>
+        </RevealOnScroll>
 
         {/* Search + Filter Toolbar */}
-        <div className="mt-6 overflow-hidden rounded-xl border border-slate-200/80 bg-white shadow-sm">
+        <RevealOnScroll
+          initialVisible
+          delayMs={70}
+          className="mt-7 overflow-hidden rounded-xl border border-slate-200/80 bg-white shadow-sm"
+        >
           <div aria-hidden="true" className="flex h-1 w-full">
             <div className="w-3/4 bg-[#1E3A8A]" />
             <div className="w-[12.5%] bg-fleet-stripes" />
@@ -535,21 +545,21 @@ export function PublicCatalogPage() {
               </div>
             )}
           </div>
-        </div>
+        </RevealOnScroll>
 
         {/* Result Count */}
         {!loading && !errorMessage && (
-          <div className="mt-5 flex flex-wrap items-center justify-between gap-2 font-mono text-xs tabular-nums text-[#334155]">
+          <RevealOnScroll className="mt-6 flex flex-wrap items-center justify-between gap-2 font-mono text-xs tabular-nums text-[#334155]">
             <div>
               TOTAL HASIL:{' '}
               <span className="font-semibold text-[#0F172A]">{pagination.total}</span>{' '}
               UNIT
             </div>
-          </div>
+          </RevealOnScroll>
         )}
 
         {/* Catalog Results */}
-        <div className="mt-4">
+        <div className="mt-5">
           {loading ? (
             <LoadingState
               message="Memuat daftar kendaraan katalog..."
@@ -562,47 +572,60 @@ export function PublicCatalogPage() {
               onRetry={() => void fetchCatalog()}
             />
           ) : items.length === 0 ? (
-            <EmptyState
-              title="Tidak Ada Unit yang Cocok"
-              description="Coba ubah kata kunci pencarian atau reset filter kategori, kondisi, maupun status unit."
-              action={
-                activeFilterCount > 0 ? (
-                  <button
-                    type="button"
-                    onClick={handleResetFilters}
-                    className="inline-flex items-center gap-1.5 rounded-lg bg-[#1E3A8A] px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-white hover:bg-[#1D4ED8]"
-                  >
-                    <RotateCcw className="h-3.5 w-3.5" />
-                    <span>Reset Semua Filter</span>
-                  </button>
-                ) : (
-                  <ShowroomWhatsappButton
-                    className="inline-flex items-center gap-1.5 rounded-lg bg-[#15803D] px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-white hover:bg-[#166534]"
-                  >
-                    <MessageCircle className="h-3.5 w-3.5" />
-                    <span>Tanya Ketersediaan Stok</span>
-                  </ShowroomWhatsappButton>
-                )
-              }
-            />
+            <RevealOnScroll>
+              <EmptyState
+                title="Tidak Ada Unit yang Cocok"
+                description="Coba ubah kata kunci pencarian atau reset filter kategori, kondisi, maupun status unit."
+                action={
+                  activeFilterCount > 0 ? (
+                    <button
+                      type="button"
+                      onClick={handleResetFilters}
+                      className="inline-flex items-center gap-1.5 rounded-lg bg-[#1E3A8A] px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-white hover:bg-[#1D4ED8]"
+                    >
+                      <RotateCcw className="h-3.5 w-3.5" />
+                      <span>Reset Semua Filter</span>
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        openWhatsappLead({ leadSource: 'WEBSITE_CATALOG' })
+                      }
+                      className="inline-flex items-center gap-1.5 rounded-lg bg-[#15803D] px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-white hover:bg-[#166534]"
+                    >
+                      <MessageCircle className="h-3.5 w-3.5" />
+                      <span>Tanya Ketersediaan Stok</span>
+                    </button>
+                  )
+                }
+              />
+            </RevealOnScroll>
           ) : (
-            <div className="space-y-6">
+            <div className="space-y-8">
               <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-                {items.map((vehicle) => (
-                  <PublicVehicleCard
+                {items.map((vehicle, index) => (
+                  <RevealOnScroll
                     key={vehicle.id}
-                    vehicle={vehicle}
-                    leadSource="WEBSITE_CATALOG"
-                  />
+                    delayMs={(index % 3) * 60}
+                    className="flex flex-col [&>*]:w-full [&>*]:flex-1"
+                  >
+                    <PublicVehicleCard
+                      vehicle={vehicle}
+                      leadSource="WEBSITE_CATALOG"
+                    />
+                  </RevealOnScroll>
                 ))}
               </div>
 
               {pagination.totalPages > 1 && (
-                <PublicPagination
-                  pagination={pagination}
-                  onPageChange={handlePageChange}
-                  itemLabel="unit kendaraan"
-                />
+                <RevealOnScroll>
+                  <PublicPagination
+                    pagination={pagination}
+                    onPageChange={handlePageChange}
+                    itemLabel="unit kendaraan"
+                  />
+                </RevealOnScroll>
               )}
             </div>
           )}

@@ -24,7 +24,7 @@ import {
   HeroTruckBackdrop,
 } from '../../components/public/BlueprintBackdrop';
 import { PublicVehicleCard } from '../../components/public/PublicVehicleCard';
-import { ShowroomWhatsappButton } from '../../components/public/ShowroomWhatsappButton';
+import { RevealOnScroll } from '../../components/public/RevealOnScroll';
 import { EmptyState } from '../../components/ui/EmptyState';
 import { ErrorAlert } from '../../components/ui/ErrorAlert';
 import { LoadingState } from '../../components/ui/LoadingState';
@@ -229,10 +229,10 @@ export function HomePage() {
       <section className="relative overflow-hidden border-b border-slate-200 bg-white">
         <HeroTruckBackdrop />
 
-        <div className="relative z-10 mx-auto max-w-7xl px-4 pb-12 pt-11 sm:px-6 sm:pb-16 sm:pt-14 lg:px-8 lg:pb-20 lg:pt-16">
+        <div className="relative z-10 mx-auto max-w-7xl px-4 pb-14 pt-12 sm:px-6 sm:pb-16 sm:pt-14 lg:px-8 lg:pb-20 lg:pt-16">
           <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12 lg:gap-10">
             {/* Editorial Headline & Search */}
-            <div className="min-w-0 lg:col-span-7">
+            <RevealOnScroll initialVisible className="min-w-0 lg:col-span-7">
               <div className="border-l-4 border-[#EA580C] pl-3">
                 <div className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-[#1E3A8A]">
                   {settings.companyName} — Official Fleet Catalog
@@ -280,17 +280,23 @@ export function HomePage() {
                   <span>Lihat Semua Katalog</span>
                 </Link>
 
-                <ShowroomWhatsappButton
+                <button
+                  type="button"
+                  onClick={() => openWhatsappLead({ leadSource: 'FLOATING_WA' })}
                   className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#15803D] px-5 py-3 text-xs font-bold uppercase tracking-wider text-white shadow-sm transition-colors hover:bg-[#166534]"
                 >
                   <MessageCircle className="h-4 w-4" />
                   <span>Konsultasi WhatsApp</span>
-                </ShowroomWhatsappButton>
+                </button>
               </div>
-            </div>
+            </RevealOnScroll>
 
             {/* Structured Showroom Inventory Spec Ledger */}
-            <div className="min-w-0 lg:col-span-5">
+            <RevealOnScroll
+              initialVisible
+              delayMs={90}
+              className="min-w-0 lg:col-span-5"
+            >
               <div className="overflow-hidden rounded-xl border border-slate-200/80 bg-white/95 shadow-sm transition-all duration-200 hover:shadow-md">
                 <div aria-hidden="true" className="flex h-1.5 w-full">
                   <div className="w-[65%] bg-[#EA580C]" />
@@ -362,7 +368,7 @@ export function HomePage() {
                   </div>
                 </div>
               </div>
-            </div>
+            </RevealOnScroll>
           </div>
         </div>
       </section>
@@ -370,7 +376,7 @@ export function HomePage() {
       <FleetStripeDivider />
 
       {/* 2. Featured / Newest Vehicles with Cargo Fleet Backdrop */}
-      <section className="relative overflow-hidden bg-blueprint-grid py-12 sm:py-16">
+      <section className="relative overflow-hidden bg-blueprint-grid py-14 sm:py-20">
         <BlueprintBackdrop
           variant="cargo"
           position="right"
@@ -379,32 +385,34 @@ export function HomePage() {
         />
 
         <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col gap-4 border-b border-slate-200 pb-5 sm:flex-row sm:items-end sm:justify-between">
-            <div>
-              <div className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-[#1E3A8A]">
-                {isFeaturedFallback ? 'Stok Terbaru' : 'Unit Unggulan'}
+          <RevealOnScroll>
+            <div className="flex flex-col gap-4 border-b border-slate-200 pb-5 sm:flex-row sm:items-end sm:justify-between">
+              <div>
+                <div className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-[#1E3A8A]">
+                  {isFeaturedFallback ? 'Stok Terbaru' : 'Unit Unggulan'}
+                </div>
+                <h2 className="mt-1 font-display text-3xl font-bold uppercase tracking-tight text-[#0F172A] sm:text-4xl">
+                  {isFeaturedFallback
+                    ? 'Unit Terbaru di Showroom'
+                    : 'Unit Pilihan Showroom'}
+                </h2>
+                <p className="mt-1 text-sm text-[#334155]">
+                  Daftar kendaraan komersial dan operasional yang siap dikonsultasikan
+                  bersama tim kami.
+                </p>
               </div>
-              <h2 className="mt-1 font-display text-3xl font-bold uppercase tracking-tight text-[#0F172A] sm:text-4xl">
-                {isFeaturedFallback
-                  ? 'Unit Terbaru di Showroom'
-                  : 'Unit Pilihan Showroom'}
-              </h2>
-              <p className="mt-1 text-sm text-[#334155]">
-                Daftar kendaraan komersial dan operasional yang siap dikonsultasikan
-                bersama tim kami.
-              </p>
+
+              <Link
+                to="/vehicles"
+                className="inline-flex shrink-0 items-center gap-2 self-start rounded-lg border border-[#1E3A8A] bg-white px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-[#1E3A8A] shadow-sm transition-colors hover:bg-[#1E3A8A] hover:text-white sm:self-auto"
+              >
+                <span>Lihat Semua Unit</span>
+                <ArrowRight className="h-3.5 w-3.5" />
+              </Link>
             </div>
+          </RevealOnScroll>
 
-            <Link
-              to="/vehicles"
-              className="inline-flex shrink-0 items-center gap-2 self-start rounded-lg border border-[#1E3A8A] bg-white px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-[#1E3A8A] shadow-sm transition-colors hover:bg-[#1E3A8A] hover:text-white sm:self-auto"
-            >
-              <span>Lihat Semua Unit</span>
-              <ArrowRight className="h-3.5 w-3.5" />
-            </Link>
-          </div>
-
-          <div className="mt-8">
+          <RevealOnScroll delayMs={80} className="mt-8">
             {vehiclesLoading ? (
               <LoadingState
                 message="Memuat daftar kendaraan showroom..."
@@ -421,26 +429,40 @@ export function HomePage() {
                 title="Belum Ada Unit Aktif Saat Ini"
                 description="Koleksi kendaraan showroom sedang diperbarui. Hubungi tim marketing kami via WhatsApp untuk informasi stok terkini."
                 action={
-                  <ShowroomWhatsappButton
+                  <button
+                    type="button"
+                    onClick={() => openWhatsappLead({ leadSource: 'FLOATING_WA' })}
                     className="inline-flex items-center gap-2 rounded-lg bg-[#15803D] px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-white hover:bg-[#166534]"
                   >
                     <MessageCircle className="h-4 w-4" />
-                    <span>Tanya Stok ke Admin</span>
-                  </ShowroomWhatsappButton>
+                    <span>Tanya Stok ke Marketing</span>
+                  </button>
                 }
               />
             ) : (
-              <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-                {featuredVehicles.map((vehicle) => (
-                  <PublicVehicleCard
-                    key={vehicle.id}
-                    vehicle={vehicle}
-                    leadSource="WEBSITE_CATALOG"
-                  />
-                ))}
+              <div className="space-y-2.5">
+                {featuredVehicles.length > 1 && (
+                  <div className="flex items-center justify-between font-mono text-[11px] font-semibold uppercase tracking-wider text-slate-500 md:hidden">
+                    <span>Geser untuk unit lainnya</span>
+                    <span className="text-[#EA580C]">Geser &rarr;</span>
+                  </div>
+                )}
+                <div className="flex snap-x snap-mandatory gap-4 overflow-x-auto pb-3 scrollbar-none md:grid md:grid-cols-2 md:gap-6 md:overflow-visible md:pb-0 lg:grid-cols-3">
+                  {featuredVehicles.map((vehicle) => (
+                    <div
+                      key={vehicle.id}
+                      className="flex w-[84vw] max-w-[330px] shrink-0 snap-start flex-col md:w-auto md:max-w-none md:shrink [&>*]:w-full [&>*]:flex-1"
+                    >
+                      <PublicVehicleCard
+                        vehicle={vehicle}
+                        leadSource="WEBSITE_CATALOG"
+                      />
+                    </div>
+                  ))}
+                </div>
               </div>
             )}
-          </div>
+          </RevealOnScroll>
         </div>
       </section>
 
@@ -448,7 +470,7 @@ export function HomePage() {
       {categories.length > 0 && (
         <>
           <FleetStripeDivider />
-          <section className="relative overflow-hidden bg-blueprint-grid-white py-12 sm:py-14">
+          <section className="relative overflow-hidden bg-blueprint-grid-white py-14 sm:py-16">
             <BlueprintBackdrop
               variant="heavy"
               position="left"
@@ -457,24 +479,29 @@ export function HomePage() {
             />
 
             <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-              <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-                <div>
-                  <div className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-[#1E3A8A]">
-                    Klasifikasi Armada
+              <RevealOnScroll>
+                <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+                  <div>
+                    <div className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-[#1E3A8A]">
+                      Klasifikasi Armada
+                    </div>
+                    <h2 className="mt-1 font-display text-2xl font-bold uppercase tracking-tight text-[#0F172A] sm:text-3xl">
+                      Jelajahi Berdasarkan Kategori
+                    </h2>
                   </div>
-                  <h2 className="mt-1 font-display text-2xl font-bold uppercase tracking-tight text-[#0F172A] sm:text-3xl">
-                    Jelajahi Berdasarkan Kategori
-                  </h2>
+                  <Link
+                    to="/vehicles"
+                    className="font-mono text-xs font-semibold uppercase tracking-wider text-[#EA580C] hover:text-[#C2410C]"
+                  >
+                    Buka Filter Lengkap →
+                  </Link>
                 </div>
-                <Link
-                  to="/vehicles"
-                  className="font-mono text-xs font-semibold uppercase tracking-wider text-[#EA580C] hover:text-[#C2410C]"
-                >
-                  Buka Filter Lengkap →
-                </Link>
-              </div>
+              </RevealOnScroll>
 
-              <div className="mt-6 overflow-hidden rounded-xl border border-slate-200/80 border-t-[3px] border-t-[#1E3A8A] bg-white/95 shadow-sm">
+              <RevealOnScroll
+                delayMs={80}
+                className="mt-7 overflow-hidden rounded-xl border border-slate-200/80 border-t-[3px] border-t-[#1E3A8A] bg-white/95 shadow-sm"
+              >
                 <div className="grid grid-cols-2 divide-x divide-y divide-slate-200/80 sm:grid-cols-3 lg:grid-cols-4">
                   {categories.map((category, index) => (
                     <Link
@@ -497,7 +524,7 @@ export function HomePage() {
                     </Link>
                   ))}
                 </div>
-              </div>
+              </RevealOnScroll>
             </div>
           </section>
         </>
@@ -506,7 +533,7 @@ export function HomePage() {
       <FleetStripeDivider />
 
       {/* 4. Operational Showroom Standards (Numbered Horizontal Ledger Grid) */}
-      <section className="relative overflow-hidden bg-blueprint-grid py-12 sm:py-16">
+      <section className="relative overflow-hidden bg-blueprint-grid py-14 sm:py-20">
         <BlueprintBackdrop
           variant="hero"
           position="left"
@@ -515,7 +542,7 @@ export function HomePage() {
         />
 
         <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="max-w-2xl">
+          <RevealOnScroll className="max-w-2xl">
             <div className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-[#1E3A8A]">
               Standar Layanan
             </div>
@@ -526,33 +553,39 @@ export function HomePage() {
               Informasi unit yang jelas untuk membantu pengambilan keputusan pengadaan
               armada usaha maupun kendaraan operasional Anda.
             </p>
-          </div>
+          </RevealOnScroll>
 
-          <div className="mt-8 overflow-hidden rounded-xl border border-slate-200/80 bg-white/95 shadow-sm">
-            <div aria-hidden="true" className="flex h-1 w-full">
-              <div className="w-[70%] bg-[#1E3A8A]" />
-              <div className="w-[15%] bg-fleet-stripes" />
-              <div className="w-[15%] bg-[#EA580C]" />
+          <RevealOnScroll delayMs={80} className="mt-8">
+            <div className="mb-2.5 flex items-center justify-between font-mono text-[11px] font-semibold uppercase tracking-wider text-slate-500 md:hidden">
+              <span>Geser untuk standar lainnya</span>
+              <span className="text-[#EA580C]">Geser &rarr;</span>
             </div>
-            <div className="grid grid-cols-1 divide-y divide-slate-200/80 sm:grid-cols-2 sm:divide-x sm:divide-y-0 lg:grid-cols-4">
-              {SHOWROOM_STANDARDS.map((item) => (
-                <div
-                  key={item.code}
-                  className="flex flex-col p-5 sm:border-b sm:border-slate-200/80 lg:border-b-0"
-                >
-                  <div className="font-mono text-xs font-semibold tabular-nums tracking-widest text-[#EA580C]">
-                    [{item.code}]
+            <div className="md:overflow-hidden md:rounded-xl md:border md:border-slate-200/80 md:bg-white/95 md:shadow-sm">
+              <div aria-hidden="true" className="hidden h-1 w-full md:flex">
+                <div className="w-[70%] bg-[#1E3A8A]" />
+                <div className="w-[15%] bg-fleet-stripes" />
+                <div className="w-[15%] bg-[#EA580C]" />
+              </div>
+              <div className="flex snap-x snap-mandatory gap-4 overflow-x-auto pb-3 scrollbar-none md:grid md:grid-cols-2 md:gap-0 md:divide-x md:divide-slate-200/80 md:overflow-visible md:pb-0 lg:grid-cols-4">
+                {SHOWROOM_STANDARDS.map((item) => (
+                  <div
+                    key={item.code}
+                    className="flex w-[78vw] max-w-[300px] shrink-0 snap-start flex-col rounded-xl border border-slate-200/80 border-t-[3px] border-t-[#1E3A8A] bg-white/95 p-5 shadow-sm md:w-auto md:max-w-none md:shrink md:rounded-none md:border-0 md:border-t-0 md:border-b md:border-slate-200/80 md:bg-transparent md:shadow-none lg:border-b-0"
+                  >
+                    <div className="font-mono text-xs font-semibold tabular-nums tracking-widest text-[#EA580C]">
+                      [{item.code}]
+                    </div>
+                    <h3 className="mt-3 font-display text-xl font-bold uppercase leading-snug tracking-tight text-[#1E3A8A]">
+                      {item.title}
+                    </h3>
+                    <p className="mt-2 text-xs leading-relaxed text-[#334155]">
+                      {item.description}
+                    </p>
                   </div>
-                  <h3 className="mt-3 font-display text-xl font-bold uppercase leading-snug tracking-tight text-[#1E3A8A]">
-                    {item.title}
-                  </h3>
-                  <p className="mt-2 text-xs leading-relaxed text-[#334155]">
-                    {item.description}
-                  </p>
-                </div>
-              ))}
+                ))}
+              </div>
             </div>
-          </div>
+          </RevealOnScroll>
         </div>
       </section>
 
@@ -561,7 +594,7 @@ export function HomePage() {
       {/* 5. Official Marketing Team Section */}
       <section
         id="tim-marketing"
-        className="relative scroll-mt-20 overflow-hidden bg-blueprint-grid-white py-12 sm:py-16"
+        className="relative scroll-mt-20 overflow-hidden bg-blueprint-grid-white py-14 sm:py-20"
       >
         <BlueprintBackdrop
           variant="cargo"
@@ -571,22 +604,24 @@ export function HomePage() {
         />
 
         <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col gap-3 border-b border-slate-200 pb-5 sm:flex-row sm:items-end sm:justify-between">
-            <div>
-              <div className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-[#1E3A8A]">
-                Konsultan Penjualan Resmi
+          <RevealOnScroll>
+            <div className="flex flex-col gap-3 border-b border-slate-200 pb-5 sm:flex-row sm:items-end sm:justify-between">
+              <div>
+                <div className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-[#1E3A8A]">
+                  Konsultan Penjualan Resmi
+                </div>
+                <h2 className="mt-1 font-display text-3xl font-bold uppercase tracking-tight text-[#0F172A] sm:text-4xl">
+                  Tim Marketing Showroom
+                </h2>
+                <p className="mt-1 text-sm text-[#334155]">
+                  Pilih langsung konsultan yang ingin Anda hubungi atau gunakan mode
+                  Hubungi Cepat di form WhatsApp.
+                </p>
               </div>
-              <h2 className="mt-1 font-display text-3xl font-bold uppercase tracking-tight text-[#0F172A] sm:text-4xl">
-                Tim Marketing Showroom
-              </h2>
-              <p className="mt-1 text-sm text-[#334155]">
-                Pilih langsung konsultan yang ingin Anda hubungi atau gunakan mode
-                Hubungi Cepat di form WhatsApp.
-              </p>
             </div>
-          </div>
+          </RevealOnScroll>
 
-          <div className="mt-8">
+          <RevealOnScroll delayMs={80} className="mt-8">
             {marketingsLoading ? (
               <LoadingState
                 message="Memuat daftar tim marketing..."
@@ -604,81 +639,91 @@ export function HomePage() {
                 title="Tim Marketing Belum Ditampilkan"
                 description="Anda tetap dapat menghubungi WhatsApp resmi showroom kami untuk informasi unit."
                 action={
-                  <ShowroomWhatsappButton
+                  <button
+                    type="button"
+                    onClick={() => openWhatsappLead({ leadSource: 'FLOATING_WA' })}
                     className="inline-flex items-center gap-2 rounded-lg bg-[#15803D] px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-white hover:bg-[#166534]"
                   >
                     <MessageCircle className="h-4 w-4" />
                     <span>Hubungi Showroom</span>
-                  </ShowroomWhatsappButton>
+                  </button>
                 }
               />
             ) : (
-              <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
-                {marketings.map((marketing) => {
-                  const firstName =
-                    marketing.name.trim().split(/\s+/)[0] || 'Marketing';
-                  return (
-                    <article
-                      key={marketing.id}
-                      className="flex min-w-0 flex-col overflow-hidden rounded-xl border border-slate-200/80 bg-white shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-[#1E3A8A]/70 hover:shadow-md"
-                    >
-                      <div aria-hidden="true" className="flex h-1 w-full shrink-0">
-                        <div className="w-3/4 bg-[#1E3A8A]" />
-                        <div className="w-1/4 bg-[#EA580C]" />
-                      </div>
-                      <div className="flex flex-1 flex-col p-5">
-                        <div className="flex items-center gap-3.5 border-b border-slate-200/80 pb-4">
-                          {marketing.photoUrl ? (
-                            <img
-                              src={marketing.photoUrl}
-                              alt={marketing.name}
-                              className="h-14 w-14 shrink-0 rounded-lg border border-slate-200 object-cover"
-                            />
-                          ) : (
-                            <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-lg bg-[#1E3A8A] font-display text-base font-bold text-white">
-                              {getInitials(marketing.name)}
-                            </div>
-                          )}
-                          <div className="min-w-0">
-                            <h3 className="truncate font-display text-lg font-bold uppercase tracking-tight text-[#0F172A]">
-                              {marketing.name}
-                            </h3>
-                            <div className="mt-1">
-                              <StatusBadge
-                                status={marketing.status}
-                                label="Aktif Melayani"
-                                rounded="md"
+              <div className="space-y-2.5">
+                {marketings.length > 1 && (
+                  <div className="flex items-center justify-between font-mono text-[11px] font-semibold uppercase tracking-wider text-slate-500 md:hidden">
+                    <span>Geser untuk konsultan lainnya</span>
+                    <span className="text-[#EA580C]">Geser &rarr;</span>
+                  </div>
+                )}
+                <div className="flex snap-x snap-mandatory gap-4 overflow-x-auto pb-3 scrollbar-none md:grid md:grid-cols-2 md:gap-6 md:overflow-visible md:pb-0 lg:grid-cols-4">
+                  {marketings.map((marketing) => {
+                    const firstName =
+                      marketing.name.trim().split(/\s+/)[0] || 'Marketing';
+                    return (
+                      <article
+                        key={marketing.id}
+                        className="flex w-[78vw] max-w-[300px] shrink-0 snap-start flex-col overflow-hidden rounded-xl border border-slate-200/80 bg-white shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-[#1E3A8A]/70 hover:shadow-md md:w-auto md:max-w-none md:shrink"
+                      >
+                        <div aria-hidden="true" className="flex h-1 w-full shrink-0">
+                          <div className="w-3/4 bg-[#1E3A8A]" />
+                          <div className="w-1/4 bg-[#EA580C]" />
+                        </div>
+                        <div className="flex flex-1 flex-col p-5">
+                          <div className="flex items-center gap-3.5 border-b border-slate-200/80 pb-4">
+                            {marketing.photoUrl ? (
+                              <img
+                                src={marketing.photoUrl}
+                                alt={marketing.name}
+                                className="h-14 w-14 shrink-0 rounded-lg border border-slate-200 object-cover"
                               />
+                            ) : (
+                              <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-lg bg-[#1E3A8A] font-display text-base font-bold text-white">
+                                {getInitials(marketing.name)}
+                              </div>
+                            )}
+                            <div className="min-w-0">
+                              <h3 className="truncate font-display text-lg font-bold uppercase tracking-tight text-[#0F172A]">
+                                {marketing.name}
+                              </h3>
+                              <div className="mt-1">
+                                <StatusBadge
+                                  status={marketing.status}
+                                  label="Aktif Melayani"
+                                  rounded="md"
+                                />
+                              </div>
                             </div>
                           </div>
+
+                          <p className="mt-4 flex-1 text-xs leading-relaxed text-[#334155]">
+                            {marketing.bio?.trim() ||
+                              `Konsultan penjualan resmi ${settings.companyName} yang siap membantu pengecekan kondisi unit dan penawaran resmi showroom.`}
+                          </p>
+
+                          <button
+                            type="button"
+                            onClick={() =>
+                              openWhatsappLead({
+                                preselectedMarketingId: marketing.id,
+                                preselectedMarketingName: marketing.name,
+                                leadSource: 'FLOATING_WA',
+                              })
+                            }
+                            className="mt-5 inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-[#15803D] px-3.5 py-2.5 text-xs font-bold uppercase tracking-wider text-white transition-colors hover:bg-[#166534]"
+                          >
+                            <MessageCircle className="h-3.5 w-3.5 shrink-0" />
+                            <span>Chat dengan {firstName}</span>
+                          </button>
                         </div>
-
-                        <p className="mt-4 flex-1 text-xs leading-relaxed text-[#334155]">
-                          {marketing.bio?.trim() ||
-                            `Konsultan penjualan resmi ${settings.companyName} yang siap membantu pengecekan kondisi unit dan penawaran resmi showroom.`}
-                        </p>
-
-                        <button
-                          type="button"
-                          onClick={() =>
-                            openWhatsappLead({
-                              preselectedMarketingId: marketing.id,
-                              preselectedMarketingName: marketing.name,
-                              leadSource: 'FLOATING_WA',
-                            })
-                          }
-                          className="mt-5 inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-[#15803D] px-3.5 py-2.5 text-xs font-bold uppercase tracking-wider text-white transition-colors hover:bg-[#166534]"
-                        >
-                          <MessageCircle className="h-3.5 w-3.5 shrink-0" />
-                          <span>Chat dengan {firstName}</span>
-                        </button>
-                      </div>
-                    </article>
-                  );
-                })}
+                      </article>
+                    );
+                  })}
+                </div>
               </div>
             )}
-          </div>
+          </RevealOnScroll>
         </div>
       </section>
 
@@ -687,7 +732,7 @@ export function HomePage() {
       {/* 6. Showroom Location & Schedule Section */}
       <section
         id="lokasi-showroom"
-        className="relative scroll-mt-20 overflow-hidden bg-blueprint-grid py-12 sm:py-16"
+        className="relative scroll-mt-20 overflow-hidden bg-blueprint-grid py-14 sm:py-20"
       >
         <BlueprintBackdrop
           variant="heavy"
@@ -698,7 +743,7 @@ export function HomePage() {
 
         <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
-            <div className="overflow-hidden rounded-xl border border-slate-200/80 bg-white shadow-sm transition-all duration-200 hover:shadow-md lg:col-span-5">
+            <RevealOnScroll className="overflow-hidden rounded-xl border border-slate-200/80 bg-white shadow-sm transition-all duration-200 hover:shadow-md lg:col-span-5">
               <div aria-hidden="true" className="flex h-1.5 w-full">
                 <div className="w-[70%] bg-[#1E3A8A]" />
                 <div className="w-[15%] bg-fleet-stripes" />
@@ -761,18 +806,22 @@ export function HomePage() {
                       <ExternalLink className="h-3.5 w-3.5" />
                     </a>
                   )}
-                  <ShowroomWhatsappButton
-                    message="Halo Admin Mustika 88, saya melihat website resmi Mustika 88 dan ingin berkonsultasi mengenai ketersediaan unit truk serta menjadwalkan kunjungan showroom."
+                  <button
+                    type="button"
+                    onClick={() => openWhatsappLead({ leadSource: 'FLOATING_WA' })}
                     className="inline-flex flex-1 items-center justify-center gap-2 rounded-lg bg-[#15803D] px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-white transition-colors hover:bg-[#166534]"
                   >
                     <MessageCircle className="h-3.5 w-3.5" />
                     <span>Janji Kunjungan</span>
-                  </ShowroomWhatsappButton>
+                  </button>
                 </div>
               </div>
-            </div>
+            </RevealOnScroll>
 
-            <div className="overflow-hidden rounded-xl border border-slate-200/80 border-t-4 border-t-[#1E3A8A] bg-white shadow-sm transition-all duration-200 hover:shadow-md lg:col-span-7">
+            <RevealOnScroll
+              delayMs={90}
+              className="overflow-hidden rounded-xl border border-slate-200/80 border-t-4 border-t-[#1E3A8A] bg-white shadow-sm transition-all duration-200 hover:shadow-md lg:col-span-7"
+            >
               {isSafeHttpsEmbedUrl(settings.googleMapsEmbedUrl) ? (
                 <iframe
                   title={`Peta Lokasi ${settings.companyName}`}
@@ -805,7 +854,7 @@ export function HomePage() {
                   )}
                 </div>
               )}
-            </div>
+            </RevealOnScroll>
           </div>
         </div>
       </section>
