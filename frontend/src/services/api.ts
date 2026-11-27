@@ -1,7 +1,25 @@
 import axios, { AxiosHeaders, type InternalAxiosRequestConfig } from 'axios';
 import type { ApiErrorResponse, ApiSuccessResponse } from '../types/api';
 
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000/api';
+function resolveApiBaseUrl(): string {
+  const configured = import.meta.env.VITE_API_BASE_URL?.trim();
+  if (!configured) {
+    return '/api';
+  }
+  // Saat Vite dev diakses via tunnel (mis. ngrok), hindari request langsung ke localhost agar tetap lewat Vite proxy
+  if (
+    import.meta.env.DEV &&
+    typeof window !== 'undefined' &&
+    /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?(\/|$)/i.test(configured) &&
+    window.location.hostname !== 'localhost' &&
+    window.location.hostname !== '127.0.0.1'
+  ) {
+    return '/api';
+  }
+  return configured.replace(/\/+$/, '');
+}
+
+const API_BASE_URL = resolveApiBaseUrl();
 const CSRF_COOKIE_NAME = 'mustika88_csrf';
 const MUTATION_METHODS = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);
 
