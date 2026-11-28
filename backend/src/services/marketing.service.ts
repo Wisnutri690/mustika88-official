@@ -230,7 +230,6 @@ export async function deleteMarketing(
       throw new AppError('Marketing tidak ditemukan', 404, 'MARKETING_NOT_FOUND');
     }
 
-    // Lepaskan relasi nullable sebelum hard-delete agar histori lead & sales tetap aman dengan snapshot
     await tx.roundRobinState.updateMany({
       where: { lastMarketingId: id },
       data: { lastMarketingId: null },

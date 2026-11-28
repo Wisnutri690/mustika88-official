@@ -62,15 +62,37 @@ function resolveTargetWhatsappNumber(
   return officialWhatsappNumber;
 }
 
+export interface WhatsappVehicleDetails {
+  name?: string | null;
+  year?: number | null;
+  catalogPrice?: string | null;
+}
+
+function formatRupiahText(value: string): string {
+  const digits = formatDecimalToString(value);
+  const isNegative = digits.startsWith('-');
+  const unsigned = isNegative ? digits.slice(1) : digits;
+  const formatted = unsigned.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+  return `${isNegative ? '-' : ''}Rp ${formatted}`;
+}
+
 export function buildWhatsappRedirectUrl(
   targetWhatsappNumber: string,
   leadCode: string,
-  vehicleName?: string | null
+  vehicle?: WhatsappVehicleDetails | null
 ): string {
   const waDigits = normalizeWhatsappDigits(targetWhatsappNumber);
-  const message = vehicleName
-    ? `Halo Mustika 88, saya tertarik dengan kendaraan ${vehicleName}. Apakah unit ini masih tersedia? [Ref: ${leadCode}]`
-    : `Halo Mustika 88, saya ingin berkonsultasi mengenai kendaraan di Mustika 88. [Ref: ${leadCode}]`;
+
+  let message: string;
+  if (vehicle?.name) {
+    const unitLabel = vehicle.year ? `${vehicle.name} (${vehicle.year})` : vehicle.name;
+    const priceSegment = vehicle.catalogPrice
+      ? ` dengan harga katalog ${formatRupiahText(vehicle.catalogPrice)}`
+      : '';
+    message = `Halo Mustika 88, saya tertarik dengan unit ${unitLabel}${priceSegment}. Apakah unit ini masih tersedia? [Ref: ${leadCode}]`;
+  } else {
+    message = `Halo Mustika 88, saya ingin berkonsultasi mengenai ketersediaan unit di Mustika 88. [Ref: ${leadCode}]`;
+  }
 
   return `https://wa.me/${waDigits}?text=${encodeURIComponent(message)}`;
 }
@@ -92,10 +114,11 @@ function isIdempotencyKeyP2002(err: unknown): boolean {
 function serializePublicLead(
   lead: LeadNotification & {
     marketing?: InternalMarketingWithPhone | null;
-    vehicle?: { catalogPrice: { toString(): string } } | null;
+    vehicle?: { year: number; catalogPrice: { toString(): string } } | null;
   },
   officialWhatsappNumber: string,
-  overrideCatalogPrice?: string | null
+  overrideCatalogPrice?: string | null,
+  overrideVehicleYear?: number | null
 ): PublicWhatsappLeadResponse {
   const vehicleCatalogPrice =
     overrideCatalogPrice !== undefined
@@ -103,6 +126,11 @@ function serializePublicLead(
       : lead.vehicle?.catalogPrice
         ? formatDecimalToString(lead.vehicle.catalogPrice)
         : null;
+
+  const vehicleYear =
+    overrideVehicleYear !== undefined
+      ? overrideVehicleYear
+      : (lead.vehicle?.year ?? null);
 
   const assignedMarketing: PublicMarketingSummary | null = lead.marketing
     ? {
@@ -139,6 +167,12 @@ function serializePublicLead(
       redirectTargetNumber,
       lead.leadCode,
       lead.vehicleNameSnapshot
+        ? {
+            name: lead.vehicleNameSnapshot,
+            year: vehicleYear,
+            catalogPrice: vehicleCatalogPrice,
+          }
+        : null
     ),
     officialWhatsappNumber,
     createdAt: lead.createdAt,
@@ -163,6 +197,7 @@ async function fetchExistingLeadByIdempotencyKey(
         },
         vehicle: {
           select: {
+            year: true,
             catalogPrice: true,
           },
         },
@@ -213,7 +248,6 @@ export async function createPublicWhatsappLead(
         throw new AppError('Konfigurasi WhatsApp resmi perusahaan belum tersedia', 500, 'SETTINGS_NOT_FOUND');
       }
 
-      // Lock RoundRobinState singleton id = 1 dalam transaksi (PRD 11.3)
       await tx.$executeRaw`
         INSERT INTO "RoundRobinState" ("id", "updatedAt")
         VALUES (1, NOW())
@@ -226,6 +260,7 @@ export async function createPublicWhatsappLead(
       });
 
       let vehicleNameSnapshot: string | null = null;
+      let vehicleYear: number | null = null;
       let vehicleCatalogPrice: string | null = null;
 
       if (input.vehicleId) {
@@ -234,6 +269,7 @@ export async function createPublicWhatsappLead(
           select: {
             id: true,
             name: true,
+            year: true,
             catalogPrice: true,
             status: true,
             isArchived: true,
@@ -253,6 +289,7 @@ export async function createPublicWhatsappLead(
         }
 
         vehicleNameSnapshot = vehicle.name;
+        vehicleYear = vehicle.year;
         vehicleCatalogPrice = formatDecimalToString(vehicle.catalogPrice);
       }
 
@@ -362,7 +399,6 @@ export async function createPublicWhatsappLead(
         };
       }
 
-      // DailySequence atomik berbasis tanggal Asia/Jakarta (PRD 11.5)
       const dateKey = getWibDateKey();
       const seqRows = await tx.$queryRaw<Array<{ lastSeq: number }>>`
         INSERT INTO "DailySequence" ("dateKey", "lastSeq", "updatedAt")
@@ -382,7 +418,6 @@ export async function createPublicWhatsappLead(
           ? input.customerPhone.trim()
           : '-';
 
-      // LeadNotification hanya menyimpan metadata (tanpa isi percakapan WA - PRD Section 8)
       const lead = await tx.leadNotification.create({
         data: {
           leadCode,
@@ -399,7 +434,6 @@ export async function createPublicWhatsappLead(
         },
       });
 
-      // Transactional Outbox Pattern: insert HermesOutbox dalam transaksi yang sama (PRD 12.2)
       await tx.hermesOutbox.create({
         data: {
           leadNotificationId: lead.id,
@@ -425,7 +459,8 @@ export async function createPublicWhatsappLead(
           marketing: selectedMarketing,
         },
         setting.officialWhatsappNumber,
-        vehicleCatalogPrice
+        vehicleCatalogPrice,
+        vehicleYear
       );
     });
 
@@ -434,7 +469,6 @@ export async function createPublicWhatsappLead(
       lead: createdLead,
     };
   } catch (err) {
-    // Penanganan P2002 khusus untuk konflik idempotencyKey (PRD 11.4)
     if (isIdempotencyKeyP2002(err)) {
       const existingLead = await fetchExistingLeadByIdempotencyKey(trimmedKey);
       if (existingLead) {

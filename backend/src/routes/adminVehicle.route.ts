@@ -21,7 +21,6 @@ import { markSoldBodySchema } from '../validators/sales.validator';
 
 const router = Router();
 
-// Vehicle CRUD & Status
 router.get(
   '/',
   validateRequest({ query: adminVehicleQuerySchema }),
@@ -58,7 +57,6 @@ router.delete(
   vehicleController.deleteOrArchiveVehicle
 );
 
-// Vehicle Media Management
 router.post(
   '/:id/media/images',
   validateRequest({ params: vehicleIdParamSchema }),

@@ -15,6 +15,4 @@ adminRouter.use('/marketings', adminMarketingRouter);
 adminRouter.use('/settings', adminSettingsRouter);
 adminRouter.use('/notifications', adminNotificationRouter);
 
-// Seluruh route di bawah /api/admin sudah dilindungi requireAdminAuth dan requireCsrfForMutations pada app.ts.
-
 export default adminRouter;

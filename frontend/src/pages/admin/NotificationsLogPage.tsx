@@ -56,7 +56,6 @@ export function NotificationsLogPage() {
 
   const [marketings, setMarketings] = useState<MarketingItem[]>([]);
 
-  // Simple 1-Row Filter
   const [startDate, setStartDate] = useState('');
   const [endDate, setEndDate] = useState('');
   const [marketingId, setMarketingId] = useState('');
@@ -73,7 +72,6 @@ export function NotificationsLogPage() {
         }
       })
       .catch(() => {
-        // Optional filter list failure does not block main table
       });
     return () => {
       active = false;
@@ -298,7 +296,6 @@ export function NotificationsLogPage() {
         </button>
       </div>
 
-      {/* Simple 1-Row Filter */}
       <div className="flex items-end gap-3 rounded-md border border-[#E2E8F0] bg-white p-4">
         <div className="w-40">
           <label

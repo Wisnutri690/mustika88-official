@@ -1,131 +1,117 @@
+export type TruckPhotoBackdropVariant = 'hero' | 'cargo' | 'heavy';
+
+const TRUCK_PHOTO_SRC_MAP: Record<TruckPhotoBackdropVariant, string> = {
+  hero: '/images/backgrounds/hero-truck.jpg',
+  cargo: '/images/backgrounds/fleet-cargo.jpg',
+  heavy: '/images/backgrounds/fleet-heavy.jpg',
+};
+
 interface BlueprintBackdropProps {
-  position?: 'bottom-right' | 'top-right' | 'bottom-left';
+  variant?: TruckPhotoBackdropVariant;
+  position?: 'right' | 'left' | 'full';
   tag?: string;
-  showTruck?: boolean;
+  watermarkText?: string;
+  density?: 'standard' | 'footer';
 }
 
-/**
- * Technical commercial truck blueprint wireframe and stencil watermark
- * to give scrolled public sections authentic showroom depth without obscuring copy.
- */
-export function BlueprintBackdrop({
-  position = 'bottom-right',
-  tag = 'MUSTIKA 88 // FLEET SPEC',
-  showTruck = true,
-}: BlueprintBackdropProps) {
-  const truckPositionClass =
-    position === 'bottom-left'
-      ? 'bottom-3 left-4 sm:left-8'
-      : position === 'top-right'
-        ? 'top-4 right-4 sm:right-8'
-        : 'bottom-3 right-4 sm:right-8';
+export function FleetStripeDivider() {
+  return (
+    <div aria-hidden="true" className="flex h-px w-full overflow-hidden bg-slate-900/15">
+      <div className="w-[74%] bg-[#1E3A8A]/75" />
+      <div className="w-[14%] bg-fleet-stripes" />
+      <div className="w-[12%] bg-[#EA580C]/85" />
+    </div>
+  );
+}
 
-  const stencilPositionClass =
-    position === 'bottom-left'
-      ? 'top-4 right-4 sm:right-8'
-      : 'bottom-4 left-4 sm:left-8';
+export function HeroTruckBackdrop() {
+  return (
+    <div
+      aria-hidden="true"
+      className="pointer-events-none absolute inset-0 select-none overflow-hidden bg-white"
+    >
+      <img
+        src={TRUCK_PHOTO_SRC_MAP.hero}
+        alt=""
+        className="h-full w-full object-cover object-[72%_center] opacity-[0.22] sm:object-right sm:opacity-[0.20]"
+      />
+
+      <div className="absolute inset-0 bg-gradient-to-r from-white via-white/90 to-white/30 lg:via-white/80 lg:to-transparent" />
+      <div className="absolute inset-0 bg-gradient-to-t from-[#F8FAFC]/85 via-transparent to-white/60" />
+
+      <div className="absolute -right-10 top-0 h-full w-24 -skew-x-12 bg-[#1E3A8A]/[0.05] sm:w-36" />
+      <div className="absolute right-8 top-0 h-full w-2 -skew-x-12 bg-[#EA580C]/15 sm:right-24 sm:w-3" />
+
+      <div className="font-editorial absolute bottom-3 left-4 text-3xl font-bold uppercase text-[#1E3A8A]/[0.045] sm:left-8 sm:text-5xl lg:text-6xl">
+        COMMERCIAL FLEET
+      </div>
+    </div>
+  );
+}
+
+export function BlueprintBackdrop({
+  variant = 'cargo',
+  position = 'right',
+  tag = 'MUSTIKA 88 // FLEET SHOWROOM',
+  watermarkText = 'MUSTIKA 88',
+  density = 'standard',
+}: BlueprintBackdropProps) {
+  const photoSrc = TRUCK_PHOTO_SRC_MAP[variant];
+  const opacityClass =
+    density === 'footer'
+      ? 'opacity-[0.065]'
+      : variant === 'hero'
+        ? 'opacity-[0.10]'
+        : 'opacity-[0.09]';
+
+  const objectPositionClass =
+    position === 'left'
+      ? 'object-[28%_center] sm:object-left'
+      : position === 'full'
+        ? 'object-center'
+        : 'object-[72%_center] sm:object-right';
+
+  const watermarkPositionClass =
+    position === 'left'
+      ? 'bottom-3 right-3 sm:right-8'
+      : 'bottom-3 left-3 sm:left-8';
+
+  const fadeDirectionClass =
+    position === 'left'
+      ? 'bg-gradient-to-l from-[#F8FAFC]/92 via-[#F8FAFC]/55 to-transparent'
+      : position === 'full'
+        ? 'bg-gradient-to-b from-white/80 via-transparent to-white/90'
+        : 'bg-gradient-to-r from-[#F8FAFC]/92 via-[#F8FAFC]/55 to-transparent';
 
   return (
     <div
       aria-hidden="true"
       className="pointer-events-none absolute inset-0 select-none overflow-hidden"
     >
-      {/* Subtle crosshairs at top-left corner */}
-      <div className="absolute left-4 top-4 hidden items-center gap-2 text-[#1E3A8A]/25 sm:flex">
-        <span className="h-3 w-3 border-l border-t border-[#1E3A8A]/35" />
-        <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.22em]">
+      <img
+        src={photoSrc}
+        alt=""
+        loading="lazy"
+        className={`h-full w-full object-cover ${objectPositionClass} ${opacityClass}`}
+      />
+
+      <div className={`absolute inset-0 ${fadeDirectionClass}`} />
+      <div className="absolute inset-0 bg-gradient-to-b from-white/75 via-transparent to-white/80" />
+
+      <div className="absolute -right-8 top-0 h-14 w-24 -skew-x-12 bg-fleet-stripes-subtle opacity-70 sm:h-16 sm:w-32" />
+
+      <div className="absolute left-3 top-3 flex items-center gap-2 text-slate-900/35 sm:left-6 sm:top-4">
+        <span className="h-2 w-2 border-l border-t border-[#EA580C]/55" />
+        <span className="font-mono text-[9px] font-medium uppercase tracking-[0.2em] sm:text-[10px]">
           {tag}
         </span>
       </div>
 
-      {/* Subtle MUSTIKA 88 industrial watermark */}
       <div
-        className={`absolute ${stencilPositionClass} hidden font-display text-3xl font-extrabold uppercase tracking-[0.18em] text-[#1E3A8A]/[0.055] sm:block lg:text-5xl`}
+        className={`font-editorial absolute ${watermarkPositionClass} text-2xl font-bold uppercase text-[#1E3A8A]/[0.045] sm:text-4xl lg:text-5xl`}
       >
-        MUSTIKA 88
+        {watermarkText}
       </div>
-
-      {/* Technical Commercial Box/Heavy Truck CAD Wireframe Silhouette */}
-      {showTruck && (
-        <svg
-          viewBox="0 0 360 140"
-          fill="none"
-          xmlns="http://www.w3.org/2000/svg"
-          className={`absolute ${truckPositionClass} h-24 w-auto text-[#1E3A8A]/[0.085] sm:h-32 lg:h-40`}
-        >
-          {/* Baseline chassis dimension track */}
-          <line
-            x1="12"
-            y1="122"
-            x2="348"
-            y2="122"
-            stroke="currentColor"
-            strokeWidth="1.2"
-            strokeDasharray="4 4"
-          />
-          <line x1="12" y1="116" x2="12" y2="128" stroke="currentColor" strokeWidth="1.2" />
-          <line x1="348" y1="116" x2="348" y2="128" stroke="currentColor" strokeWidth="1.2" />
-
-          {/* Cargo / Box Body */}
-          <rect
-            x="24"
-            y="22"
-            width="206"
-            height="72"
-            rx="2"
-            stroke="currentColor"
-            strokeWidth="1.8"
-          />
-          {/* Structural ribs on cargo body */}
-          <line x1="68" y1="22" x2="68" y2="94" stroke="currentColor" strokeWidth="1" />
-          <line x1="112" y1="22" x2="112" y2="94" stroke="currentColor" strokeWidth="1" />
-          <line x1="156" y1="22" x2="156" y2="94" stroke="currentColor" strokeWidth="1" />
-          <line x1="200" y1="22" x2="200" y2="94" stroke="currentColor" strokeWidth="1" />
-
-          {/* Heavy chassis rail */}
-          <rect
-            x="20"
-            y="94"
-            width="312"
-            height="10"
-            stroke="currentColor"
-            strokeWidth="1.6"
-          />
-
-          {/* Commercial Cab Profile */}
-          <path
-            d="M238 94V38H292L326 62V94H238Z"
-            stroke="currentColor"
-            strokeWidth="1.8"
-            strokeLinejoin="miter"
-          />
-          {/* Cab Windshield */}
-          <path
-            d="M276 46H290L314 63H276V46Z"
-            stroke="currentColor"
-            strokeWidth="1.4"
-          />
-          {/* Cab Door Seam */}
-          <line x1="264" y1="42" x2="264" y2="94" stroke="currentColor" strokeWidth="1" />
-          {/* Grille & Bumper */}
-          <line x1="318" y1="73" x2="326" y2="73" stroke="currentColor" strokeWidth="1.5" />
-          <line x1="318" y1="80" x2="326" y2="80" stroke="currentColor" strokeWidth="1.5" />
-
-          {/* Rear Dual-Axle Wheel Assembly */}
-          <circle cx="80" cy="105" r="16" stroke="currentColor" strokeWidth="2" />
-          <circle cx="80" cy="105" r="7" stroke="currentColor" strokeWidth="1.4" />
-          <circle cx="122" cy="105" r="16" stroke="currentColor" strokeWidth="2" />
-          <circle cx="122" cy="105" r="7" stroke="currentColor" strokeWidth="1.4" />
-
-          {/* Front Steer Wheel Assembly */}
-          <circle cx="288" cy="105" r="16" stroke="currentColor" strokeWidth="2" />
-          <circle cx="288" cy="105" r="7" stroke="currentColor" strokeWidth="1.4" />
-
-          {/* Wheelbase CAD callout ticks */}
-          <line x1="80" y1="84" x2="80" y2="126" stroke="currentColor" strokeWidth="0.9" strokeDasharray="2 3" />
-          <line x1="288" y1="84" x2="288" y2="126" stroke="currentColor" strokeWidth="0.9" strokeDasharray="2 3" />
-        </svg>
-      )}
     </div>
   );
 }

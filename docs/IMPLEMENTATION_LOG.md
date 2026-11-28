@@ -361,3 +361,122 @@
 - **Validasi:**
   - `npm.cmd --prefix backend run typecheck` (`tsc --noEmit`, exit code `0`) dan `npm.cmd --prefix backend test` (`5 test files`, `44/44` test lulus, exit code `0`).
   - `npm.cmd --prefix frontend run typecheck` (`tsc --noEmit`) dan `npm.cmd --prefix frontend run build` (`1706 modules transformed`, `dist/assets/index-DQ2N-UPC.css 39.77 kB`, `dist/assets/index-DM3aMQHG.js 509.67 kB`, exit code `0`).
+
+---
+
+## Upgrade Visual — Tipografi Otomotif & Latar Truk Publik (`style/automotive-visual-upgrade`)
+
+**Tanggal:** 2026-11-27  
+**Branch:** `style/automotive-visual-upgrade` *(bercabang dari `main` @ `79fdb93`)*  
+**Status:** Selesai & Tervalidasi (`typecheck` & `build` frontend lulus; `backend/`, `schema.prisma`, `package.json`, routing, modal WA lead, dan halaman `/admin/*` tidak berubah).
+
+- **Tipografi & Utilitas CSS ([index.html](file:///c:/Mustika88-Marketing-Center/frontend/index.html), [tailwind.config.ts](file:///c:/Mustika88-Marketing-Center/frontend/tailwind.config.ts), [index.css](file:///c:/Mustika88-Marketing-Center/frontend/src/index.css)):**
+  - Memuat Google Fonts **`Chakra Petch`** (600, 700), **`Plus Jakarta Sans`** (400, 500, 600, 700), dan **`JetBrains Mono`** (500, 600) serta menyelaraskan token `font-display`, `font-sans`, dan `font-mono` (`tabular-nums`).
+  - Memperkuat kontras `.bg-blueprint-grid` / `.bg-blueprint-grid-white` dan menambahkan pola garis diagonal seragam `.bg-fleet-stripes` & `.bg-fleet-stripes-subtle`.
+- **Aksen Truk & Otomotif Berkelanjutan ([BlueprintBackdrop.tsx](file:///c:/Mustika88-Marketing-Center/frontend/src/components/public/BlueprintBackdrop.tsx), [PublicLayout.tsx](file:///c:/Mustika88-Marketing-Center/frontend/src/layouts/PublicLayout.tsx), [HomePage.tsx](file:///c:/Mustika88-Marketing-Center/frontend/src/pages/public/HomePage.tsx), [PublicCatalogPage.tsx](file:///c:/Mustika88-Marketing-Center/frontend/src/pages/public/PublicCatalogPage.tsx), [PublicVehicleDetailPage.tsx](file:///c:/Mustika88-Marketing-Center/frontend/src/pages/public/PublicVehicleDetailPage.tsx), [PublicVehicleCard.tsx](file:///c:/Mustika88-Marketing-Center/frontend/src/components/public/PublicVehicleCard.tsx)):**
+  - Menambahkan `HeroTruckBackdrop` dengan ilustrasi SVG *dump truck* beraksen hidraulik oranye, garis diagonal biru-oranye, *technical grid*, watermark `COMMERCIAL FLEET`, serta *scrim* terang agar teks Hero tetap kontras.
+  - Memperkaya `BlueprintBackdrop` dengan 3 varian siluet truk (`dump-truck`, `cargo-box`, `tractor-head` pada rentang opasitas `0.095–0.135`), watermark `MUSTIKA 88` / `COMMERCIAL FLEET`, serta pemisah `FleetStripeDivider` di seluruh section publik dan header kartu/formulir.
+- **Validasi:** `npm.cmd --prefix frontend run typecheck` (`tsc --noEmit`) dan `npm.cmd --prefix frontend run build` (`vite v6.4.6`, `1706 modules transformed`, `dist/index.html 0.88 kB`, `dist/assets/index-BTNzC_Wn.css 43.75 kB`, `dist/assets/index-DR68Jb46.js 520.51 kB`, exit code `0`).
+
+---
+
+## Upgrade Visual Lanjutan — Foto Truk Asli Transparan & Sudut Lembut (`style/automotive-visual-upgrade`)
+
+**Tanggal:** 2026-11-27  
+**Branch:** `style/automotive-visual-upgrade` *(lanjutan dari commit `f69a40d`)*  
+**Status:** Selesai & Tervalidasi (`typecheck` & `build` frontend lulus; `backend/`, `schema.prisma`, `package.json`, routing, modal WA lead, dan `/admin/*` tidak berubah).
+
+- **Foto Truk Asli Sebagai Latar Transparan ([BlueprintBackdrop.tsx](file:///c:/Mustika88-Marketing-Center/frontend/src/components/public/BlueprintBackdrop.tsx), [index.css](file:///c:/Mustika88-Marketing-Center/frontend/src/index.css)):**
+  - Menghapus seluruh ilustrasi vektor SVG truk CAD pada `HeroTruckBackdrop` dan `BlueprintBackdrop`, menggantinya dengan foto truk komersial asli di [hero-truck.jpg](file:///c:/Mustika88-Marketing-Center/frontend/public/images/backgrounds/hero-truck.jpg) (Hero, `opacity-23`–`opacity-25` + gradient scrim terang), [fleet-cargo.jpg](file:///c:/Mustika88-Marketing-Center/frontend/public/images/backgrounds/fleet-cargo.jpg), dan [fleet-heavy.jpg](file:///c:/Mustika88-Marketing-Center/frontend/public/images/backgrounds/fleet-heavy.jpg) (section bawah & footer, `opacity-[0.075]`–`opacity-[0.11]` + soft fade mask).
+  - Mengganti latar garis grid ramai pada `.bg-blueprint-grid` & `.bg-blueprint-grid-white` menjadi gradasi kanvas terang yang bersih dengan sentuhan aksen *fleet stripe* biru-oranye.
+- **Radius Kartu, Input, Tombol, & Badge yang Lebih Lembut ([StatusBadge.tsx](file:///c:/Mustika88-Marketing-Center/frontend/src/components/ui/StatusBadge.tsx), [PublicVehicleCard.tsx](file:///c:/Mustika88-Marketing-Center/frontend/src/components/public/PublicVehicleCard.tsx), [PublicPagination.tsx](file:///c:/Mustika88-Marketing-Center/frontend/src/components/public/PublicPagination.tsx), [WhatsappLeadModal.tsx](file:///c:/Mustika88-Marketing-Center/frontend/src/components/public/WhatsappLeadModal.tsx), [PublicLayout.tsx](file:///c:/Mustika88-Marketing-Center/frontend/src/layouts/PublicLayout.tsx), [HomePage.tsx](file:///c:/Mustika88-Marketing-Center/frontend/src/pages/public/HomePage.tsx), [PublicCatalogPage.tsx](file:///c:/Mustika88-Marketing-Center/frontend/src/pages/public/PublicCatalogPage.tsx), [PublicVehicleDetailPage.tsx](file:///c:/Mustika88-Marketing-Center/frontend/src/pages/public/PublicVehicleDetailPage.tsx)):**
+  - Kartu unit & panel utama menggunakan `rounded-xl` (`12px`), `border-slate-200/80`, dan `shadow-sm hover:shadow-md`; input, filter, dan tombol menggunakan `rounded-lg` (`8px`); serta badge status menggunakan `rounded-md` (`6px`) melalui prop opsional `rounded` pada `StatusBadge` tanpa mengubah tampilan halaman `/admin/*`.
+- **Validasi:** `npm.cmd --prefix frontend run typecheck` (`tsc --noEmit`) dan `npm.cmd --prefix frontend run build` (`vite v6.4.6`, `1706 modules transformed`, `dist/index.html 0.88 kB`, `dist/assets/index-CBx805Bm.css 45.34 kB`, `dist/assets/index-W2ZsI6rG.js 514.41 kB`, exit code `0`).
+
+---
+
+## Pemisahan Alur CTA WhatsApp Umum vs Lead Unit Spesifik (`style/automotive-visual-upgrade`)
+
+**Tanggal:** 2026-11-27  
+**Branch:** `style/automotive-visual-upgrade` *(lanjutan dari commit `3559376`)*  
+**Status:** Selesai & Tervalidasi (`44/44` test backend lulus, `typecheck` & `build` frontend lulus; `schema.prisma` dan `package.json` tidak berubah).
+
+- **Tombol WA Umum → Langsung ke WA Admin Showroom ([public.service.ts](file:///c:/Mustika88-Marketing-Center/frontend/src/services/public.service.ts), [ShowroomWhatsappButton.tsx](file:///c:/Mustika88-Marketing-Center/frontend/src/components/public/ShowroomWhatsappButton.tsx), [PublicLayout.tsx](file:///c:/Mustika88-Marketing-Center/frontend/src/layouts/PublicLayout.tsx), [HomePage.tsx](file:///c:/Mustika88-Marketing-Center/frontend/src/pages/public/HomePage.tsx), [PublicCatalogPage.tsx](file:///c:/Mustika88-Marketing-Center/frontend/src/pages/public/PublicCatalogPage.tsx), [PublicVehicleDetailPage.tsx](file:///c:/Mustika88-Marketing-Center/frontend/src/pages/public/PublicVehicleDetailPage.tsx)):**
+  - Menambahkan helper `buildShowroomAdminWhatsappUrl` dan komponen `ShowroomWhatsappButton` yang memformat `officialWhatsappNumber` ke `https://wa.me/62...?text=...` dengan template pesan konsultasi showroom umum tanpa membuka `WhatsappLeadModal`.
+  - Diterapkan pada tombol **Hubungi WhatsApp** / WA di Navbar desktop, Mobile drawer, Footer, Floating WA, serta seluruh CTA umum pada beranda, katalog, dan empty-state.
+- **Tombol WA Unit Spesifik & Template Pesan Lengkap ([lead.service.ts](file:///c:/Mustika88-Marketing-Center/backend/src/services/lead.service.ts), [phase2.marketing-leads.test.ts](file:///c:/Mustika88-Marketing-Center/backend/tests/phase2.marketing-leads.test.ts)):**
+  - Tombol **Tanya Unit** / **Konsultasi Unit via WhatsApp** di [PublicVehicleCard.tsx](file:///c:/Mustika88-Marketing-Center/frontend/src/components/public/PublicVehicleCard.tsx) dan [PublicVehicleDetailPage.tsx](file:///c:/Mustika88-Marketing-Center/frontend/src/pages/public/PublicVehicleDetailPage.tsx) (serta tombol **Chat dengan Marketing** per kartu marketing) tetap menggunakan `WhatsappLeadModal` langsung ke nomor marketing terpilih.
+  - Memperbarui `buildWhatsappRedirectUrl` pada `lead.service.ts` agar otomatis mencantumkan **nama unit, tahun, harga katalog (`Rp ...`), dan `[Ref: LD-...]`**, serta memverifikasinya pada `phase2.marketing-leads.test.ts`.
+- **Validasi:**
+  - `npm.cmd --prefix backend run typecheck` (`tsc --noEmit`, exit code `0`) dan `npm.cmd --prefix backend test` (`5 test files`, `44/44` test lulus, exit code `0`).
+  - `npm.cmd --prefix frontend run typecheck` (`tsc --noEmit`) dan `npm.cmd --prefix frontend run build` (`vite v6.4.6`, `1707 modules transformed`, `dist/index.html 0.88 kB`, `dist/assets/index-IKDQMH_J.css 45.36 kB`, `dist/assets/index-B7Wm587a.js 515.06 kB`, exit code `0`).
+
+---
+
+## Pembatasan WA Admin ke Header, Animasi Scroll Dua Arah, & Slider Mobile (`style/automotive-visual-upgrade`)
+
+**Tanggal:** 2026-11-27  
+**Branch:** `style/automotive-visual-upgrade` *(lanjutan dari `feature/ngrok-proxy` / `95f375e`)*  
+**Status:** Selesai & Tervalidasi (`typecheck` & `build` frontend lulus; `backend/`, `schema.prisma`, `package.json`, dan `/admin/*` tidak berubah).
+
+- **Pembatasan Tautan WA Admin & Popup Pilih Marketing ([PublicLayout.tsx](file:///c:/Mustika88-Marketing-Center/frontend/src/layouts/PublicLayout.tsx), [HomePage.tsx](file:///c:/Mustika88-Marketing-Center/frontend/src/pages/public/HomePage.tsx), [PublicCatalogPage.tsx](file:///c:/Mustika88-Marketing-Center/frontend/src/pages/public/PublicCatalogPage.tsx), [PublicVehicleDetailPage.tsx](file:///c:/Mustika88-Marketing-Center/frontend/src/pages/public/PublicVehicleDetailPage.tsx)):**
+  - Tautan langsung ke WhatsApp Admin Showroom (`ShowroomWhatsappButton`) dibatasi hanya pada tombol **Hubungi WhatsApp** di **Navbar desktop** dan **Mobile drawer** pada `PublicLayout.tsx`.
+  - Seluruh CTA WhatsApp lainnya (Footer & Floating WA, Hero/CTA/empty-state/`Janji Kunjungan` di Beranda, Header/empty-state Katalog, kartu unit, serta detail unit termasuk `notFound` CTA) diarahkan untuk membuka `WhatsappLeadModal` via `openWhatsappLead`.
+- **Animasi Scroll Dua Arah ([RevealOnScroll.tsx](file:///c:/Mustika88-Marketing-Center/frontend/src/components/public/RevealOnScroll.tsx)):**
+  - Menambahkan komponen `RevealOnScroll` berbasis `IntersectionObserver` (`threshold: 0.12`, `rootMargin: '-8% 0px -8% 0px'`) dengan transisi 3 state (`visible`, `below`, `above`), dukungan `initialVisible`, dan penghormatan `prefers-reduced-motion`, tanpa menambah dependensi di `package.json`.
+  - Diterapkan per sub-blok ringkas pada `HomePage.tsx`, `PublicCatalogPage.tsx`, dan `PublicVehicleDetailPage.tsx` (tetap menjaga `lg:sticky` dan bar CTA mobile `fixed` bebas dari ancestor ber-`transform`).
+- **Jarak Mobile & Horizontal Swipe Slider ([index.css](file:///c:/Mustika88-Marketing-Center/frontend/src/index.css), [HomePage.tsx](file:///c:/Mustika88-Marketing-Center/frontend/src/pages/public/HomePage.tsx)):**
+  - Menambahkan utilitas `.scrollbar-none`, memperluas padding vertikal antar-section pada tampilan mobile, serta mengubah daftar **Unit Pilihan Showroom**, **Prosedur & Transparansi (Standar Layanan)**, dan **Tim Marketing Showroom** menjadi slider geser horizontal (`snap-x snap-mandatory`) pada layar `< 768px` sambil mempertahankan grid desktop.
+- **Validasi:**
+  - `npm.cmd --prefix frontend run typecheck` (`tsc --noEmit`, exit code `0`) dan `npm.cmd --prefix frontend run build` (`vite v6.4.6`, `1708 modules transformed`, `dist/index.html 0.88 kB`, `dist/assets/index-Bb8uj5iT.css 48.15 kB`, `dist/assets/index-D9IJ9Oya.js 519.30 kB`, exit code `0`).
+
+---
+
+## Desain Editorial Grotesk (Swiss Grid + Kinetic Scale Typography) (`style/automotive-visual-upgrade`)
+
+**Tanggal:** 2026-11-27  
+**Branch:** `style/automotive-visual-upgrade` *(lanjutan dari commit `690b7f4`)*  
+**Status:** Selesai & Tervalidasi (`typecheck` & `build` frontend lulus; `backend/`, `schema.prisma`, `package.json`, `vite.config.ts`, dan `/admin/*` tidak berubah).
+
+- **Tipografi Editorial Grotesk & Kinetic Scale ([index.html](file:///c:/Mustika88-Marketing-Center/frontend/index.html), [tailwind.config.ts](file:///c:/Mustika88-Marketing-Center/frontend/tailwind.config.ts), [index.css](file:///c:/Mustika88-Marketing-Center/frontend/src/index.css)):**
+  - Memuat Google Fonts **`Space Grotesk`** (`500, 600, 700`), **`Plus Jakarta Sans`** (`400, 500, 600, 700`), dan **`JetBrains Mono`** (`500, 600`), serta memetakan `font-display` ke `'Space Grotesk'` dengan `.font-editorial` (`tracking -0.03em`, `line-height 1.02`) dan `tabular-nums`.
+  - Menerapkan kontras skala kata (*kinetic scale*) antara baris konteks pengantar berukuran normal dan kata kunci display besar `Space Grotesk` beraksen `#1E3A8A` / `#EA580C` pada Hero & header seksi.
+- **Struktur Editorial Swiss Grid & Kartu Unit Bersih ([PublicLayout.tsx](file:///c:/Mustika88-Marketing-Center/frontend/src/layouts/PublicLayout.tsx), [HomePage.tsx](file:///c:/Mustika88-Marketing-Center/frontend/src/pages/public/HomePage.tsx), [PublicCatalogPage.tsx](file:///c:/Mustika88-Marketing-Center/frontend/src/pages/public/PublicCatalogPage.tsx), [PublicVehicleDetailPage.tsx](file:///c:/Mustika88-Marketing-Center/frontend/src/pages/public/PublicVehicleDetailPage.tsx), [PublicVehicleCard.tsx](file:///c:/Mustika88-Marketing-Center/frontend/src/components/public/PublicVehicleCard.tsx), [BlueprintBackdrop.tsx](file:///c:/Mustika88-Marketing-Center/frontend/src/components/public/BlueprintBackdrop.tsx)):**
+  - Menambahkan garis hairline editorial, penanda seksi `01 / STOK TERSEDIA`..`05 / LOKASI SHOWROOM`, serta header asimetris 12-kolom dengan mempertahankan latar foto truk asli transparan (`hero-truck.jpg`, `fleet-cargo.jpg`, `fleet-heavy.jpg`), routing WA Admin hanya di header, `RevealOnScroll`, dan horizontal swipe slider mobile.
+  - Memperbarui [PublicVehicleCard.tsx](file:///c:/Mustika88-Marketing-Center/frontend/src/components/public/PublicVehicleCard.tsx) sehingga foto unit bersih tanpa badge menumpuk di atas foto, disertai judul `Space Grotesk`, kisi hairline spesifikasi, dan blok harga `JetBrains Mono` (`tabular-nums`).
+- **Validasi:**
+  - `npm.cmd --prefix frontend run typecheck` (`tsc --noEmit`, exit code `0`) dan `npm.cmd --prefix frontend run build` (`vite v6.4.6`, `1708 modules transformed`, `dist/index.html 0.88 kB`, `dist/assets/index-CNKO-DIz.css 48.96 kB`, `dist/assets/index-D5YniCUh.js 525.08 kB`, exit code `0`).
+
+---
+
+## Penekanan Skala Hero "Mustika 88" & Kontras Bobot Font (`style/automotive-visual-upgrade`)
+
+**Tanggal:** 2026-11-27  
+**Branch:** `style/automotive-visual-upgrade` *(lanjutan dari commit `6b448c8`)*  
+**Status:** Selesai & Tervalidasi (`typecheck` & `build` frontend lulus; `backend/`, `schema.prisma`, `package.json`, `vite.config.ts`, dan `/admin/*` tidak berubah).
+
+- **Hero Focal Point "Mustika 88" ([HomePage.tsx](file:///c:/Mustika88-Marketing-Center/frontend/src/pages/public/HomePage.tsx), [BlueprintBackdrop.tsx](file:///c:/Mustika88-Marketing-Center/frontend/src/components/public/BlueprintBackdrop.tsx)):**
+  - Memisahkan judul hero melalui `parseHeroHeadline` sehingga **`Mustika 88`** tampil pada baris tersendiri berukuran `text-[3.25rem] sm:text-7xl lg:text-[5.5rem]`, `font-display font-bold` (`700`), `leading-[0.92]`, `tracking-[-0.04em]` dengan aksen `#1E3A8A` pada angka `88`, sedangkan lanjutan judul tampil di baris bawah dengan `text-xl sm:text-3xl lg:text-4xl font-medium`.
+  - Menghapus duplikasi label mikro pada area atas Hero sehingga tersisa satu baris ringkas `00 / OFFICIAL FLEET CATALOG` serta deskripsi `font-sans font-normal text-slate-600`, dengan proteksi anti-overflow `375px`.
+- **Bobot Font & Hierarki Seksi ([index.html](file:///c:/Mustika88-Marketing-Center/frontend/index.html), [HomePage.tsx](file:///c:/Mustika88-Marketing-Center/frontend/src/pages/public/HomePage.tsx), [PublicCatalogPage.tsx](file:///c:/Mustika88-Marketing-Center/frontend/src/pages/public/PublicCatalogPage.tsx), [PublicVehicleDetailPage.tsx](file:///c:/Mustika88-Marketing-Center/frontend/src/pages/public/PublicVehicleDetailPage.tsx)):**
+  - Memuat bobot Google Fonts **`Space Grotesk`** (`400;500;600;700`) bersama `Plus Jakarta Sans` (`400;500;600;700`) dan `JetBrains Mono` (`500;600`).
+  - Menyeragamkan judul seksi dengan sub-frasa `text-base sm:text-xl font-normal` dan kata kunci display `font-display font-bold text-3xl sm:text-5xl`.
+- **Validasi:**
+  - `npm.cmd --prefix frontend run typecheck` (`tsc --noEmit`, exit code `0`) dan `npm.cmd --prefix frontend run build` (`vite v6.4.6`, `1708 modules transformed`, `dist/index.html 0.89 kB`, `dist/assets/index-DW-agx5Y.css 49.07 kB`, `dist/assets/index-BIHil93V.js 525.15 kB`, exit code `0`).
+
+---
+
+## Pemasangan Font Lokal `@fontsource/archivo` (`700`, `800`, `900`) (`style/automotive-visual-upgrade`)
+
+**Tanggal:** 2026-11-27  
+**Branch:** `style/automotive-visual-upgrade` *(lanjutan dari commit `a22d9bf`)*  
+**Status:** Selesai & Tervalidasi (`typecheck` & `build` frontend lulus; `backend/`, `schema.prisma`, `vite.config.ts`, alur tombol WhatsApp, dan `/admin/*` tidak berubah).
+
+- **Instalasi & Konfigurasi Font Lokal ([package.json](file:///c:/Mustika88-Marketing-Center/frontend/package.json), [main.tsx](file:///c:/Mustika88-Marketing-Center/frontend/src/main.tsx), [tailwind.config.ts](file:///c:/Mustika88-Marketing-Center/frontend/tailwind.config.ts), [index.css](file:///c:/Mustika88-Marketing-Center/frontend/src/index.css)):**
+  - Memasang paket `@fontsource/archivo` (`^5.3.0`) pada `frontend/` serta mengimpor bobot lokal `700.css`, `800.css`, dan `900.css` di `frontend/src/main.tsx`.
+  - Memetakan `fontFamily.display` dan `.font-editorial` ke `'Archivo', 'Space Grotesk', sans-serif`, sementara `font-sans` (`Plus Jakarta Sans`) dan `font-mono` (`JetBrains Mono`) tetap dipertahankan.
+- **Penerapan Bobot `font-black` (`900`) & `font-extrabold` (`800`) ([HomePage.tsx](file:///c:/Mustika88-Marketing-Center/frontend/src/pages/public/HomePage.tsx), [PublicCatalogPage.tsx](file:///c:/Mustika88-Marketing-Center/frontend/src/pages/public/PublicCatalogPage.tsx), [PublicVehicleDetailPage.tsx](file:///c:/Mustika88-Marketing-Center/frontend/src/pages/public/PublicVehicleDetailPage.tsx), [PublicLayout.tsx](file:///c:/Mustika88-Marketing-Center/frontend/src/layouts/PublicLayout.tsx)):**
+  - Menerapkan `font-display font-black` (`900`, `tracking-[-0.03em]`, `leading-[0.92]`) pada focal point **`Mustika 88`** di Hero serta `font-sans font-medium` pada teks lanjutannya.
+  - Menerapkan `font-extrabold` / `font-black` pada kata kunci utama setiap judul seksi serta brand wordmark di Navbar/Footer/Detail unit, dan `font-sans font-normal` untuk kata pengantar/pendampingnya.
+- **Validasi:**
+  - `npm.cmd --prefix frontend run typecheck` (`tsc --noEmit`, exit code `0`) dan `npm.cmd --prefix frontend run build` (`vite v6.4.6`, `1711 modules transformed`, aset `archivo-*.woff2`/`woff` ter-bundle, `dist/index.html 0.89 kB`, `dist/assets/index-JuzDUJdk.css 52.63 kB`, `dist/assets/index-Df2HuYIg.js 525.40 kB`, exit code `0`).

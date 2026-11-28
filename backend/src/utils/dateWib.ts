@@ -53,10 +53,6 @@ export function getWibDateParts(date: Date = new Date()): WibDateParts {
   };
 }
 
-/**
- * Menghasilkan dateKey berformat YYYYMMDD dalam zona waktu Asia/Jakarta (WIB)
- * menggunakan Intl.DateTimeFormat.formatToParts() sesuai PRD Section 11.5.
- */
 export function getWibDateKey(date: Date = new Date()): string {
   const { year, month, day } = getWibDateParts(date);
   return `${String(year)}${String(month).padStart(2, '0')}${String(day).padStart(2, '0')}`;

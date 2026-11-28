@@ -4,7 +4,17 @@ node_modules/
 # Environment variables (never commit real secrets)
 .env
 .env.*
+backend/.env
+frontend/.env
 !.env.example
+!backend/.env.example
+!frontend/.env.example
+
+# AI Agent & IDE configs
+.agent/
+.antigravity/
+.vscode/
+.idea/
 
 # Build outputs
 dist/
@@ -12,14 +22,13 @@ build/
 *.tsbuildinfo
 .vite/
 
-# Testing & logs
+# Testing, logs & local uploads
 coverage/
 *.log
 npm-debug.log*
+backend/uploads/*
+!backend/uploads/.gitkeep
 
-# OS & Editor artifacts
+# OS artifacts
 .DS_Store
 Thumbs.db
-.vscode/*
-!.vscode/extensions.json
-!.vscode/settings.json

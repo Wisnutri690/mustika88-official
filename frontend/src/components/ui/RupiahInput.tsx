@@ -22,10 +22,6 @@ function formatDigitsWithDots(digits: string): string {
   return digits.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
 }
 
-/**
- * Input nominal Rupiah decimal-safe: hanya menyimpan string digit bulat positif
- * (maksimal 15 digit untuk Decimal(15, 0)) tanpa konversi Number/floating-point.
- */
 export function RupiahInput({
   id,
   name,

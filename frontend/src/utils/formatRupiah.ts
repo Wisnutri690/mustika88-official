@@ -1,7 +1,3 @@
-/**
- * Memformat string nominal Rupiah dari API (Decimal(15, 0) serialized as string)
- * menjadi format mata uang Indonesia tanpa konversi floating-point untuk integer besar.
- */
 export function formatRupiah(amountString: string): string {
   const trimmed = amountString.trim();
   if (!/^-?\d+$/.test(trimmed)) {
@@ -14,10 +10,6 @@ export function formatRupiah(amountString: string): string {
   return `${isNegative ? '-Rp' : 'Rp'}${formatted}`;
 }
 
-/**
- * Menghitung selisih (a - b) secara decimal-safe menggunakan BigInt
- * untuk preview selisih negosiasi (catalogPrice - actualSellingPrice).
- */
 export function subtractRupiahStrings(
   catalogPriceDigits: string,
   actualPriceDigits: string

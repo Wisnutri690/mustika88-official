@@ -57,14 +57,12 @@ export function VehiclesPage() {
   const [errorCode, setErrorCode] = useState<string | undefined>(undefined);
   const [successMessage, setSuccessMessage] = useState<string | null>(flashSuccess);
 
-  // Simple 1-Row Filter
   const [searchInput, setSearchInput] = useState('');
   const [debouncedSearch, setDebouncedSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState<VehicleStatus | ''>('');
   const [includeArchived, setIncludeArchived] = useState(false);
   const [page, setPage] = useState(1);
 
-  // Modals & Action States
   const [detailVehicleId, setDetailVehicleId] = useState<string | null>(null);
   const [markSoldVehicle, setMarkSoldVehicle] = useState<VehicleItem | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<VehicleItem | null>(null);
@@ -401,7 +399,6 @@ export function VehiclesPage() {
         />
       )}
 
-      {/* 1-Row Simple Filter Bar */}
       <div className="flex items-center gap-3 rounded-md border border-[#E2E8F0] bg-white p-4">
         <div className="relative flex-1">
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />

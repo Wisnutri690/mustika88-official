@@ -5,9 +5,22 @@ const config: Config = {
   theme: {
     extend: {
       fontFamily: {
-        display: ['"Barlow Condensed"', 'ui-sans-serif', 'system-ui', 'sans-serif'],
-        sans: ['"IBM Plex Sans"', 'ui-sans-serif', 'system-ui', 'sans-serif'],
-        mono: ['"IBM Plex Mono"', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+        display: [
+          '"Archivo"',
+          '"Space Grotesk"',
+          'ui-sans-serif',
+          'system-ui',
+          'sans-serif',
+        ],
+        sans: ['"Plus Jakarta Sans"', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+        mono: ['"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+      },
+      letterSpacing: {
+        editorial: '-0.03em',
+      },
+      lineHeight: {
+        'editorial-tight': '0.96',
+        editorial: '1.02',
       },
       colors: {
         brand: {

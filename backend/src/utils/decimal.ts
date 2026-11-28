@@ -1,7 +1,3 @@
-/**
- * Helper untuk serialisasi dan kalkulasi nominal Rupiah berbasis Decimal(15, 0)
- * agar tidak terjadi hilangnya presisi floating-point dan selalu dikirim sebagai string (PRD 11.1).
- */
 export function formatDecimalToString(value: { toString(): string } | string | bigint): string {
   if (typeof value === 'string') {
     const trimmed = value.trim();

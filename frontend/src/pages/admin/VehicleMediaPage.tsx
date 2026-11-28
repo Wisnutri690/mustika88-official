@@ -484,7 +484,6 @@ export function VehicleMediaPage() {
       </div>
 
       <div className="grid grid-cols-12 items-start gap-6">
-        {/* Left Vehicle Picker */}
         <div className="col-span-4 rounded-md border border-[#E2E8F0] bg-white">
           <div className="border-b border-[#E2E8F0] p-4 space-y-2.5">
             <div className="font-display text-base font-bold uppercase text-[#1E3A8A]">
@@ -601,7 +600,6 @@ export function VehicleMediaPage() {
           </div>
         </div>
 
-        {/* Right Workspace */}
         <div className="col-span-8 space-y-6">
           {!selectedVehicleId && (
             <EmptyState
@@ -662,7 +660,6 @@ export function VehicleMediaPage() {
                 />
               )}
 
-              {/* Upload Photos */}
               <div className="rounded-md border border-[#E2E8F0] bg-white p-6">
                 <div className="flex items-center justify-between">
                   <div>
@@ -780,7 +777,6 @@ export function VehicleMediaPage() {
                 </div>
               )}
 
-              {/* Photo Gallery */}
               <div className="rounded-md border border-[#E2E8F0] bg-white p-6">
                 <h3 className="font-display text-lg font-bold uppercase text-[#1E3A8A]">
                   Galeri Foto ({orderedImages.length})
@@ -893,7 +889,6 @@ export function VehicleMediaPage() {
                 )}
               </div>
 
-              {/* Video URL Section */}
               <div className="rounded-md border border-[#E2E8F0] bg-white p-6">
                 <h3 className="font-display text-lg font-bold uppercase text-[#1E3A8A]">
                   Link Video ({orderedVideos.length})

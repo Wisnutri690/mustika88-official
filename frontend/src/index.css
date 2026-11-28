@@ -10,30 +10,69 @@
   }
 }
 
+@layer components {
+  .font-editorial {
+    font-family: 'Archivo', 'Space Grotesk', ui-sans-serif, system-ui, sans-serif;
+    letter-spacing: -0.03em;
+    line-height: 1.02;
+  }
+
+  .swiss-hairline {
+    border-color: rgba(15, 23, 42, 0.14);
+  }
+}
+
 .bg-blueprint-grid {
   background-color: #f8fafc;
-  background-image:
-    linear-gradient(to right, rgba(30, 58, 138, 0.09) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(30, 58, 138, 0.09) 1px, transparent 1px),
-    linear-gradient(to right, rgba(15, 23, 42, 0.045) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(15, 23, 42, 0.045) 1px, transparent 1px);
-  background-size:
-    120px 120px,
-    120px 120px,
-    24px 24px,
-    24px 24px;
+  background-image: linear-gradient(
+    180deg,
+    rgba(241, 245, 249, 0.7) 0%,
+    rgba(248, 250, 252, 0.95) 100%
+  );
 }
 
 .bg-blueprint-grid-white {
   background-color: #ffffff;
-  background-image:
-    linear-gradient(to right, rgba(30, 58, 138, 0.075) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(30, 58, 138, 0.075) 1px, transparent 1px),
-    linear-gradient(to right, rgba(15, 23, 42, 0.035) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(15, 23, 42, 0.035) 1px, transparent 1px);
-  background-size:
-    120px 120px,
-    120px 120px,
-    24px 24px,
-    24px 24px;
+  background-image: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 1) 0%,
+    rgba(248, 250, 252, 0.75) 100%
+  );
+}
+
+.bg-fleet-stripes {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    #1e3a8a 0px,
+    #1e3a8a 10px,
+    #1d4ed8 10px,
+    #1d4ed8 16px,
+    #ea580c 16px,
+    #ea580c 26px,
+    #f8fafc 26px,
+    #f8fafc 30px
+  );
+}
+
+.bg-fleet-stripes-subtle {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    rgba(30, 58, 138, 0.08) 0px,
+    rgba(30, 58, 138, 0.08) 12px,
+    transparent 12px,
+    transparent 24px,
+    rgba(234, 88, 12, 0.08) 24px,
+    rgba(234, 88, 12, 0.08) 36px,
+    transparent 36px,
+    transparent 48px
+  );
+}
+
+.scrollbar-none {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.scrollbar-none::-webkit-scrollbar {
+  display: none;
 }

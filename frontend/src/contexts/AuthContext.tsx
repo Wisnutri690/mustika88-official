@@ -49,7 +49,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const count = await getUnreadNotificationCount();
       setUnreadCount(count);
     } catch {
-      // Abaikan error non-kritis pada badge count agar tidak mengganggu UI utama
     }
   }, []);
 

@@ -36,7 +36,6 @@ export function WebsiteSettingsPage() {
   const [errorCode, setErrorCode] = useState<string | undefined>(undefined);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
 
-  // Info Showroom
   const [companyName, setCompanyName] = useState('');
   const [companyDescription, setCompanyDescription] = useState('');
   const [companyLogoUrl, setCompanyLogoUrl] = useState('');
@@ -44,12 +43,10 @@ export function WebsiteSettingsPage() {
   const [googleMapsUrl, setGoogleMapsUrl] = useState('');
   const [googleMapsEmbedUrl, setGoogleMapsEmbedUrl] = useState('');
 
-  // Kontak & WA Resmi
   const [officialWhatsappNumber, setOfficialWhatsappNumber] = useState('');
   const [contactPhone, setContactPhone] = useState('');
   const [contactEmail, setContactEmail] = useState('');
 
-  // Jam Operasional
   const [operatingHours, setOperatingHours] = useState<OperatingHoursConfig>({
     monday: '',
     tuesday: '',
@@ -60,7 +57,6 @@ export function WebsiteSettingsPage() {
     sunday: '',
   });
 
-  // Teks Beranda & Media Sosial
   const [heroTitle, setHeroTitle] = useState('');
   const [heroSubtitle, setHeroSubtitle] = useState('');
   const [socialLinks, setSocialLinks] = useState<SocialLinksConfig>({
@@ -293,7 +289,6 @@ export function WebsiteSettingsPage() {
       )}
 
       <div className="grid grid-cols-12 items-start gap-6">
-        {/* Left Column: 1. Info Showroom & 2. Kontak & WA Resmi */}
         <div className="col-span-7 space-y-6">
           <section className="rounded-md border border-[#E2E8F0] bg-white p-6 space-y-4">
             <h2 className="border-b border-[#E2E8F0] pb-3 font-display text-lg font-bold uppercase tracking-tight text-[#1E3A8A]">
@@ -507,7 +502,6 @@ export function WebsiteSettingsPage() {
           </section>
         </div>
 
-        {/* Right Column: 3. Jam Operasional & 4. Beranda + Sosial */}
         <div className="col-span-5 space-y-6">
           <section className="rounded-md border border-[#E2E8F0] bg-white p-6">
             <h2 className="border-b border-[#E2E8F0] pb-3 font-display text-lg font-bold uppercase tracking-tight text-[#1E3A8A]">
