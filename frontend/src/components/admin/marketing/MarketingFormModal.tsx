@@ -37,6 +37,7 @@ export function MarketingFormModal({
   const [isActive, setIsActive] = useState(true);
 
   const [submitting, setSubmitting] = useState(false);
+  const [isCroppingPhoto, setIsCroppingPhoto] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [errorCode, setErrorCode] = useState<string | undefined>(undefined);
 
@@ -140,7 +141,7 @@ export function MarketingFormModal({
           <button
             type="submit"
             form="marketing-form"
-            disabled={submitting}
+            disabled={submitting || isCroppingPhoto}
             className="inline-flex items-center gap-2 rounded-sm bg-[#EA580C] px-5 py-2 text-xs font-bold uppercase tracking-wider text-white hover:bg-[#C2410C] disabled:cursor-not-allowed disabled:opacity-60"
           >
             {submitting && <Loader2 className="h-4 w-4 animate-spin" />}
@@ -246,7 +247,9 @@ export function MarketingFormModal({
           label="Foto Profil (Opsional)"
           file={photoFile}
           existingUrl={existingPhotoUrl}
+          enableSquareCrop
           disabled={submitting}
+          onCroppingChange={setIsCroppingPhoto}
           onFileChange={(file) => {
             setPhotoFile(file);
             if (file) {

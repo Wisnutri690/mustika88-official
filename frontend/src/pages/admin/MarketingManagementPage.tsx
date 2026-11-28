@@ -1,5 +1,6 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
+  ArrowRight,
   CheckCircle2,
   Pencil,
   Plus,
@@ -160,11 +161,24 @@ export function MarketingManagementPage() {
     }
   };
 
+  const rouletteQueue = useMemo(
+    () =>
+      marketings
+        .filter((m) => m.roulettePosition !== null && m.roulettePosition !== undefined)
+        .sort((a, b) => (a.roulettePosition ?? 999) - (b.roulettePosition ?? 999)),
+    [marketings],
+  );
+
+  const nextRouletteMarketing = useMemo(
+    () => rouletteQueue.find((m) => m.isNextRoulette) ?? rouletteQueue[0] ?? null,
+    [rouletteQueue],
+  );
+
   const columns: DataTableColumn<MarketingItem>[] = [
     {
       key: 'profile',
       header: 'Foto & Nama',
-      widthClass: 'min-w-[280px]',
+      widthClass: 'min-w-[260px]',
       render: (row) => (
         <div className="flex items-center gap-3.5">
           {row.photoUrl ? (
@@ -180,34 +194,34 @@ export function MarketingManagementPage() {
           )}
 
           <div className="min-w-0">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="truncate font-bold text-[#0F172A]">{row.name}</span>
-              {row.isNextRoulette && (
-                <span className="inline-flex items-center gap-1 rounded-sm bg-[#EA580C] px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-white">
-                  <Shuffle className="h-3 w-3" />
-                  Giliran Berikutnya (#1)
-                </span>
-              )}
-            </div>
-            <div className="mt-0.5 flex flex-wrap items-center gap-2 font-mono text-[11px] tabular-nums text-slate-500">
-              <span>Urutan #{row.sortOrder}</span>
-              {row.roulettePosition !== null && row.roulettePosition !== undefined ? (
-                <span
-                  className={`rounded-sm px-1.5 py-0.5 text-[10px] font-semibold ${
-                    row.isNextRoulette
-                      ? 'bg-orange-50 text-[#EA580C] border border-orange-200'
-                      : 'bg-blue-50 text-[#1E3A8A] border border-blue-200'
-                  }`}
-                >
-                  Antrean Roulette #{row.roulettePosition}
-                </span>
-              ) : (
-                <span className="text-[10px] text-slate-400">Tidak di antrean</span>
-              )}
+            <div className="truncate font-bold text-[#0F172A]">{row.name}</div>
+            <div className="font-mono text-[11px] tabular-nums text-slate-500">
+              Urutan #{row.sortOrder}
             </div>
           </div>
         </div>
       ),
+    },
+    {
+      key: 'roulette',
+      header: 'Antrean',
+      align: 'center',
+      render: (row) => {
+        if (row.roulettePosition === null || row.roulettePosition === undefined) {
+          return <span className="font-mono text-xs text-slate-400">—</span>;
+        }
+        return (
+          <span
+            className={`inline-flex items-center justify-center rounded-sm px-2 py-0.5 font-mono text-[11px] font-bold tabular-nums ${
+              row.isNextRoulette
+                ? 'bg-[#EA580C] text-white'
+                : 'border border-slate-200 bg-slate-100 text-[#1E3A8A]'
+            }`}
+          >
+            #{row.roulettePosition}
+          </span>
+        );
+      },
     },
     {
       key: 'phone',
@@ -361,6 +375,77 @@ export function MarketingManagementPage() {
           onRetry={() => void fetchMarketings()}
           onDismiss={() => setErrorMessage(null)}
         />
+      )}
+
+      {!loading && !(errorMessage && marketings.length === 0) && (
+        <section className="rounded-md border border-[#E2E8F0] bg-white p-4">
+          <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+            <div className="flex items-center gap-3.5">
+              {nextRouletteMarketing ? (
+                <>
+                  {nextRouletteMarketing.photoUrl ? (
+                    <img
+                      src={nextRouletteMarketing.photoUrl}
+                      alt={nextRouletteMarketing.name}
+                      className="h-12 w-12 shrink-0 rounded-sm border border-orange-200 object-cover"
+                    />
+                  ) : (
+                    <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-sm border border-orange-200 bg-orange-50 text-[#EA580C]">
+                      <User className="h-5 w-5" />
+                    </div>
+                  )}
+
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#1E3A8A]">
+                      <Shuffle className="h-3.5 w-3.5 text-[#EA580C]" />
+                      <span>Estimasi Giliran Roulette (Pilih Acak)</span>
+                    </div>
+                    <div className="mt-0.5 flex flex-wrap items-center gap-2">
+                      <span className="text-base font-extrabold text-[#0F172A]">
+                        {nextRouletteMarketing.name}
+                      </span>
+                      <span className="rounded-sm bg-[#EA580C] px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-white">
+                        Giliran Berikutnya #1
+                      </span>
+                      <StatusBadge status={nextRouletteMarketing.status} sharp />
+                    </div>
+                  </div>
+                </>
+              ) : (
+                <div className="flex items-center gap-2.5 text-sm text-slate-500">
+                  <Shuffle className="h-4 w-4 text-slate-400" />
+                  <span>
+                    Belum ada marketing berstatus <strong>ACTIVE</strong> dalam antrean roulette.
+                  </span>
+                </div>
+              )}
+            </div>
+
+            {rouletteQueue.length > 0 && (
+              <div className="flex flex-wrap items-center gap-1.5">
+                {rouletteQueue.map((item, idx) => (
+                  <div key={item.id} className="flex items-center gap-1.5">
+                    <span
+                      className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold ${
+                        item.isNextRoulette
+                          ? 'border-orange-300 bg-orange-50 text-[#EA580C]'
+                          : 'border-[#E2E8F0] bg-[#F8FAFC] text-[#334155]'
+                      }`}
+                    >
+                      <span className="font-mono text-[11px] font-bold tabular-nums">
+                        #{item.roulettePosition}
+                      </span>
+                      <span className="max-w-[120px] truncate">{item.name}</span>
+                    </span>
+                    {idx < rouletteQueue.length - 1 && (
+                      <ArrowRight className="h-3.5 w-3.5 shrink-0 text-slate-400" />
+                    )}
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </section>
       )}
 
       {!(errorMessage && marketings.length === 0 && !loading) && (
