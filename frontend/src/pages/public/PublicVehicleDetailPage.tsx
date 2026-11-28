@@ -8,10 +8,12 @@ import {
   MapPin,
   MessageCircle,
   PlayCircle,
+  ZoomIn,
 } from 'lucide-react';
 import { Link, useParams } from 'react-router-dom';
 import { BlueprintBackdrop } from '../../components/public/BlueprintBackdrop';
 import { RevealOnScroll } from '../../components/public/RevealOnScroll';
+import { VehicleLightboxModal } from '../../components/public/VehicleLightboxModal';
 import { EmptyState } from '../../components/ui/EmptyState';
 import { ErrorAlert } from '../../components/ui/ErrorAlert';
 import { LoadingState } from '../../components/ui/LoadingState';
@@ -71,6 +73,7 @@ export function PublicVehicleDetailPage() {
   );
   const [selectedImageIndex, setSelectedImageIndex] = useState(0);
   const [selectedVideoIndex, setSelectedVideoIndex] = useState(0);
+  const [lightboxOpen, setLightboxOpen] = useState(false);
 
   const requestIdRef = useRef(0);
 
@@ -350,17 +353,41 @@ export function PublicVehicleDetailPage() {
 
               {activeMediaTab === 'photos' ? (
                 <div className="p-4 sm:p-5">
-                  <div className="aspect-[16/10] overflow-hidden rounded-lg border border-slate-900/10 bg-slate-100">
+                  <div
+                    role={activePhoto ? 'button' : undefined}
+                    tabIndex={activePhoto ? 0 : undefined}
+                    onClick={() => {
+                      if (activePhoto) {
+                        setLightboxOpen(true);
+                      }
+                    }}
+                    onKeyDown={(event) => {
+                      if (activePhoto && (event.key === 'Enter' || event.key === ' ')) {
+                        event.preventDefault();
+                        setLightboxOpen(true);
+                      }
+                    }}
+                    aria-label={activePhoto ? `Perbesar foto ${vehicle.name}` : undefined}
+                    className={`group relative h-[300px] overflow-hidden rounded-lg border border-slate-900/10 bg-slate-900 sm:h-[400px] lg:h-[440px] ${
+                      activePhoto ? 'cursor-zoom-in' : ''
+                    }`}
+                  >
                     {activePhoto ? (
-                      <img
-                        src={activePhoto.url}
-                        alt={vehicle.name}
-                        className="h-full w-full object-cover"
-                      />
+                      <>
+                        <img
+                          src={activePhoto.url}
+                          alt={vehicle.name}
+                          className="h-full w-full object-contain"
+                        />
+                        <div className="pointer-events-none absolute bottom-3 right-3 inline-flex items-center gap-1.5 rounded-full bg-black/70 px-3 py-1.5 font-mono text-[11px] font-semibold text-white opacity-85 backdrop-blur-sm transition-opacity group-hover:opacity-100">
+                          <ZoomIn className="h-3.5 w-3.5" />
+                          <span>Klik untuk perbesar</span>
+                        </div>
+                      </>
                     ) : (
                       <div className="flex h-full w-full flex-col items-center justify-center gap-2 text-slate-400">
                         <CarFront className="h-12 w-12" />
-                        <span className="font-mono text-xs uppercase text-slate-500">
+                        <span className="font-mono text-xs uppercase text-slate-400">
                           Foto unit belum tersedia
                         </span>
                       </div>
@@ -420,22 +447,14 @@ export function PublicVehicleDetailPage() {
                             className="h-full w-full border-0"
                           />
                         ) : activeVideo && isSafeHttpUrl(activeVideo.url) ? (
-                          <div className="flex h-full flex-col items-center justify-center p-6 text-center text-white">
-                            <PlayCircle className="h-10 w-10 text-[#EA580C]" />
-                            <p className="mt-3 text-xs text-slate-300">
-                              Tautan video eksternal tersedia untuk diputar di tab
-                              baru.
-                            </p>
-                            <a
-                              href={activeVideo.url}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="mt-4 inline-flex items-center gap-1.5 rounded-lg bg-[#EA580C] px-4 py-2 text-xs font-bold uppercase tracking-wider text-white hover:bg-[#C2410C]"
-                            >
-                              <span>Putar Video Unit</span>
-                              <ExternalLink className="h-3.5 w-3.5" />
-                            </a>
-                          </div>
+                          <video
+                            key={activeVideo.id}
+                            src={activeVideo.url}
+                            controls
+                            playsInline
+                            preload="metadata"
+                            className="h-full w-full bg-black object-contain"
+                          />
                         ) : (
                           <div className="flex h-full items-center justify-center text-xs text-slate-400">
                             URL video tidak valid.
@@ -708,6 +727,14 @@ export function PublicVehicleDetailPage() {
           </button>
         </div>
       </div>
+      <VehicleLightboxModal
+        isOpen={lightboxOpen}
+        photos={photoItems}
+        currentIndex={selectedImageIndex}
+        vehicleName={vehicle.name}
+        onClose={() => setLightboxOpen(false)}
+        onIndexChange={setSelectedImageIndex}
+      />
     </div>
   );
 }

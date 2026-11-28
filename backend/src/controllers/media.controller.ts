@@ -1,10 +1,10 @@
 import { NextFunction, Request, Response } from 'express';
 import { AppError } from '../utils/AppError';
 import * as mediaService from '../services/media.service';
-import type {
-  CreateVideoBody,
-  ReorderMediaBody,
-  UpdateVideoBody,
+import {
+  createVideoBodySchema,
+  type ReorderMediaBody,
+  type UpdateVideoBody,
 } from '../validators/media.validator';
 
 export async function uploadImages(
@@ -70,7 +70,13 @@ export async function addVideo(
     if (!req.admin) {
       throw new AppError('Authentication required', 401, 'UNAUTHORIZED');
     }
-    const body = req.body as CreateVideoBody;
+    if (req.file || req.is('multipart/form-data')) {
+      const media = await mediaService.uploadVehicleVideo(req.params.id, req.file, req.admin);
+      res.status(201).json({ success: true, data: { media } });
+      return;
+    }
+
+    const body = createVideoBodySchema.parse(req.body);
     const media = await mediaService.addVehicleVideo(req.params.id, body, req.admin);
     res.status(201).json({ success: true, data: { media } });
   } catch (err) {

@@ -20,13 +20,11 @@ import {
   Image as ImageIcon,
   Loader2,
   Pencil,
-  Plus,
   Save,
   Search,
   Star,
   Trash2,
   Upload,
-  Video,
   X,
 } from 'lucide-react';
 import {
@@ -35,15 +33,16 @@ import {
   ErrorAlert,
   LoadingState,
   StatusBadge,
+  VideoDropzone,
 } from '../../components/ui';
 import { extractApiError } from '../../services/api';
 import {
-  addVehicleVideo,
   deleteVehicleMedia,
   reorderVehicleMedia,
   setPrimaryVehicleImage,
   updateVehicleVideo,
   uploadVehicleImages,
+  uploadVehicleVideo,
 } from '../../services/media.service';
 import {
   getAdminVehicleById,
@@ -119,7 +118,7 @@ export function VehicleMediaPage() {
   const [savingOrder, setSavingOrder] = useState(false);
   const [settingPrimaryId, setSettingPrimaryId] = useState<string | null>(null);
 
-  const [videoUrlInput, setVideoUrlInput] = useState('');
+  const [pendingVideoFile, setPendingVideoFile] = useState<File | null>(null);
   const [addingVideo, setAddingVideo] = useState(false);
   const [editingVideoId, setEditingVideoId] = useState<string | null>(null);
   const [editingVideoUrl, setEditingVideoUrl] = useState('');
@@ -399,22 +398,24 @@ export function VehicleMediaPage() {
 
   const handleAddVideo = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (!selectedVehicle || !videoUrlInput.trim()) {
+    if (!selectedVehicle || !pendingVideoFile) {
       return;
     }
 
     setAddingVideo(true);
     setActionError(null);
+    setActionErrorCode(undefined);
     setActionSuccess(null);
 
     try {
-      await addVehicleVideo(selectedVehicle.id, { url: videoUrlInput.trim() });
-      setVideoUrlInput('');
-      setActionSuccess('Link video berhasil ditambahkan.');
+      await uploadVehicleVideo(selectedVehicle.id, pendingVideoFile);
+      setPendingVideoFile(null);
+      setActionSuccess('Video unit berhasil diunggah.');
       await loadSelectedVehicleDetail(selectedVehicle.id);
     } catch (err) {
-      const parsed = extractApiError(err, 'Gagal menambahkan link video.');
-      setActionError(`${parsed.message} (${parsed.code})`);
+      const parsed = extractApiError(err, 'Gagal mengunggah video unit.');
+      setActionErrorCode(parsed.code);
+      setActionError(parsed.message);
     } finally {
       setAddingVideo(false);
     }
@@ -898,37 +899,34 @@ export function VehicleMediaPage() {
 
               <div className="rounded-md border border-[#E2E8F0] bg-white p-6">
                 <h3 className="font-display text-lg font-bold uppercase text-[#1E3A8A]">
-                  Link Video ({orderedVideos.length})
+                  Video Unit ({orderedVideos.length})
                 </h3>
 
                 <form
                   onSubmit={(e) => void handleAddVideo(e)}
-                  className="mt-4 flex items-center gap-3"
+                  className="mt-4 space-y-3"
                 >
-                  <div className="relative flex-1">
-                    <Video className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-                    <input
-                      type="url"
-                      required
-                      value={videoUrlInput}
-                      onChange={(e) => setVideoUrlInput(e.target.value)}
-                      disabled={isArchived || addingVideo}
-                      placeholder="https://www.youtube.com/watch?v=..."
-                      className="w-full rounded-sm border border-slate-300 bg-white py-2 pl-9 pr-3 text-xs text-[#0F172A] outline-none focus:border-[#1E3A8A] disabled:bg-slate-100"
-                    />
-                  </div>
-                  <button
-                    type="submit"
-                    disabled={isArchived || addingVideo || !videoUrlInput.trim()}
-                    className="inline-flex items-center gap-1.5 rounded-sm bg-[#EA580C] px-4 py-2 text-xs font-bold uppercase tracking-wider text-white hover:bg-[#C2410C] disabled:opacity-50"
-                  >
-                    {addingVideo ? (
-                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                    ) : (
-                      <Plus className="h-3.5 w-3.5" />
-                    )}
-                    Tambah Video
-                  </button>
+                  <VideoDropzone
+                    file={pendingVideoFile}
+                    disabled={isArchived || addingVideo}
+                    onFileChange={setPendingVideoFile}
+                  />
+                  {pendingVideoFile && (
+                    <div className="flex justify-end">
+                      <button
+                        type="submit"
+                        disabled={isArchived || addingVideo}
+                        className="inline-flex items-center gap-1.5 rounded-sm bg-[#EA580C] px-4 py-2 text-xs font-bold uppercase tracking-wider text-white hover:bg-[#C2410C] disabled:opacity-50"
+                      >
+                        {addingVideo ? (
+                          <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                        ) : (
+                          <Upload className="h-3.5 w-3.5" />
+                        )}
+                        {addingVideo ? 'Mengunggah Video...' : 'Unggah Video'}
+                      </button>
+                    </div>
+                  )}
                 </form>
 
                 {orderedVideos.length > 0 && (

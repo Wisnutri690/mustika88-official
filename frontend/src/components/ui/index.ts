@@ -12,3 +12,4 @@ export { Modal, type ModalProps } from './Modal';
 export { ConfirmDialog, type ConfirmDialogProps } from './ConfirmDialog';
 export { RupiahInput, type RupiahInputProps } from './RupiahInput';
 export { Dropzone, type DropzoneProps } from './Dropzone';
+export { VideoDropzone, type VideoDropzoneProps } from './VideoDropzone';

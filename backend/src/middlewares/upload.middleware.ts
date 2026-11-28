@@ -8,6 +8,15 @@ export const ALLOWED_IMAGE_MIME_TYPES = new Map<string, string>([
   ['image/webp', 'webp'],
 ]);
 
+export const ALLOWED_VIDEO_MIME_TYPES = new Map<string, string>([
+  ['video/mp4', 'mp4'],
+  ['video/webm', 'webm'],
+  ['video/quicktime', 'mov'],
+]);
+
+export const MAX_VIDEO_FILE_SIZE_MB = 50;
+const MAX_VIDEO_FILE_SIZE_BYTES = MAX_VIDEO_FILE_SIZE_MB * 1024 * 1024;
+
 const upload = multer({
   storage: multer.memoryStorage(),
   limits: {
@@ -29,8 +38,30 @@ const upload = multer({
   },
 });
 
+const uploadVideo = multer({
+  storage: multer.memoryStorage(),
+  limits: {
+    fileSize: MAX_VIDEO_FILE_SIZE_BYTES,
+    files: 1,
+  },
+  fileFilter: (_req, file, cb) => {
+    if (!ALLOWED_VIDEO_MIME_TYPES.has(file.mimetype)) {
+      cb(
+        new AppError(
+          `Format video tidak didukung (${file.mimetype}). Gunakan MP4, WEBM, atau MOV.`,
+          400,
+          'INVALID_VIDEO_TYPE'
+        )
+      );
+      return;
+    }
+    cb(null, true);
+  },
+});
+
 export const uploadVehicleImagesMiddleware = upload.array('images', env.MAX_IMAGES_PER_UPLOAD);
 export const uploadMarketingPhotoMiddleware = upload.single('photo');
+export const uploadVehicleVideoMiddleware = uploadVideo.single('video');
 
 function matchesMagicBytes(buffer: Buffer, mimetype: string): boolean {
   if (buffer.length < 12) {
@@ -83,4 +114,59 @@ export function validateUploadedImageFiles(files: Express.Multer.File[] | undefi
   }
 
   return files;
+}
+
+function matchesVideoMagicBytes(buffer: Buffer, mimetype: string): boolean {
+  if (buffer.length < 12) {
+    return false;
+  }
+
+  if (mimetype === 'video/mp4' || mimetype === 'video/quicktime') {
+    return buffer.subarray(4, 8).toString('ascii') === 'ftyp';
+  }
+
+  if (mimetype === 'video/webm') {
+    return (
+      buffer[0] === 0x1a &&
+      buffer[1] === 0x45 &&
+      buffer[2] === 0xdf &&
+      buffer[3] === 0xa3
+    );
+  }
+
+  return false;
+}
+
+export function validateUploadedVideoFile(
+  file: Express.Multer.File | undefined
+): Express.Multer.File {
+  if (!file) {
+    throw new AppError('File video wajib diunggah', 400, 'VIDEO_REQUIRED');
+  }
+
+  if (!ALLOWED_VIDEO_MIME_TYPES.has(file.mimetype)) {
+    throw new AppError(
+      `Format video tidak didukung (${file.mimetype}). Gunakan MP4, WEBM, atau MOV.`,
+      400,
+      'INVALID_VIDEO_TYPE'
+    );
+  }
+
+  if (file.size > MAX_VIDEO_FILE_SIZE_BYTES) {
+    throw new AppError(
+      `Ukuran file video melebihi batas maksimal ${MAX_VIDEO_FILE_SIZE_MB} MB`,
+      400,
+      'VIDEO_TOO_LARGE'
+    );
+  }
+
+  if (!matchesVideoMagicBytes(file.buffer, file.mimetype)) {
+    throw new AppError(
+      `Konten file "${file.originalname}" tidak sesuai dengan format video ${file.mimetype}`,
+      400,
+      'INVALID_VIDEO_SIGNATURE'
+    );
+  }
+
+  return file;
 }

@@ -2,7 +2,10 @@ import { Router } from 'express';
 import * as vehicleController from '../controllers/vehicle.controller';
 import * as mediaController from '../controllers/media.controller';
 import * as salesController from '../controllers/sales.controller';
-import { uploadVehicleImagesMiddleware } from '../middlewares/upload.middleware';
+import {
+  uploadVehicleImagesMiddleware,
+  uploadVehicleVideoMiddleware,
+} from '../middlewares/upload.middleware';
 import { validateRequest } from '../middlewares/validate.middleware';
 import {
   adminVehicleQuerySchema,
@@ -12,7 +15,6 @@ import {
   vehicleIdParamSchema,
 } from '../validators/vehicle.validator';
 import {
-  createVideoBodySchema,
   reorderMediaBodySchema,
   updateVideoBodySchema,
   vehicleMediaItemParamSchema,
@@ -75,7 +77,14 @@ router.patch(
 );
 router.post(
   '/:id/media/videos',
-  validateRequest({ params: vehicleIdParamSchema, body: createVideoBodySchema }),
+  validateRequest({ params: vehicleIdParamSchema }),
+  uploadVehicleVideoMiddleware,
+  mediaController.addVideo
+);
+router.post(
+  '/:id/videos',
+  validateRequest({ params: vehicleIdParamSchema }),
+  uploadVehicleVideoMiddleware,
   mediaController.addVideo
 );
 router.patch(

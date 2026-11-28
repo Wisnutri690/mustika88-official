@@ -21,11 +21,16 @@ import {
   Video,
   X,
 } from 'lucide-react';
-import { ErrorAlert, LoadingState, RupiahInput } from '../../components/ui';
+import {
+  ErrorAlert,
+  LoadingState,
+  RupiahInput,
+  VideoDropzone,
+} from '../../components/ui';
 import { extractApiError } from '../../services/api';
 import {
-  addVehicleVideo,
   uploadVehicleImages,
+  uploadVehicleVideo,
 } from '../../services/media.service';
 import {
   createVehicle,
@@ -115,7 +120,7 @@ export function VehicleFormPage() {
   const [queuedPhotos, setQueuedPhotos] = useState<QueuedPhoto[]>([]);
   queuedPhotosRef.current = queuedPhotos;
   const [existingMedia, setExistingMedia] = useState<VehicleMediaItem[]>([]);
-  const [videoUrls, setVideoUrls] = useState<string[]>(['']);
+  const [queuedVideoFile, setQueuedVideoFile] = useState<File | null>(null);
   const [mediaError, setMediaError] = useState<string | null>(null);
 
   const [optionalOpen, setOptionalOpen] = useState(false);
@@ -293,19 +298,6 @@ export function VehicleFormPage() {
       parsedMileage = m;
     }
 
-    const cleanedVideoUrls = videoUrls
-      .map((u) => u.trim())
-      .filter((u) => u.length > 0);
-    for (const url of cleanedVideoUrls) {
-      if (!/^https?:\/\//i.test(url)) {
-        setErrorCode('VALIDATION_ERROR');
-        setErrorMessage(
-          `Link video "${url}" harus diawali http:// atau https://.`,
-        );
-        return;
-      }
-    }
-
     const basePayload = {
       name: name.trim(),
       brand: brand.trim(),
@@ -368,8 +360,18 @@ export function VehicleFormPage() {
         }
       }
 
-      for (const vUrl of cleanedVideoUrls) {
-        await addVehicleVideo(saved.id, { url: vUrl });
+      if (queuedVideoFile) {
+        try {
+          await uploadVehicleVideo(saved.id, queuedVideoFile);
+          setQueuedVideoFile(null);
+        } catch (videoErr) {
+          const parsedVideo = extractApiError(
+            videoErr,
+            'Data unit tersimpan, tetapi gagal mengunggah video.',
+          );
+          setMediaError(`${parsedVideo.message} (${parsedVideo.code})`);
+          throw videoErr;
+        }
       }
 
       navigate('/admin/vehicles', {
@@ -737,57 +739,24 @@ export function VehicleFormPage() {
         </div>
 
         <div className="border-t border-[#E2E8F0] pt-4 space-y-2.5">
-          <div className="flex items-center justify-between">
-            <label className="text-xs font-semibold text-[#334155]">
-              Tautan Video Eksternal (YouTube / Vimeo — Opsional)
-            </label>
-            <button
-              type="button"
-              onClick={() => setVideoUrls((prev) => [...prev, ''])}
-              className="inline-flex items-center gap-1 text-xs font-semibold text-[#1E3A8A] hover:text-[#EA580C]"
-            >
-              <Plus className="h-3.5 w-3.5" />
-              Tambah Link Video
-            </button>
-          </div>
-
           {isEditMode && existingVideos.length > 0 && (
             <div className="space-y-1 text-xs text-slate-600">
+              <p className="font-semibold text-[#334155]">Video Tersimpan:</p>
               {existingVideos.map((vid) => (
                 <div key={vid.id} className="flex items-center gap-2 font-mono">
-                  <Video className="h-3.5 w-3.5 text-[#1E3A8A]" />
+                  <Video className="h-3.5 w-3.5 shrink-0 text-[#1E3A8A]" />
                   <span className="truncate">{vid.url}</span>
                 </div>
               ))}
             </div>
           )}
 
-          {videoUrls.map((urlVal, idx) => (
-            <div key={idx} className="flex items-center gap-2">
-              <input
-                type="url"
-                value={urlVal}
-                onChange={(e) =>
-                  setVideoUrls((prev) =>
-                    prev.map((v, i) => (i === idx ? e.target.value : v)),
-                  )
-                }
-                placeholder="https://www.youtube.com/watch?v=..."
-                className="flex-1 rounded-sm border border-slate-300 bg-white px-3.5 py-2 text-xs text-[#0F172A] outline-none focus:border-[#1E3A8A]"
-              />
-              {videoUrls.length > 1 && (
-                <button
-                  type="button"
-                  onClick={() =>
-                    setVideoUrls((prev) => prev.filter((_, i) => i !== idx))
-                  }
-                  className="rounded-sm p-1.5 text-slate-400 hover:text-rose-600"
-                >
-                  <Trash2 className="h-4 w-4" />
-                </button>
-              )}
-            </div>
-          ))}
+          <VideoDropzone
+            label="Unggah Video Unit (Opsional)"
+            file={queuedVideoFile}
+            disabled={submitting}
+            onFileChange={setQueuedVideoFile}
+          />
         </div>
       </section>
 

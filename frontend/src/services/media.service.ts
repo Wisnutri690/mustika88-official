@@ -45,6 +45,21 @@ export async function setPrimaryVehicleImage(
   return response.data.data.media;
 }
 
+export async function uploadVehicleVideo(
+  vehicleId: string,
+  file: File
+): Promise<VehicleMediaItem> {
+  const formData = new FormData();
+  formData.append('video', file);
+
+  const response = await apiClient.post<ApiSuccessResponse<{ media: VehicleMediaItem }>>(
+    `/admin/vehicles/${vehicleId}/media/videos`,
+    formData,
+    { timeout: 120000 }
+  );
+  return response.data.data.media;
+}
+
 export async function addVehicleVideo(
   vehicleId: string,
   payload: AddVehicleVideoPayload

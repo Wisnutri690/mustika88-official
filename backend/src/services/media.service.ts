@@ -4,7 +4,9 @@ import { prisma } from '../config/prisma';
 import { AppError } from '../utils/AppError';
 import {
   ALLOWED_IMAGE_MIME_TYPES,
+  ALLOWED_VIDEO_MIME_TYPES,
   validateUploadedImageFiles,
+  validateUploadedVideoFile,
 } from '../middlewares/upload.middleware';
 import type { AuthenticatedAdmin } from '../middlewares/auth.middleware';
 import type {
@@ -293,6 +295,92 @@ export async function addVehicleVideo(
 
     return created;
   });
+}
+
+export async function uploadVehicleVideo(
+  vehicleId: string,
+  rawFile: Express.Multer.File | undefined,
+  actor: AuthenticatedAdmin
+): Promise<VehicleMedia> {
+  const file = validateUploadedVideoFile(rawFile);
+
+  const vehicleCheck = await prisma.vehicle.findUnique({
+    where: { id: vehicleId },
+    select: { id: true, isArchived: true },
+  });
+
+  if (!vehicleCheck) {
+    throw new AppError('Kendaraan tidak ditemukan', 404, 'VEHICLE_NOT_FOUND');
+  }
+
+  if (vehicleCheck.isArchived) {
+    throw new AppError('Tidak dapat mengunggah media ke kendaraan yang diarsipkan', 409, 'VEHICLE_ARCHIVED');
+  }
+
+  const ext = ALLOWED_VIDEO_MIME_TYPES.get(file.mimetype) ?? 'mp4';
+  const storagePath = `vehicles/videos/${vehicleId}/${crypto.randomUUID()}.${ext}`;
+  const uploaded = await getStorageProvider().uploadFile({
+    path: storagePath,
+    buffer: file.buffer,
+    contentType: file.mimetype,
+  });
+
+  try {
+    return await prisma.$transaction(async (tx) => {
+      await tx.$queryRaw`SELECT "id" FROM "Vehicle" WHERE "id" = ${vehicleId} FOR UPDATE`;
+
+      const lockedVehicle = await tx.vehicle.findUnique({
+        where: { id: vehicleId },
+        select: { id: true, isArchived: true },
+      });
+
+      if (!lockedVehicle || lockedVehicle.isArchived) {
+        throw new AppError('Kendaraan tidak tersedia untuk penambahan video', 409, 'VEHICLE_UNAVAILABLE');
+      }
+
+      const agg = await tx.vehicleMedia.aggregate({
+        where: { vehicleId },
+        _max: { sortOrder: true },
+      });
+      const sortOrder = (agg._max.sortOrder ?? -1) + 1;
+
+      const created = await tx.vehicleMedia.create({
+        data: {
+          vehicleId,
+          type: 'VIDEO',
+          url: uploaded.publicUrl,
+          storagePath: uploaded.storagePath,
+          isPrimary: false,
+          sortOrder,
+        },
+      });
+
+      await recordAuditLog(tx, {
+        actorId: actor.id,
+        actorName: actor.name,
+        action: 'VEHICLE_VIDEO_UPLOADED',
+        entity: 'VehicleMedia',
+        entityId: created.id,
+        afterData: {
+          vehicleId,
+          url: created.url,
+          storagePath: created.storagePath,
+          sortOrder: created.sortOrder,
+        },
+      });
+
+      return created;
+    });
+  } catch (err) {
+    await enqueueStorageCleanupJobs(
+      prisma,
+      [uploaded.storagePath],
+      CleanupReason.UPLOAD_ROLLBACK
+    ).catch((cleanupErr) => {
+      console.error('[StorageRollbackError] Failed to enqueue video UPLOAD_ROLLBACK:', cleanupErr);
+    });
+    throw err;
+  }
 }
 
 export async function updateVehicleVideo(

@@ -11,7 +11,7 @@ export function notFoundHandler(req: Request, _res: Response, next: NextFunction
 
 export function errorHandler(
   err: unknown,
-  _req: Request,
+  req: Request,
   res: Response,
   _next: NextFunction
 ): void {
@@ -42,9 +42,13 @@ export function errorHandler(
   if (err instanceof multer.MulterError) {
     let message = err.message;
     if (err.code === 'LIMIT_FILE_SIZE') {
-      message = `Ukuran file melebihi batas maksimal ${env.MAX_IMAGE_FILE_SIZE_MB} MB`;
+      message = req.originalUrl.includes('/videos')
+        ? 'Ukuran file video melebihi batas maksimal 50 MB'
+        : `Ukuran file melebihi batas maksimal ${env.MAX_IMAGE_FILE_SIZE_MB} MB`;
     } else if (err.code === 'LIMIT_FILE_COUNT') {
-      message = `Jumlah file melebihi batas maksimal ${env.MAX_IMAGES_PER_UPLOAD} file per unggahan`;
+      message = req.originalUrl.includes('/videos')
+        ? 'Hanya 1 file video yang dapat diunggah per permintaan'
+        : `Jumlah file melebihi batas maksimal ${env.MAX_IMAGES_PER_UPLOAD} file per unggahan`;
     } else if (err.code === 'LIMIT_UNEXPECTED_FILE') {
       message = `Field upload file tidak sesuai${err.field ? ` ("${err.field}")` : ''}`;
     }

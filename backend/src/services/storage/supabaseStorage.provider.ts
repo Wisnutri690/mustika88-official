@@ -8,8 +8,23 @@ export interface SupabaseStorageConfig {
   bucket: string;
 }
 
+function normalizeObjectKey(rawPath: string): string {
+  const cleaned = rawPath.trim().replace(/^\/+/, '').replace(/\/{2,}/g, '/');
+  const encodedSegments = cleaned
+    .split('/')
+    .filter((segment) => segment.length > 0)
+    .map((segment) => encodeURIComponent(segment));
+
+  if (encodedSegments.length === 0) {
+    throw new AppError('Invalid empty storage object path', 400, 'INVALID_STORAGE_PATH');
+  }
+
+  return encodedSegments.join('/');
+}
+
 export class SupabaseStorageAdapter implements StorageProvider {
   public readonly providerName = 'supabase';
+  private readonly supabaseUrl: string;
   private readonly bucket: string;
   private readonly client: SupabaseClient;
 
@@ -22,8 +37,9 @@ export class SupabaseStorageAdapter implements StorageProvider {
       );
     }
 
-    this.bucket = config.bucket;
-    this.client = createClient(config.supabaseUrl, config.serviceRoleKey, {
+    this.supabaseUrl = config.supabaseUrl.trim().replace(/\/+$/, '');
+    this.bucket = config.bucket.trim();
+    this.client = createClient(this.supabaseUrl, config.serviceRoleKey, {
       auth: {
         persistSession: false,
         autoRefreshToken: false,
@@ -32,12 +48,13 @@ export class SupabaseStorageAdapter implements StorageProvider {
   }
 
   public async uploadFile(input: StorageUploadInput): Promise<StorageUploadResult> {
+    const objectKey = normalizeObjectKey(input.path);
     let uploadErrorMessage: string | null = null;
 
     try {
       const { error } = await this.client.storage
         .from(this.bucket)
-        .upload(input.path, input.buffer, {
+        .upload(objectKey, input.buffer, {
           contentType: input.contentType,
           upsert: true,
         });
@@ -58,20 +75,25 @@ export class SupabaseStorageAdapter implements StorageProvider {
       );
     }
 
-    const { data } = this.client.storage.from(this.bucket).getPublicUrl(input.path);
+    const { data } = this.client.storage.from(this.bucket).getPublicUrl(objectKey);
 
     return {
-      storagePath: input.path,
+      storagePath: objectKey,
       publicUrl: data.publicUrl,
     };
   }
 
   public async deleteFiles(paths: string[]): Promise<void> {
-    if (paths.length === 0) {
+    const normalizedPaths = paths
+      .map((path) => path.trim())
+      .filter((path) => path.length > 0)
+      .map((path) => normalizeObjectKey(path));
+
+    if (normalizedPaths.length === 0) {
       return;
     }
 
-    const { error } = await this.client.storage.from(this.bucket).remove(paths);
+    const { error } = await this.client.storage.from(this.bucket).remove(normalizedPaths);
     if (error) {
       throw new AppError(
         `Failed to delete files from Supabase Storage: ${error.message}`,
