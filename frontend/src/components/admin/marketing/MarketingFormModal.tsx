@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import { Loader2, User } from 'lucide-react';
+import { Loader2 } from 'lucide-react';
 import { extractApiError } from '../../../services/api';
 import {
   createMarketing,
@@ -9,7 +9,7 @@ import type {
   MarketingItem,
   MarketingStatus,
 } from '../../../types/marketing';
-import { ErrorAlert, Modal } from '../../ui';
+import { Dropzone, ErrorAlert, Modal } from '../../ui';
 
 export interface MarketingFormModalProps {
   isOpen: boolean;
@@ -28,7 +28,9 @@ export function MarketingFormModal({
 }: MarketingFormModalProps) {
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
-  const [photoUrl, setPhotoUrl] = useState('');
+  const [photoFile, setPhotoFile] = useState<File | null>(null);
+  const [existingPhotoUrl, setExistingPhotoUrl] = useState<string | null>(null);
+  const [photoRemoved, setPhotoRemoved] = useState(false);
   const [bio, setBio] = useState('');
   const [sortOrder, setSortOrder] = useState('0');
   const [status, setStatus] = useState<MarketingStatus>('ACTIVE');
@@ -45,11 +47,13 @@ export function MarketingFormModal({
 
     setErrorMessage(null);
     setErrorCode(undefined);
+    setPhotoFile(null);
+    setPhotoRemoved(false);
 
     if (mode === 'edit' && initialMarketing) {
       setName(initialMarketing.name);
       setPhone(initialMarketing.phone ?? '');
-      setPhotoUrl(initialMarketing.photoUrl ?? '');
+      setExistingPhotoUrl(initialMarketing.photoUrl ?? null);
       setBio(initialMarketing.bio ?? '');
       setSortOrder(String(initialMarketing.sortOrder));
       setStatus(initialMarketing.status);
@@ -57,7 +61,7 @@ export function MarketingFormModal({
     } else {
       setName('');
       setPhone('');
-      setPhotoUrl('');
+      setExistingPhotoUrl(null);
       setBio('');
       setSortOrder('0');
       setStatus('ACTIVE');
@@ -87,7 +91,8 @@ export function MarketingFormModal({
     const payload = {
       name: trimmedName,
       phone: phone.trim() || null,
-      photoUrl: photoUrl.trim() || null,
+      photo: photoFile,
+      photoUrl: photoFile ? undefined : photoRemoved ? null : undefined,
       bio: bio.trim() || null,
       status,
       isActive,
@@ -237,36 +242,22 @@ export function MarketingFormModal({
           </div>
         </div>
 
-        <div>
-          <label
-            htmlFor="marketing-photo-url"
-            className="mb-1.5 block text-xs font-semibold text-[#334155]"
-          >
-            URL Foto (Opsional)
-          </label>
-          <div className="flex items-center gap-3">
-            {photoUrl.trim().startsWith('http') ? (
-              <img
-                src={photoUrl.trim()}
-                alt="Preview avatar"
-                className="h-10 w-10 shrink-0 rounded-sm border border-[#E2E8F0] object-cover"
-              />
-            ) : (
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-sm border border-[#E2E8F0] bg-[#F8FAFC] text-slate-400">
-                <User className="h-4 w-4" />
-              </div>
-            )}
-            <input
-              id="marketing-photo-url"
-              type="url"
-              maxLength={1000}
-              value={photoUrl}
-              onChange={(e) => setPhotoUrl(e.target.value)}
-              placeholder="https://example.com/photo.jpg"
-              className="flex-1 rounded-sm border border-slate-300 bg-white px-3.5 py-2 text-sm text-[#0F172A] outline-none focus:border-[#1E3A8A]"
-            />
-          </div>
-        </div>
+        <Dropzone
+          label="Foto Profil (Opsional)"
+          file={photoFile}
+          existingUrl={existingPhotoUrl}
+          disabled={submitting}
+          onFileChange={(file) => {
+            setPhotoFile(file);
+            if (file) {
+              setPhotoRemoved(false);
+            }
+          }}
+          onRemoveExisting={() => {
+            setExistingPhotoUrl(null);
+            setPhotoRemoved(true);
+          }}
+        />
 
         <div>
           <label

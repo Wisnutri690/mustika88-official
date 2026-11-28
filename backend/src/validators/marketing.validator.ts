@@ -35,6 +35,15 @@ const optionalNullableHttpUrl = z
     }
   });
 
+const booleanFormField = z.preprocess((val) => {
+  if (typeof val === 'string') {
+    const normalized = val.trim().toLowerCase();
+    if (normalized === 'true') return true;
+    if (normalized === 'false') return false;
+  }
+  return val;
+}, z.boolean());
+
 export const marketingStatusSchema = z.enum(['ACTIVE', 'OFFLINE', 'ON_LEAVE']);
 
 export const marketingIdParamSchema = z.object({
@@ -47,7 +56,7 @@ export const createMarketingBodySchema = z.object({
   photoUrl: optionalNullableHttpUrl,
   bio: optionalNullableString(1000),
   status: marketingStatusSchema.default('ACTIVE'),
-  isActive: z.boolean().optional().default(true),
+  isActive: booleanFormField.optional().default(true),
   sortOrder: z.coerce.number().int().min(0).max(10000).default(0),
 });
 
@@ -58,7 +67,7 @@ export const updateMarketingBodySchema = z
     photoUrl: optionalNullableHttpUrl,
     bio: optionalNullableString(1000),
     status: marketingStatusSchema.optional(),
-    isActive: z.boolean().optional(),
+    isActive: booleanFormField.optional(),
     sortOrder: z.coerce.number().int().min(0).max(10000).optional(),
   })
   .refine((data) => Object.keys(data).length > 0, {

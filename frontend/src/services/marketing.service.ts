@@ -14,12 +14,45 @@ export async function listAdminMarketings(): Promise<MarketingItem[]> {
   return response.data.data.items;
 }
 
+function buildMarketingFormData(payload: CreateMarketingPayload | UpdateMarketingPayload): FormData {
+  const formData = new FormData();
+
+  if (payload.name !== undefined) {
+    formData.append('name', payload.name);
+  }
+  if (payload.phone !== undefined) {
+    formData.append('phone', payload.phone ?? '');
+  }
+  if (payload.bio !== undefined) {
+    formData.append('bio', payload.bio ?? '');
+  }
+  if (payload.status !== undefined) {
+    formData.append('status', payload.status);
+  }
+  if (payload.isActive !== undefined) {
+    formData.append('isActive', String(payload.isActive));
+  }
+  if (payload.sortOrder !== undefined) {
+    formData.append('sortOrder', String(payload.sortOrder));
+  }
+
+  if (payload.photo) {
+    formData.append('photo', payload.photo);
+  } else if (payload.photoUrl === null) {
+    formData.append('photoUrl', '');
+  }
+
+  return formData;
+}
+
 export async function createMarketing(
   payload: CreateMarketingPayload
 ): Promise<MarketingItem> {
+  const formData = buildMarketingFormData(payload);
   const response = await apiClient.post<ApiSuccessResponse<{ marketing: MarketingItem }>>(
     '/admin/marketings',
-    payload
+    formData,
+    { timeout: 30000 }
   );
   return response.data.data.marketing;
 }
@@ -28,9 +61,11 @@ export async function updateMarketing(
   id: string,
   payload: UpdateMarketingPayload
 ): Promise<MarketingItem> {
+  const formData = buildMarketingFormData(payload);
   const response = await apiClient.put<ApiSuccessResponse<{ marketing: MarketingItem }>>(
     `/admin/marketings/${id}`,
-    payload
+    formData,
+    { timeout: 30000 }
   );
   return response.data.data.marketing;
 }

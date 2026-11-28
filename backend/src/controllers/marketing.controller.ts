@@ -1,11 +1,36 @@
+import crypto from 'crypto';
 import { NextFunction, Request, Response } from 'express';
 import { AppError } from '../utils/AppError';
+import {
+  ALLOWED_IMAGE_MIME_TYPES,
+  validateUploadedImageFiles,
+} from '../middlewares/upload.middleware';
 import * as marketingService from '../services/marketing.service';
+import { getStorageProvider } from '../services/storage';
 import type {
   CreateMarketingBody,
   UpdateMarketingBody,
   UpdateMarketingStatusBody,
 } from '../validators/marketing.validator';
+
+async function uploadMarketingPhotoIfPresent(
+  file: Express.Multer.File | undefined
+): Promise<string | undefined> {
+  if (!file) {
+    return undefined;
+  }
+
+  const [validated] = validateUploadedImageFiles([file]);
+  const ext = ALLOWED_IMAGE_MIME_TYPES.get(validated.mimetype) ?? 'bin';
+  const storagePath = `marketing/${crypto.randomUUID()}.${ext}`;
+  const uploaded = await getStorageProvider().uploadFile({
+    path: storagePath,
+    buffer: validated.buffer,
+    contentType: validated.mimetype,
+  });
+
+  return uploaded.publicUrl;
+}
 
 export async function listAdminMarketings(
   _req: Request,
@@ -43,7 +68,14 @@ export async function createMarketing(
       throw new AppError('Authentication required', 401, 'UNAUTHORIZED');
     }
     const body = req.body as CreateMarketingBody;
-    const marketing = await marketingService.createMarketing(body, req.admin);
+    const uploadedPhotoUrl = await uploadMarketingPhotoIfPresent(req.file);
+    const marketing = await marketingService.createMarketing(
+      {
+        ...body,
+        ...(uploadedPhotoUrl !== undefined ? { photoUrl: uploadedPhotoUrl } : {}),
+      },
+      req.admin
+    );
     res.status(201).json({ success: true, data: { marketing } });
   } catch (err) {
     next(err);
@@ -60,7 +92,15 @@ export async function updateMarketing(
       throw new AppError('Authentication required', 401, 'UNAUTHORIZED');
     }
     const body = req.body as UpdateMarketingBody;
-    const marketing = await marketingService.updateMarketing(req.params.id, body, req.admin);
+    const uploadedPhotoUrl = await uploadMarketingPhotoIfPresent(req.file);
+    const marketing = await marketingService.updateMarketing(
+      req.params.id,
+      {
+        ...body,
+        ...(uploadedPhotoUrl !== undefined ? { photoUrl: uploadedPhotoUrl } : {}),
+      },
+      req.admin
+    );
     res.status(200).json({ success: true, data: { marketing } });
   } catch (err) {
     next(err);

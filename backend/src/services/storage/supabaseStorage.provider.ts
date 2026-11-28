@@ -32,16 +32,27 @@ export class SupabaseStorageAdapter implements StorageProvider {
   }
 
   public async uploadFile(input: StorageUploadInput): Promise<StorageUploadResult> {
-    const { error } = await this.client.storage
-      .from(this.bucket)
-      .upload(input.path, input.buffer, {
-        contentType: input.contentType,
-        upsert: false,
-      });
+    let uploadErrorMessage: string | null = null;
 
-    if (error) {
+    try {
+      const { error } = await this.client.storage
+        .from(this.bucket)
+        .upload(input.path, input.buffer, {
+          contentType: input.contentType,
+          upsert: true,
+        });
+
+      if (error) {
+        uploadErrorMessage = error.message;
+      }
+    } catch (err) {
+      uploadErrorMessage =
+        err instanceof Error ? err.message : 'Unexpected error communicating with Supabase Storage';
+    }
+
+    if (uploadErrorMessage) {
       throw new AppError(
-        `Failed to upload media to Supabase Storage: ${error.message}`,
+        `Failed to upload media to Supabase Storage bucket "${this.bucket}": ${uploadErrorMessage}`,
         502,
         'STORAGE_UPLOAD_FAILED'
       );

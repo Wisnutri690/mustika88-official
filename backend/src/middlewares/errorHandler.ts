@@ -40,11 +40,20 @@ export function errorHandler(
   }
 
   if (err instanceof multer.MulterError) {
+    let message = err.message;
+    if (err.code === 'LIMIT_FILE_SIZE') {
+      message = `Ukuran file melebihi batas maksimal ${env.MAX_IMAGE_FILE_SIZE_MB} MB`;
+    } else if (err.code === 'LIMIT_FILE_COUNT') {
+      message = `Jumlah file melebihi batas maksimal ${env.MAX_IMAGES_PER_UPLOAD} file per unggahan`;
+    } else if (err.code === 'LIMIT_UNEXPECTED_FILE') {
+      message = `Field upload file tidak sesuai${err.field ? ` ("${err.field}")` : ''}`;
+    }
+
     res.status(400).json({
       success: false,
       error: {
-        code: 'FILE_UPLOAD_ERROR',
-        message: err.message,
+        code: `FILE_UPLOAD_${err.code}`,
+        message,
       },
     });
     return;

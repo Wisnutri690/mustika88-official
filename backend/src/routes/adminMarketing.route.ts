@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import * as marketingController from '../controllers/marketing.controller';
+import { uploadMarketingPhotoMiddleware } from '../middlewares/upload.middleware';
 import { validateRequest } from '../middlewares/validate.middleware';
 import {
   createMarketingBodySchema,
@@ -13,12 +14,15 @@ const router = Router();
 router.get('/', marketingController.listAdminMarketings);
 router.post(
   '/',
+  uploadMarketingPhotoMiddleware,
   validateRequest({ body: createMarketingBodySchema }),
   marketingController.createMarketing
 );
 router.put(
   '/:id',
-  validateRequest({ params: marketingIdParamSchema, body: updateMarketingBodySchema }),
+  validateRequest({ params: marketingIdParamSchema }),
+  uploadMarketingPhotoMiddleware,
+  validateRequest({ body: updateMarketingBodySchema }),
   marketingController.updateMarketing
 );
 router.patch(

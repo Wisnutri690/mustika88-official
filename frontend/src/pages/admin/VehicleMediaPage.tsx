@@ -130,6 +130,7 @@ export function VehicleMediaPage() {
   const [deletingMedia, setDeletingMedia] = useState(false);
   const [deleteMediaError, setDeleteMediaError] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
+  const [actionErrorCode, setActionErrorCode] = useState<string | undefined>(undefined);
   const [actionSuccess, setActionSuccess] = useState<string | null>(null);
 
   const revokeUploadUrls = useCallback((items: PendingUploadFile[]) => {
@@ -324,6 +325,7 @@ export function VehicleMediaPage() {
     }
     setUploading(true);
     setActionError(null);
+    setActionErrorCode(undefined);
     setActionSuccess(null);
 
     try {
@@ -339,7 +341,8 @@ export function VehicleMediaPage() {
       ]);
     } catch (err) {
       const parsed = extractApiError(err, 'Gagal mengunggah foto.');
-      setActionError(`${parsed.message} (${parsed.code})`);
+      setActionErrorCode(parsed.code);
+      setActionError(parsed.message);
     } finally {
       setUploading(false);
     }
@@ -656,7 +659,11 @@ export function VehicleMediaPage() {
               {actionError && (
                 <ErrorAlert
                   message={actionError}
-                  onDismiss={() => setActionError(null)}
+                  code={actionErrorCode}
+                  onDismiss={() => {
+                    setActionError(null);
+                    setActionErrorCode(undefined);
+                  }}
                 />
               )}
 

@@ -130,6 +130,7 @@ export function VehicleFormPage() {
   const [submitting, setSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [errorCode, setErrorCode] = useState<string | undefined>(undefined);
+  const createdVehicleIdRef = useRef<string | null>(null);
 
   const revokeUrls = useCallback((items: QueuedPhoto[]) => {
     for (const item of items) {
@@ -324,13 +325,23 @@ export function VehicleFormPage() {
     };
 
     setSubmitting(true);
+    setMediaError(null);
+    let savedVehicleId = isEditMode && id ? id : createdVehicleIdRef.current;
+    let savedVehicleName = name.trim();
+
     try {
-      const saved = isEditMode && id
-        ? await updateVehicle(id, basePayload)
+      const saved = savedVehicleId
+        ? await updateVehicle(savedVehicleId, basePayload)
         : await createVehicle({ ...basePayload, status });
 
+      savedVehicleId = saved.id;
+      savedVehicleName = saved.name;
+      if (!isEditMode) {
+        createdVehicleIdRef.current = saved.id;
+      }
+
       if (
-        isEditMode &&
+        (isEditMode || createdVehicleIdRef.current !== null) &&
         initialVehicle &&
         !initialVehicle.isArchived &&
         initialVehicle.status !== 'SOLD' &&
@@ -340,12 +351,21 @@ export function VehicleFormPage() {
       }
 
       if (queuedPhotosRef.current.length > 0) {
-        await uploadVehicleImages(
-          saved.id,
-          queuedPhotosRef.current.map((p) => p.file),
-        );
-        revokeUrls(queuedPhotosRef.current);
-        setQueuedPhotos([]);
+        try {
+          await uploadVehicleImages(
+            saved.id,
+            queuedPhotosRef.current.map((p) => p.file),
+          );
+          revokeUrls(queuedPhotosRef.current);
+          setQueuedPhotos([]);
+        } catch (uploadErr) {
+          const parsedUpload = extractApiError(
+            uploadErr,
+            'Data unit tersimpan, tetapi gagal mengunggah foto.',
+          );
+          setMediaError(`${parsedUpload.message} (${parsedUpload.code})`);
+          throw uploadErr;
+        }
       }
 
       for (const vUrl of cleanedVideoUrls) {
@@ -356,8 +376,8 @@ export function VehicleFormPage() {
         replace: true,
         state: {
           flashSuccess: isEditMode
-            ? `Data unit "${saved.name}" berhasil diperbarui.`
-            : `Unit "${saved.name}" berhasil ditambahkan.`,
+            ? `Data unit "${savedVehicleName}" berhasil diperbarui.`
+            : `Unit "${savedVehicleName}" berhasil ditambahkan.`,
         },
       });
     } catch (err) {
@@ -368,7 +388,11 @@ export function VehicleFormPage() {
           : 'Gagal menyimpan unit baru.',
       );
       setErrorCode(parsed.code);
-      setErrorMessage(parsed.message);
+      setErrorMessage(
+        createdVehicleIdRef.current && !isEditMode
+          ? `Unit "${savedVehicleName}" sudah tersimpan, namun gagal mengunggah media: ${parsed.message}`
+          : parsed.message,
+      );
     } finally {
       setSubmitting(false);
     }

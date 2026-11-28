@@ -11,11 +11,78 @@ import type {
 import { recordAuditLog } from './auditLog.service';
 
 export interface AdminMarketingWithPerformance extends Marketing {
+  isNextRoulette: boolean;
+  roulettePosition: number | null;
   performance: {
     totalLeads: number;
     unitsSold: number;
     totalActualRevenue: string;
   };
+}
+
+export interface RoundRobinCandidate {
+  id: string;
+  sortOrder: number;
+  createdAt: Date;
+}
+
+export function resolveNextRoundRobinIndex<T extends RoundRobinCandidate>(
+  candidates: T[],
+  lastMarketingId: string | null | undefined,
+  lastMarketingFallback?: RoundRobinCandidate | null
+): number {
+  if (candidates.length === 0) {
+    return -1;
+  }
+
+  if (!lastMarketingId) {
+    return 0;
+  }
+
+  const currentIndex = candidates.findIndex((c) => c.id === lastMarketingId);
+  if (currentIndex !== -1) {
+    return (currentIndex + 1) % candidates.length;
+  }
+
+  if (lastMarketingFallback) {
+    const afterLastIndex = candidates.findIndex(
+      (c) =>
+        c.sortOrder > lastMarketingFallback.sortOrder ||
+        (c.sortOrder === lastMarketingFallback.sortOrder &&
+          c.createdAt.getTime() > lastMarketingFallback.createdAt.getTime()) ||
+        (c.sortOrder === lastMarketingFallback.sortOrder &&
+          c.createdAt.getTime() === lastMarketingFallback.createdAt.getTime() &&
+          c.id > lastMarketingFallback.id)
+    );
+    if (afterLastIndex !== -1) {
+      return afterLastIndex;
+    }
+  }
+
+  return 0;
+}
+
+export function computeRoundRobinQueue<T extends RoundRobinCandidate>(
+  candidates: T[],
+  lastMarketingId: string | null | undefined,
+  lastMarketingFallback?: RoundRobinCandidate | null
+): Map<string, { isNextRoulette: boolean; roulettePosition: number }> {
+  const queueMap = new Map<string, { isNextRoulette: boolean; roulettePosition: number }>();
+  const nextIndex = resolveNextRoundRobinIndex(candidates, lastMarketingId, lastMarketingFallback);
+
+  if (nextIndex === -1) {
+    return queueMap;
+  }
+
+  for (let offset = 0; offset < candidates.length; offset++) {
+    const candidate = candidates[(nextIndex + offset) % candidates.length];
+    queueMap.set(candidate.id, {
+      isNextRoulette: offset === 0,
+      roulettePosition: offset + 1,
+    });
+  }
+
+  return queueMap;
 }
 
 export interface PublicMarketingItem {
@@ -28,7 +95,7 @@ export interface PublicMarketingItem {
 }
 
 export async function listAdminMarketings(): Promise<AdminMarketingWithPerformance[]> {
-  const [marketings, leadGroups, salesGroups] = await Promise.all([
+  const [marketings, leadGroups, salesGroups, rrState] = await Promise.all([
     prisma.marketing.findMany({
       orderBy: [{ sortOrder: 'asc' }, { createdAt: 'asc' }, { id: 'asc' }],
     }),
@@ -46,7 +113,21 @@ export async function listAdminMarketings(): Promise<AdminMarketingWithPerforman
       _count: { id: true },
       _sum: { actualSellingPrice: true },
     }),
+    prisma.roundRobinState.findUnique({
+      where: { id: 1 },
+      select: { lastMarketingId: true },
+    }),
   ]);
+
+  const eligibleCandidates = marketings.filter((m) => m.isActive && m.status === 'ACTIVE');
+  const lastMarketingFallback = rrState?.lastMarketingId
+    ? marketings.find((m) => m.id === rrState.lastMarketingId) ?? null
+    : null;
+  const queueMap = computeRoundRobinQueue(
+    eligibleCandidates,
+    rrState?.lastMarketingId,
+    lastMarketingFallback
+  );
 
   const leadMap = new Map<string, number>();
   for (const row of leadGroups) {
@@ -69,8 +150,11 @@ export async function listAdminMarketings(): Promise<AdminMarketingWithPerforman
 
   return marketings.map((m) => {
     const sales = salesMap.get(m.id);
+    const queueInfo = queueMap.get(m.id);
     return {
       ...m,
+      isNextRoulette: queueInfo?.isNextRoulette ?? false,
+      roulettePosition: queueInfo?.roulettePosition ?? null,
       performance: {
         totalLeads: leadMap.get(m.id) ?? 0,
         unitsSold: sales?.unitsSold ?? 0,

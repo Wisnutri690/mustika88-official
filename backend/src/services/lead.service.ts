@@ -12,6 +12,7 @@ import type {
   AdminNotificationsQuery,
   CreateWhatsappLeadBody,
 } from '../validators/lead.validator';
+import { resolveNextRoundRobinIndex } from './marketing.service';
 
 export interface PublicMarketingSummary {
   id: string;
@@ -356,34 +357,20 @@ export async function createPublicWhatsappLead(
           );
         }
 
-        let nextCandidate = candidates[0];
+        const lastMarketingFallback =
+          rrState?.lastMarketingId && !candidates.some((c) => c.id === rrState.lastMarketingId)
+            ? await tx.marketing.findUnique({
+                where: { id: rrState.lastMarketingId },
+                select: { id: true, sortOrder: true, createdAt: true },
+              })
+            : null;
 
-        if (rrState?.lastMarketingId) {
-          const currentIndex = candidates.findIndex((c) => c.id === rrState.lastMarketingId);
-          if (currentIndex !== -1) {
-            nextCandidate = candidates[(currentIndex + 1) % candidates.length];
-          } else {
-            const lastMarketing = await tx.marketing.findUnique({
-              where: { id: rrState.lastMarketingId },
-              select: { id: true, sortOrder: true, createdAt: true },
-            });
-
-            if (lastMarketing) {
-              const afterLast = candidates.find(
-                (c) =>
-                  c.sortOrder > lastMarketing.sortOrder ||
-                  (c.sortOrder === lastMarketing.sortOrder &&
-                    c.createdAt.getTime() > lastMarketing.createdAt.getTime()) ||
-                  (c.sortOrder === lastMarketing.sortOrder &&
-                    c.createdAt.getTime() === lastMarketing.createdAt.getTime() &&
-                    c.id > lastMarketing.id)
-              );
-              if (afterLast) {
-                nextCandidate = afterLast;
-              }
-            }
-          }
-        }
+        const nextIndex = resolveNextRoundRobinIndex(
+          candidates,
+          rrState?.lastMarketingId,
+          lastMarketingFallback
+        );
+        const nextCandidate = candidates[nextIndex];
 
         await tx.roundRobinState.update({
           where: { id: 1 },

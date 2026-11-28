@@ -4,6 +4,7 @@ import {
   Pencil,
   Plus,
   RefreshCw,
+  Shuffle,
   Trash2,
   User,
   UserCheck,
@@ -83,12 +84,8 @@ export function MarketingManagementPage() {
 
     try {
       const updated = await updateMarketingStatus(marketing.id, nextStatus);
-      setMarketings((prev) =>
-        prev.map((m) =>
-          m.id === updated.id ? { ...updated, performance: m.performance } : m,
-        ),
-      );
       setSuccessMessage(`Status "${updated.name}" diubah ke ${updated.status}.`);
+      void fetchMarketings();
     } catch (err) {
       const parsed = extractApiError(err, 'Gagal memperbarui status marketing.');
       setErrorCode(parsed.code);
@@ -183,9 +180,30 @@ export function MarketingManagementPage() {
           )}
 
           <div className="min-w-0">
-            <div className="truncate font-bold text-[#0F172A]">{row.name}</div>
-            <div className="font-mono text-[11px] tabular-nums text-slate-500">
-              Urutan #{row.sortOrder}
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="truncate font-bold text-[#0F172A]">{row.name}</span>
+              {row.isNextRoulette && (
+                <span className="inline-flex items-center gap-1 rounded-sm bg-[#EA580C] px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-white">
+                  <Shuffle className="h-3 w-3" />
+                  Giliran Berikutnya (#1)
+                </span>
+              )}
+            </div>
+            <div className="mt-0.5 flex flex-wrap items-center gap-2 font-mono text-[11px] tabular-nums text-slate-500">
+              <span>Urutan #{row.sortOrder}</span>
+              {row.roulettePosition !== null && row.roulettePosition !== undefined ? (
+                <span
+                  className={`rounded-sm px-1.5 py-0.5 text-[10px] font-semibold ${
+                    row.isNextRoulette
+                      ? 'bg-orange-50 text-[#EA580C] border border-orange-200'
+                      : 'bg-blue-50 text-[#1E3A8A] border border-blue-200'
+                  }`}
+                >
+                  Antrean Roulette #{row.roulettePosition}
+                </span>
+              ) : (
+                <span className="text-[10px] text-slate-400">Tidak di antrean</span>
+              )}
             </div>
           </div>
         </div>

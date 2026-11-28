@@ -15,6 +15,8 @@ export interface MarketingItem {
   status: MarketingStatus;
   isActive: boolean;
   sortOrder: number;
+  isNextRoulette?: boolean;
+  roulettePosition?: number | null;
   createdAt: string;
   updatedAt: string;
   performance: MarketingPerformanceSummary;
@@ -24,6 +26,7 @@ export interface CreateMarketingPayload {
   name: string;
   phone?: string | null;
   photoUrl?: string | null;
+  photo?: File | null;
   bio?: string | null;
   status: MarketingStatus;
   isActive: boolean;

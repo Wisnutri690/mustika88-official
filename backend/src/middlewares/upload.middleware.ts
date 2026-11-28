@@ -30,6 +30,7 @@ const upload = multer({
 });
 
 export const uploadVehicleImagesMiddleware = upload.array('images', env.MAX_IMAGES_PER_UPLOAD);
+export const uploadMarketingPhotoMiddleware = upload.single('photo');
 
 function matchesMagicBytes(buffer: Buffer, mimetype: string): boolean {
   if (buffer.length < 12) {
