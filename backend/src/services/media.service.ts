@@ -214,7 +214,6 @@ export async function setPrimaryVehicleImage(
       throw new AppError('Hanya media bertipe IMAGE yang dapat dijadikan primary', 400, 'INVALID_MEDIA_TYPE');
     }
 
-    // Reset primary lama terlebih dahulu agar tidak melanggar idx_unique_primary_image_per_vehicle
     await tx.vehicleMedia.updateMany({
       where: {
         vehicleId,

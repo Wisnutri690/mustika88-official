@@ -93,7 +93,6 @@ function PublicLayoutShell() {
 
   return (
     <div className="flex min-h-screen flex-col overflow-x-clip bg-[#F8FAFC] font-sans text-[#0F172A]">
-      {/* Uniform Mustika 88 Signature Fleet Top Rule */}
       <div aria-hidden="true" className="flex h-1 w-full">
         <div className="w-[70%] bg-[#1E3A8A]" />
         <div className="w-[15%] bg-fleet-stripes" />

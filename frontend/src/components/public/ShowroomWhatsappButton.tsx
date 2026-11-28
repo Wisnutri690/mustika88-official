@@ -13,10 +13,6 @@ export interface ShowroomWhatsappButtonProps {
   ariaLabel?: string;
 }
 
-/**
- * Direct showroom admin WhatsApp link using officialWhatsappNumber from WebsiteSetting.
- * Never opens the unit/marketing lead selection modal.
- */
 export function ShowroomWhatsappButton({
   className,
   children,

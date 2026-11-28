@@ -155,7 +155,6 @@ export function PublicCatalogPage() {
         setAvailableCategories(unique);
       })
       .catch(() => {
-        // Non-critical enhancement; active URL category stays usable
       });
 
     return () => {
@@ -276,7 +275,6 @@ export function PublicCatalogPage() {
       />
 
       <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        {/* Page Header (Swiss Grid + Kinetic Scale) */}
         <RevealOnScroll initialVisible>
           <div className="grid grid-cols-1 gap-5 border-b border-slate-900/15 pb-6 lg:grid-cols-12 lg:items-end">
             <div className="min-w-0 lg:col-span-7">
@@ -311,7 +309,6 @@ export function PublicCatalogPage() {
           </div>
         </RevealOnScroll>
 
-        {/* Search + Filter Toolbar */}
         <RevealOnScroll
           initialVisible
           delayMs={70}
@@ -553,7 +550,6 @@ export function PublicCatalogPage() {
           </div>
         </RevealOnScroll>
 
-        {/* Result Count */}
         {!loading && !errorMessage && (
           <RevealOnScroll className="mt-6 flex flex-wrap items-center justify-between gap-2 border-b border-slate-900/15 pb-3 font-mono text-xs tabular-nums text-[#334155]">
             <div>
@@ -564,7 +560,6 @@ export function PublicCatalogPage() {
           </RevealOnScroll>
         )}
 
-        {/* Catalog Results */}
         <div className="mt-5">
           {loading ? (
             <LoadingState

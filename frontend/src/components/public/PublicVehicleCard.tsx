@@ -41,7 +41,6 @@ export function PublicVehicleCard({
 
   return (
     <article className="group flex h-full min-w-0 flex-col overflow-hidden rounded-xl border border-slate-900/15 bg-white shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-[#1E3A8A]/70 hover:shadow-md">
-      {/* Unobstructed photography frame: clean photo without overlay stickers */}
       <Link
         to={detailPath}
         className="relative block aspect-[16/10] w-full overflow-hidden border-b border-slate-900/10 bg-slate-100"
@@ -64,7 +63,6 @@ export function PublicVehicleCard({
       </Link>
 
       <div className="flex min-w-0 flex-1 flex-col p-4 sm:p-5">
-        {/* Editorial index + status header bar */}
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-900/10 pb-3">
           <div className="min-w-0 font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-[#1E3A8A] tabular-nums">
             <span className="truncate">{vehicle.category}</span>
@@ -82,7 +80,6 @@ export function PublicVehicleCard({
           </div>
         </div>
 
-        {/* Unit display title in Space Grotesk */}
         <Link
           to={detailPath}
           className="font-editorial mt-3 block text-xl font-bold text-[#0F172A] transition-colors group-hover:text-[#1E3A8A] line-clamp-2 sm:text-[22px]"
@@ -96,7 +93,6 @@ export function PublicVehicleCard({
           <span>{vehicle.condition === 'NEW' ? 'Unit Baru' : 'Unit Bekas'}</span>
         </p>
 
-        {/* Crisp Swiss hairline spec strip */}
         <dl className="mt-4 grid grid-cols-2 divide-x divide-slate-900/10 border-y border-slate-900/10 text-xs">
           <div className="min-w-0 py-2.5 pr-3">
             <dt className="font-mono text-[10px] uppercase tracking-[0.14em] text-slate-500">
@@ -127,7 +123,6 @@ export function PublicVehicleCard({
           </div>
         )}
 
-        {/* Prominent JetBrains Mono price callout */}
         <div className="mt-4 flex items-baseline justify-between gap-2 rounded-lg border border-slate-900/10 border-l-[3px] border-l-[#EA580C] bg-[#F8FAFC] px-3 py-2.5">
           <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-slate-500">
             Harga

@@ -50,10 +50,6 @@ function resolveSectionTitle(pathname: string): string {
   return matched?.label ?? 'Admin Workspace';
 }
 
-/**
- * Admin Workspace Layout (Strict Desktop-Only min-w-[1240px])
- * Tema Light Low-Glare (#F8FAFC / #FFFFFF) dengan sidebar #0F172A seragam Mustika 88.
- */
 export function AdminLayout() {
   const { admin, unreadCount, logout } = useAuth();
   const navigate = useNavigate();
@@ -76,7 +72,6 @@ export function AdminLayout() {
     <div className="min-h-screen w-full overflow-x-auto bg-[#F8FAFC] font-sans text-[#0F172A]">
       <div className="flex min-h-screen min-w-[1240px]">
         <aside className="fixed inset-y-0 left-0 z-20 flex w-[240px] flex-col border-r border-slate-800 bg-[#0F172A] text-slate-100">
-          {/* Mustika 88 Two-Tone Signature Top Rule */}
           <div className="flex h-1 w-full shrink-0">
             <div className="w-3/4 bg-[#1E3A8A]" />
             <div className="w-1/4 bg-[#EA580C]" />

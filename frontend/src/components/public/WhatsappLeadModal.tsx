@@ -323,7 +323,6 @@ export function WhatsappLeadModal() {
         className="flex max-h-[92vh] w-full flex-col overflow-hidden rounded-t-2xl border border-slate-200/80 border-t-4 border-t-[#1E3A8A] bg-white shadow-2xl sm:max-w-lg sm:rounded-xl"
         onClick={(event) => event.stopPropagation()}
       >
-        {/* Header */}
         <div className="flex shrink-0 items-start justify-between gap-3 border-b border-slate-200 bg-[#F8FAFC] px-5 py-4">
           <div className="flex min-w-0 items-center gap-3">
             <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#15803D] text-white">
@@ -353,7 +352,6 @@ export function WhatsappLeadModal() {
           </button>
         </div>
 
-        {/* Body */}
         <div className="min-h-0 flex-1 space-y-4 overflow-y-auto p-5">
           {whatsappTrigger.vehicleId && whatsappTrigger.vehicleName && (
             <div className="flex items-center gap-3.5 rounded-xl border border-slate-200/80 border-l-4 border-l-[#EA580C] bg-[#F8FAFC] p-3">
@@ -492,7 +490,6 @@ export function WhatsappLeadModal() {
             </div>
           ) : (
             <form onSubmit={handleSubmit} noValidate className="space-y-4">
-              {/* Mode Toggle */}
               <div>
                 <div className="mb-1.5 font-mono text-[11px] font-semibold uppercase tracking-wider text-[#1E3A8A]">
                   Metode Penugasan Marketing
@@ -556,7 +553,6 @@ export function WhatsappLeadModal() {
                 </div>
               </div>
 
-              {/* Manual Marketing Picker */}
               {assignmentType === 'MANUAL_SELECTION' && (
                 <div>
                   <div className="mb-1.5 flex items-center justify-between gap-2">
@@ -660,7 +656,6 @@ export function WhatsappLeadModal() {
                 otomatis berisi referensi unit.
               </p>
 
-              {/* 409 Fallback Notice */}
               {fallbackNotice && (
                 <div
                   role="alert"

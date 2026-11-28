@@ -2,10 +2,6 @@ import crypto from 'crypto';
 import { CleanupReason } from '@prisma/client';
 import type { PrismaDbClient } from './auditLog.service';
 
-/**
- * Menambahkan job cleanup storage ke tabel StorageCleanupJob secara idempotent
- * dengan menghormati partial unique index idx_unique_active_cleanup_per_path.
- */
 export async function enqueueStorageCleanupJobs(
   db: PrismaDbClient,
   storagePaths: Array<string | null | undefined>,

@@ -212,7 +212,6 @@ export function DashboardOverviewPage() {
 
   return (
     <div className="space-y-8">
-      {/* Header Toolbar */}
       <div className="flex items-center justify-between">
         <h1 className="font-display text-3xl font-extrabold uppercase tracking-tight text-[#0F172A]">
           Dashboard Showroom
@@ -248,7 +247,6 @@ export function DashboardOverviewPage() {
         />
       )}
 
-      {/* 4 KPI Ringkas dalam 1 Baris Rapi */}
       <div className="grid grid-cols-4 divide-x divide-[#E2E8F0] rounded-md border border-[#E2E8F0] bg-white">
         <div className="p-6">
           <div className="font-mono text-[11px] font-semibold uppercase tracking-wider text-slate-500">
@@ -287,7 +285,6 @@ export function DashboardOverviewPage() {
         </div>
       </div>
 
-      {/* Ringkasan Tabel Terbaru: Lead Masuk & Unit Terbaru */}
       <div className="grid grid-cols-12 gap-6">
         <section className="col-span-6 space-y-3">
           <div className="flex items-center justify-between">

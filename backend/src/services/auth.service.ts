@@ -6,7 +6,6 @@ import { recordAuditLog } from './auditLog.service';
 import type { AuthenticatedAdmin } from '../middlewares/auth.middleware';
 import type { LoginBody } from '../validators/auth.validator';
 
-// Precomputed valid bcrypt hash format untuk mencegah timing enumeration ketika email tidak ditemukan
 const DUMMY_BCRYPT_HASH = '$2b$12$C6UzMDM.H6dfI/f/IKcEeO6V6Y8h7R0mN8rN0mN8rN0mN8rN0mN8u';
 
 export interface LoginResult {

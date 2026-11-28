@@ -71,7 +71,6 @@ export function SalesMonitoringPage() {
         setVehicles(vRes.items);
       })
       .catch(() => {
-        // Optional filter lists do not block sales table
       });
 
     return () => {
@@ -297,7 +296,6 @@ export function SalesMonitoringPage() {
         </button>
       </div>
 
-      {/* 4 Ringkasan Penjualan 1 Baris Tanpa Card Soup */}
       <div className="grid grid-cols-4 divide-x divide-[#E2E8F0] rounded-md border border-[#E2E8F0] bg-white">
         <div className="p-5">
           <div className="font-mono text-[11px] font-semibold uppercase tracking-wider text-slate-500">
@@ -336,7 +334,6 @@ export function SalesMonitoringPage() {
         </div>
       </div>
 
-      {/* Filter 1 Baris */}
       <div className="flex items-end gap-3 rounded-md border border-[#E2E8F0] bg-white p-4">
         <div className="w-40">
           <label

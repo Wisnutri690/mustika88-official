@@ -12,12 +12,6 @@ export function setTestStorageProvider(provider: StorageProvider | null): void {
   activeTestProvider = provider;
 }
 
-/**
- * Mengembalikan implementasi StorageProvider sesuai environment:
- * - Di non-test (production/development): WAJIB memakai SupabaseStorageAdapter dan melempar
- *   error eksplisit jika kredensial belum dikonfigurasi (TIDAK pernah fallback ke mock).
- * - Di test (NODE_ENV=test): memakai test provider yang diinjeksi atau MockStorageAdapter.
- */
 export function resolveStorageProvider(
   nodeEnv: string,
   supabaseConfig: SupabaseStorageConfig,

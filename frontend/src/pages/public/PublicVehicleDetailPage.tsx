@@ -278,7 +278,6 @@ export function PublicVehicleDetailPage() {
       />
 
       <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        {/* Breadcrumb */}
         <nav
           aria-label="Breadcrumb"
           className="mb-6 flex flex-wrap items-center gap-1.5 border-b border-slate-900/10 pb-4 font-mono text-xs text-slate-500"
@@ -297,7 +296,6 @@ export function PublicVehicleDetailPage() {
         </nav>
 
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
-          {/* Left Column: Media Gallery + Specs Ledger + Description */}
           <div className="min-w-0 space-y-6 lg:col-span-7">
             <RevealOnScroll
               initialVisible
@@ -470,7 +468,6 @@ export function PublicVehicleDetailPage() {
               )}
             </RevealOnScroll>
 
-            {/* Technical Spec Table (Swiss Hairline Grid + Kinetic Scale Header) */}
             <RevealOnScroll>
               <section className="overflow-hidden rounded-xl border border-slate-900/15 bg-white shadow-sm transition-all duration-200 hover:shadow-md">
                 <div aria-hidden="true" className="flex h-1 w-full">
@@ -538,7 +535,6 @@ export function PublicVehicleDetailPage() {
               </section>
             </RevealOnScroll>
 
-            {/* Vehicle Description */}
             <RevealOnScroll>
               <section className="overflow-hidden rounded-xl border border-slate-900/15 border-t-[3px] border-t-[#1E3A8A] bg-white p-5 shadow-sm transition-all duration-200 hover:shadow-md sm:p-6">
                 <div className="font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-[#EA580C] tabular-nums">
@@ -568,7 +564,6 @@ export function PublicVehicleDetailPage() {
             </RevealOnScroll>
           </div>
 
-          {/* Right Column: Price Summary & Consultation Sheet */}
           <div className="min-w-0 space-y-5 lg:col-span-5">
             <div className="overflow-hidden rounded-xl border border-slate-900/15 bg-white shadow-sm transition-all duration-200 hover:shadow-md lg:sticky lg:top-24">
               <div aria-hidden="true" className="flex h-1 w-full">
@@ -684,7 +679,6 @@ export function PublicVehicleDetailPage() {
         </div>
       </div>
 
-      {/* Mobile Sticky Bottom Unit CTA */}
       <div className="fixed inset-x-0 bottom-0 z-20 border-t border-slate-900/15 bg-white px-4 py-3 shadow-lg lg:hidden">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-3">
           <div className="min-w-0">

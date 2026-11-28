@@ -248,7 +248,6 @@ export async function createPublicWhatsappLead(
         throw new AppError('Konfigurasi WhatsApp resmi perusahaan belum tersedia', 500, 'SETTINGS_NOT_FOUND');
       }
 
-      // Lock RoundRobinState singleton id = 1 dalam transaksi (PRD 11.3)
       await tx.$executeRaw`
         INSERT INTO "RoundRobinState" ("id", "updatedAt")
         VALUES (1, NOW())
@@ -400,7 +399,6 @@ export async function createPublicWhatsappLead(
         };
       }
 
-      // DailySequence atomik berbasis tanggal Asia/Jakarta (PRD 11.5)
       const dateKey = getWibDateKey();
       const seqRows = await tx.$queryRaw<Array<{ lastSeq: number }>>`
         INSERT INTO "DailySequence" ("dateKey", "lastSeq", "updatedAt")
@@ -420,7 +418,6 @@ export async function createPublicWhatsappLead(
           ? input.customerPhone.trim()
           : '-';
 
-      // LeadNotification hanya menyimpan metadata (tanpa isi percakapan WA - PRD Section 8)
       const lead = await tx.leadNotification.create({
         data: {
           leadCode,
@@ -437,7 +434,6 @@ export async function createPublicWhatsappLead(
         },
       });
 
-      // Transactional Outbox Pattern: insert HermesOutbox dalam transaksi yang sama (PRD 12.2)
       await tx.hermesOutbox.create({
         data: {
           leadNotificationId: lead.id,
@@ -473,7 +469,6 @@ export async function createPublicWhatsappLead(
       lead: createdLead,
     };
   } catch (err) {
-    // Penanganan P2002 khusus untuk konflik idempotencyKey (PRD 11.4)
     if (isIdempotencyKeyP2002(err)) {
       const existingLead = await fetchExistingLeadByIdempotencyKey(trimmedKey);
       if (existingLead) {

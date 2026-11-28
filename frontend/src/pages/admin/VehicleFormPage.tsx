@@ -101,7 +101,6 @@ export function VehicleFormPage() {
     null,
   );
 
-  // 1. Info Utama
   const [name, setName] = useState('');
   const [brand, setBrand] = useState('');
   const [model, setModel] = useState('');
@@ -109,19 +108,16 @@ export function VehicleFormPage() {
   const [category, setCategory] = useState('');
   const [condition, setCondition] = useState<VehicleCondition>('USED');
 
-  // 2. Harga & Status
   const [catalogPrice, setCatalogPrice] = useState('');
   const [status, setStatus] = useState<EditableVehicleStatus>('AVAILABLE');
   const [isFeatured, setIsFeatured] = useState(false);
 
-  // 3. Foto & Video
   const [queuedPhotos, setQueuedPhotos] = useState<QueuedPhoto[]>([]);
   queuedPhotosRef.current = queuedPhotos;
   const [existingMedia, setExistingMedia] = useState<VehicleMediaItem[]>([]);
   const [videoUrls, setVideoUrls] = useState<string[]>(['']);
   const [mediaError, setMediaError] = useState<string | null>(null);
 
-  // Collapsible: Spesifikasi Tambahan (Opsional)
   const [optionalOpen, setOptionalOpen] = useState(false);
   const [transmission, setTransmission] = useState('');
   const [fuelType, setFuelType] = useState('');
@@ -407,7 +403,6 @@ export function VehicleFormPage() {
 
   return (
     <form onSubmit={(e) => void handleSubmit(e)} className="space-y-6">
-      {/* Header */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-4">
           <Link
@@ -444,7 +439,6 @@ export function VehicleFormPage() {
         />
       )}
 
-      {/* 1. Info Utama */}
       <section className="rounded-md border border-[#E2E8F0] bg-white p-6">
         <h2 className="border-b border-[#E2E8F0] pb-3 font-display text-lg font-bold uppercase tracking-tight text-[#1E3A8A]">
           1. Info Utama
@@ -567,7 +561,6 @@ export function VehicleFormPage() {
         </div>
       </section>
 
-      {/* 2. Harga & Status */}
       <section className="rounded-md border border-[#E2E8F0] bg-white p-6">
         <h2 className="border-b border-[#E2E8F0] pb-3 font-display text-lg font-bold uppercase tracking-tight text-[#1E3A8A]">
           2. Harga &amp; Status
@@ -631,7 +624,6 @@ export function VehicleFormPage() {
         </div>
       </section>
 
-      {/* 3. Foto & Video */}
       <section className="rounded-md border border-[#E2E8F0] bg-white p-6 space-y-5">
         <div className="flex items-center justify-between border-b border-[#E2E8F0] pb-3">
           <h2 className="font-display text-lg font-bold uppercase tracking-tight text-[#1E3A8A]">
@@ -775,7 +767,6 @@ export function VehicleFormPage() {
         </div>
       </section>
 
-      {/* Collapsible: Spesifikasi Tambahan (Opsional) */}
       <section className="rounded-md border border-[#E2E8F0] bg-white">
         <button
           type="button"

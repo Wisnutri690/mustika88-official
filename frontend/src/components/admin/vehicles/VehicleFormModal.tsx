@@ -565,7 +565,6 @@ export function VehicleFormModal({
           </div>
         </div>
 
-        {/* Spesifikasi Tambahan (JSON Record) */}
         <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-4">
           <div className="flex items-center justify-between">
             <div>

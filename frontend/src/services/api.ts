@@ -6,7 +6,6 @@ function resolveApiBaseUrl(): string {
   if (!configured) {
     return '/api';
   }
-  // Saat Vite dev diakses via tunnel (mis. ngrok), hindari request langsung ke localhost agar tetap lewat Vite proxy
   if (
     import.meta.env.DEV &&
     typeof window !== 'undefined' &&
@@ -144,7 +143,6 @@ function isAuthEndpointWithoutRedirect(url: string | undefined): boolean {
 apiClient.interceptors.request.use(async (config) => {
   const headers = normalizeHeaders(config);
 
-  // Hapus default Content-Type JSON saat mengirim multipart FormData agar browser menyetel boundary otomatis
   if (typeof FormData !== 'undefined' && config.data instanceof FormData) {
     headers.delete('Content-Type');
   }
@@ -178,7 +176,6 @@ apiClient.interceptors.response.use(
     const payload = error.response?.data as Partial<ApiErrorResponse> | undefined;
     const errorCode = payload?.error?.code;
 
-    // Auto-refresh CSRF token 1x ketika backend mengembalikan 403 CSRF_INVALID
     if (
       status === 403 &&
       errorCode === 'CSRF_INVALID' &&
@@ -195,11 +192,9 @@ apiClient.interceptors.response.use(
           return apiClient(originalConfig);
         }
       } catch {
-        // Jika refresh CSRF gagal, teruskan error awal ke caller
       }
     }
 
-    // Reset sesi & arahkan ke /login ketika menerima 401 dari endpoint selain /auth/login dan /auth/me
     if (status === 401 && !isAuthEndpointWithoutRedirect(originalConfig?.url)) {
       clearInMemoryCsrfToken();
       unauthorizedHandler?.();

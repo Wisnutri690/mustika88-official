@@ -270,13 +270,11 @@ export function HomePage() {
 
   return (
     <div>
-      {/* 1. Light-Dominant Commercial Truck Hero with Real Photography Backdrop & Swiss Grid */}
       <section className="relative overflow-hidden border-b border-slate-900/15 bg-white">
         <HeroTruckBackdrop />
 
         <div className="relative z-10 mx-auto max-w-7xl px-4 pb-14 pt-10 sm:px-6 sm:pb-16 sm:pt-14 lg:px-8 lg:pb-20 lg:pt-16">
           <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12 lg:gap-10">
-            {/* Editorial Headline & Search */}
             <RevealOnScroll initialVisible className="min-w-0 lg:col-span-7">
               <div className="border-b border-slate-900/15 pb-3 font-mono text-[11px] font-medium uppercase tracking-[0.18em] text-[#EA580C] tabular-nums">
                 00 / OFFICIAL FLEET CATALOG
@@ -352,7 +350,6 @@ export function HomePage() {
               </div>
             </RevealOnScroll>
 
-            {/* Structured Showroom Inventory Spec Ledger */}
             <RevealOnScroll
               initialVisible
               delayMs={90}
@@ -436,7 +433,6 @@ export function HomePage() {
 
       <FleetStripeDivider />
 
-      {/* 2. Featured / Newest Vehicles with Cargo Fleet Backdrop & Swiss Grid Header */}
       <section className="relative overflow-hidden bg-blueprint-grid py-14 sm:py-20">
         <BlueprintBackdrop
           variant="cargo"
@@ -544,7 +540,6 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* 3. Dynamic Categories Swiss Matrix */}
       {categories.length > 0 && (
         <>
           <FleetStripeDivider />
@@ -622,7 +617,6 @@ export function HomePage() {
 
       <FleetStripeDivider />
 
-      {/* 4. Operational Showroom Standards (Swiss Grid Ledger) */}
       <section className="relative overflow-hidden bg-blueprint-grid py-14 sm:py-20">
         <BlueprintBackdrop
           variant="hero"
@@ -694,7 +688,6 @@ export function HomePage() {
 
       <FleetStripeDivider />
 
-      {/* 5. Official Marketing Team Section */}
       <section
         id="tim-marketing"
         className="relative scroll-mt-20 overflow-hidden bg-blueprint-grid-white py-14 sm:py-20"
@@ -849,7 +842,6 @@ export function HomePage() {
 
       <FleetStripeDivider />
 
-      {/* 6. Showroom Location & Schedule Section */}
       <section
         id="lokasi-showroom"
         className="relative scroll-mt-20 overflow-hidden bg-blueprint-grid py-14 sm:py-20"

@@ -5,10 +5,6 @@ type RevealPositionState = 'visible' | 'below' | 'above';
 export interface RevealOnScrollProps {
   children: ReactNode;
   className?: string;
-  /**
-   * Set true for above-the-fold Hero/Header blocks so first paint has zero flicker
-   * and only fades upward once scrolled past.
-   */
   initialVisible?: boolean;
   delayMs?: number;
 }
@@ -26,10 +22,6 @@ const POSITION_STATE_CLASSES: Record<RevealPositionState, string> = {
   above: 'opacity-0 -translate-y-6 scale-[0.98]',
 };
 
-/**
- * Lightweight bidirectional scroll-reveal wrapper powered purely by IntersectionObserver
- * and GPU-friendly CSS transitions (respects prefers-reduced-motion).
- */
 export function RevealOnScroll({
   children,
   className = '',

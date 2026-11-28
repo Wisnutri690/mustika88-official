@@ -40,7 +40,6 @@ export async function markVehicleAsSold(
 ): Promise<MarkVehicleAsSoldResult> {
   try {
     return await prisma.$transaction(async (tx) => {
-      // Lock row Vehicle untuk mencegah race condition concurrent closing (PRD 11.6)
       await tx.$queryRaw`SELECT "id" FROM "Vehicle" WHERE "id" = ${vehicleId} FOR UPDATE`;
 
       const vehicle = await tx.vehicle.findUnique({
