@@ -19,4 +19,8 @@ async function startServer() {
   process.on('SIGTERM', () => void shutdown('SIGTERM'));
 }
 
-void startServer();
+if (!process.env.VERCEL) {
+  void startServer();
+}
+
+export default app;

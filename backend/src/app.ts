@@ -20,15 +20,41 @@ export interface CreateAppOptions {
 export function createApp(options: CreateAppOptions = {}) {
   const app = express();
 
-  if (env.TRUST_PROXY) {
+  if (env.TRUST_PROXY || Boolean(process.env.VERCEL)) {
     app.set('trust proxy', 1);
   }
+
+  const allowedOrigins = new Set<string>();
+  const addOrigins = (val: string | undefined) => {
+    if (!val) return;
+    val.split(',').map(s => s.trim()).filter(Boolean).forEach(orig => {
+      allowedOrigins.add(orig.replace(/\/+$/, ''));
+    });
+  };
+  addOrigins(env.CORS_ORIGIN);
+  addOrigins(env.FRONTEND_URL);
 
   app.use(helmet());
   app.use(
     cors({
-      origin: env.CORS_ORIGIN,
+      origin: (origin, callback) => {
+        // Allow requests with no origin (e.g. mobile apps, curl, server-to-server)
+        if (!origin) {
+          return callback(null, true);
+        }
+        const normalized = origin.replace(/\/+$/, '');
+        if (allowedOrigins.has('*') || allowedOrigins.has(normalized)) {
+          return callback(null, true);
+        }
+        // In preview environments on Vercel, allow *.vercel.app if configured or frontend domain
+        if (origin.endsWith('.vercel.app')) {
+          return callback(null, true);
+        }
+        return callback(new Error(`CORS policy does not allow access from origin: ${origin}`));
+      },
       credentials: true,
+      methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+      allowedHeaders: ['Content-Type', 'Authorization', 'X-CSRF-Token', 'X-Requested-With'],
     })
   );
   app.use(express.json({ limit: '1mb' }));

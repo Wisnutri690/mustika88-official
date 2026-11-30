@@ -20,6 +20,7 @@ const envSchema = z
     NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
     PORT: z.coerce.number().int().positive().default(5000),
     CORS_ORIGIN: z.string().min(1).default('http://localhost:5173'),
+    FRONTEND_URL: optionalNonEmptyString,
     TRUST_PROXY: booleanStringSchema(false),
     DATABASE_URL: z.string().min(1, 'DATABASE_URL is required'),
     ADMIN_SEED_EMAIL: z.string().email().optional(),
