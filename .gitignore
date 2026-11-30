@@ -12,7 +12,9 @@ frontend/.env
 
 # AI Agent & IDE configs
 .agent/
+.agents/
 .antigravity/
+skills-lock.json
 .vscode/
 .idea/
 

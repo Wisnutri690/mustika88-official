@@ -57,7 +57,7 @@ import type {
 
 const ALLOWED_IMAGE_MIMES = new Set(['image/jpeg', 'image/png', 'image/webp']);
 const MAX_FILES_PER_UPLOAD = 10;
-const MAX_FILE_SIZE_BYTES = 5 * 1024 * 1024;
+const MAX_FILE_SIZE_BYTES = 4 * 1024 * 1024;
 
 interface PendingUploadFile {
   id: string;
@@ -290,7 +290,7 @@ export function VehicleMediaPage() {
         return;
       }
       if (file.size > MAX_FILE_SIZE_BYTES) {
-        setActionError(`Ukuran "${file.name}" melebihi 5 MB.`);
+        setActionError(`Ukuran "${file.name}" melebihi 4 MB.`);
         if (fileInputRef.current) fileInputRef.current.value = '';
         return;
       }
@@ -675,7 +675,7 @@ export function VehicleMediaPage() {
                       Unggah Foto Unit
                     </h3>
                     <p className="mt-0.5 text-xs text-slate-500">
-                      JPG, PNG, atau WEBP (maksimal 10 file, 5 MB per file)
+                      Format JPG/PNG/WebP, maksimal 4 MB per foto (maksimal 10 file)
                     </p>
                   </div>
 

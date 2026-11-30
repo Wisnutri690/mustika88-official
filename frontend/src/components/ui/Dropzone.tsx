@@ -43,9 +43,9 @@ export function Dropzone({
   onRemoveExisting,
   onCroppingChange,
   enableSquareCrop = false,
-  maxSizeMb = 5,
+  maxSizeMb = 2,
   disabled = false,
-  helperText = 'Format JPG, PNG, atau WEBP. Maksimal 5 MB.',
+  helperText = 'Hasil crop 1:1, maksimal 2 MB',
 }: DropzoneProps) {
   const inputId = useId();
   const inputRef = useRef<HTMLInputElement | null>(null);

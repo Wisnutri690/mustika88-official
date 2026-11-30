@@ -3,7 +3,7 @@ import { Film, RefreshCw, Trash2, UploadCloud } from 'lucide-react';
 
 const ACCEPTED_VIDEO_MIMES = new Set(['video/mp4', 'video/webm', 'video/quicktime']);
 const ACCEPTED_VIDEO_EXTENSIONS = /\.(mp4|webm|mov)$/i;
-const MAX_VIDEO_SIZE_MB = 50;
+const MAX_VIDEO_SIZE_MB = 4;
 
 export interface VideoDropzoneProps {
   label?: string;
@@ -20,7 +20,7 @@ export function VideoDropzone({
   onFileChange,
   maxSizeMb = MAX_VIDEO_SIZE_MB,
   disabled = false,
-  helperText = `Format MP4, WEBM, atau MOV. Maksimal ${MAX_VIDEO_SIZE_MB} MB.`,
+  helperText = `Format MP4/WebM/MOV, maksimal ${MAX_VIDEO_SIZE_MB} MB`,
 }: VideoDropzoneProps) {
   const inputId = useId();
   const inputRef = useRef<HTMLInputElement | null>(null);

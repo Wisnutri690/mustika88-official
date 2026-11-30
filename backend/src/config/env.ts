@@ -41,7 +41,7 @@ const envSchema = z
     SUPABASE_URL: optionalNonEmptyString,
     SUPABASE_SERVICE_ROLE_KEY: optionalNonEmptyString,
     SUPABASE_STORAGE_BUCKET: z.string().min(1).default('vehicle-media'),
-    MAX_IMAGE_FILE_SIZE_MB: z.coerce.number().int().positive().max(25).default(5),
+    MAX_IMAGE_FILE_SIZE_MB: z.coerce.number().int().positive().max(25).default(4),
     MAX_IMAGES_PER_UPLOAD: z.coerce.number().int().positive().max(20).default(10),
   })
   .superRefine((data, ctx) => {

@@ -58,7 +58,7 @@ interface QueuedPhoto {
 
 const ALLOWED_IMAGE_MIMES = new Set(['image/jpeg', 'image/png', 'image/webp']);
 const MAX_FILES_PER_UPLOAD = 10;
-const MAX_FILE_SIZE_BYTES = 5 * 1024 * 1024;
+const MAX_FILE_SIZE_BYTES = 4 * 1024 * 1024;
 
 function specsObjectToEntries(
   specs: Record<string, unknown> | null | undefined,
@@ -229,7 +229,7 @@ export function VehicleFormPage() {
         return;
       }
       if (file.size > MAX_FILE_SIZE_BYTES) {
-        setMediaError(`Ukuran "${file.name}" melebihi 5 MB.`);
+        setMediaError(`Ukuran "${file.name}" melebihi 4 MB.`);
         if (fileInputRef.current) fileInputRef.current.value = '';
         return;
       }
@@ -701,7 +701,7 @@ export function VehicleFormPage() {
         <div>
           <label className="inline-flex cursor-pointer items-center gap-2 rounded-sm border border-[#1E3A8A] bg-white px-4 py-2 text-xs font-bold uppercase tracking-wider text-[#1E3A8A] hover:bg-[#1E3A8A] hover:text-white">
             <Upload className="h-4 w-4" />
-            <span>{isEditMode ? 'Tambah Foto Baru' : 'Pilih Foto Unit (JPG/PNG/WEBP)'}</span>
+            <span>{isEditMode ? 'Tambah Foto Baru' : 'Pilih Foto Unit (Format JPG/PNG/WebP, maksimal 4 MB per foto)'}</span>
             <input
               ref={fileInputRef}
               type="file"

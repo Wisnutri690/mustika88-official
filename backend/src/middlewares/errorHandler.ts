@@ -42,9 +42,13 @@ export function errorHandler(
   if (err instanceof multer.MulterError) {
     let message = err.message;
     if (err.code === 'LIMIT_FILE_SIZE') {
-      message = req.originalUrl.includes('/videos')
-        ? 'Ukuran file video melebihi batas maksimal 50 MB'
-        : `Ukuran file melebihi batas maksimal ${env.MAX_IMAGE_FILE_SIZE_MB} MB`;
+      if (req.originalUrl.includes('/videos')) {
+        message = 'Ukuran file video melebihi batas maksimal 4 MB';
+      } else if (req.originalUrl.includes('/marketings')) {
+        message = 'Ukuran foto profil marketing melebihi batas maksimal 2 MB';
+      } else {
+        message = `Ukuran file melebihi batas maksimal ${env.MAX_IMAGE_FILE_SIZE_MB} MB`;
+      }
     } else if (err.code === 'LIMIT_FILE_COUNT') {
       message = req.originalUrl.includes('/videos')
         ? 'Hanya 1 file video yang dapat diunggah per permintaan'

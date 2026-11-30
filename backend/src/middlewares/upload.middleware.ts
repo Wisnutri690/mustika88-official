@@ -14,8 +14,11 @@ export const ALLOWED_VIDEO_MIME_TYPES = new Map<string, string>([
   ['video/quicktime', 'mov'],
 ]);
 
-export const MAX_VIDEO_FILE_SIZE_MB = 50;
+export const MAX_VIDEO_FILE_SIZE_MB = 4;
 const MAX_VIDEO_FILE_SIZE_BYTES = MAX_VIDEO_FILE_SIZE_MB * 1024 * 1024;
+
+export const MAX_MARKETING_IMAGE_FILE_SIZE_MB = 2;
+const MAX_MARKETING_IMAGE_FILE_SIZE_BYTES = MAX_MARKETING_IMAGE_FILE_SIZE_MB * 1024 * 1024;
 
 const upload = multer({
   storage: multer.memoryStorage(),
@@ -28,6 +31,27 @@ const upload = multer({
       cb(
         new AppError(
           `Unsupported image MIME type: ${file.mimetype}. Allowed: image/jpeg, image/png, image/webp`,
+          400,
+          'INVALID_IMAGE_TYPE'
+        )
+      );
+      return;
+    }
+    cb(null, true);
+  },
+});
+
+const uploadMarketing = multer({
+  storage: multer.memoryStorage(),
+  limits: {
+    fileSize: MAX_MARKETING_IMAGE_FILE_SIZE_BYTES,
+    files: 1,
+  },
+  fileFilter: (_req, file, cb) => {
+    if (!ALLOWED_IMAGE_MIME_TYPES.has(file.mimetype)) {
+      cb(
+        new AppError(
+          `Format foto profil tidak didukung: ${file.mimetype}. Gunakan JPG, PNG, atau WEBP.`,
           400,
           'INVALID_IMAGE_TYPE'
         )
@@ -60,7 +84,7 @@ const uploadVideo = multer({
 });
 
 export const uploadVehicleImagesMiddleware = upload.array('images', env.MAX_IMAGES_PER_UPLOAD);
-export const uploadMarketingPhotoMiddleware = upload.single('photo');
+export const uploadMarketingPhotoMiddleware = uploadMarketing.single('photo');
 export const uploadVehicleVideoMiddleware = uploadVideo.single('video');
 
 function matchesMagicBytes(buffer: Buffer, mimetype: string): boolean {
