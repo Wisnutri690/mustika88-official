@@ -1,3 +1,6 @@
+import type { LeadNotificationItem } from './notification';
+import type { VehicleItem } from './vehicle';
+
 export interface RecentSaleItem {
   id: string;
   vehicleId: string | null;
@@ -25,6 +28,7 @@ export interface DashboardKpis {
   totalActualRevenue: string;
   monthlyActualRevenue: string;
   incomingWhatsappLeads: number;
+  activeMarketingCount?: number;
   currentMonthWib: string;
 }
 
@@ -44,7 +48,10 @@ export interface MarketingLeaderboardItem {
 
 export interface DashboardOverviewData {
   kpis: DashboardKpis;
+  unreadNotificationCount?: number;
   monthlyAnalytics: MonthlyAnalyticsPoint[];
   marketingLeaderboard: MarketingLeaderboardItem[];
   recentSales: RecentSaleItem[];
+  recentLeads?: LeadNotificationItem[];
+  recentVehicles?: VehicleItem[];
 }

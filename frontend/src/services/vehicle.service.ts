@@ -100,7 +100,8 @@ export async function deleteOrArchiveVehicle(
 
 export async function listMarketingOptions(): Promise<MarketingItem[]> {
   const response = await apiClient.get<ApiSuccessResponse<{ items: MarketingItem[] }>>(
-    '/admin/marketings'
+    '/admin/marketings',
+    { params: { minimal: 'true', limit: 100 } }
   );
   return response.data.data.items;
 }

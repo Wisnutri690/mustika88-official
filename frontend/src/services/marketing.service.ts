@@ -1,5 +1,5 @@
 import { apiClient } from './api';
-import type { ApiSuccessResponse } from '../types/api';
+import type { ApiSuccessResponse, PaginationMeta } from '../types/api';
 import type {
   CreateMarketingPayload,
   MarketingItem,
@@ -7,9 +7,28 @@ import type {
   UpdateMarketingPayload,
 } from '../types/marketing';
 
-export async function listAdminMarketings(): Promise<MarketingItem[]> {
-  const response = await apiClient.get<ApiSuccessResponse<{ items: MarketingItem[] }>>(
-    '/admin/marketings'
+export interface AdminMarketingQueryParams {
+  page?: number;
+  limit?: number;
+  minimal?: boolean;
+}
+
+export interface AdminMarketingListResponse {
+  items: MarketingItem[];
+  pagination?: PaginationMeta;
+}
+
+export async function listAdminMarketings(
+  query: AdminMarketingQueryParams = {}
+): Promise<MarketingItem[]> {
+  const params: Record<string, string | number> = {};
+  if (query.page) params.page = query.page;
+  if (query.limit) params.limit = query.limit;
+  if (query.minimal) params.minimal = 'true';
+
+  const response = await apiClient.get<ApiSuccessResponse<AdminMarketingListResponse>>(
+    '/admin/marketings',
+    { params }
   );
   return response.data.data.items;
 }

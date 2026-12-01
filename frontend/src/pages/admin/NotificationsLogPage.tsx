@@ -44,7 +44,7 @@ function formatCustomerContact(phone: string | null | undefined): string {
 }
 
 export function NotificationsLogPage() {
-  const { refreshUnreadCount } = useAuth();
+  const { syncUnreadCount } = useAuth();
   const [items, setItems] = useState<LeadNotificationItem[]>([]);
   const [unreadCount, setUnreadCount] = useState(0);
   const [pagination, setPagination] = useState<PaginationMeta>(DEFAULT_PAGINATION);
@@ -65,7 +65,7 @@ export function NotificationsLogPage() {
 
   useEffect(() => {
     let active = true;
-    listAdminMarketings()
+    listAdminMarketings({ minimal: true, limit: 100 })
       .then((mList) => {
         if (active) {
           setMarketings(mList);
@@ -109,7 +109,7 @@ export function NotificationsLogPage() {
       setItems(result.items);
       setUnreadCount(result.unreadCount);
       setPagination(result.pagination);
-      void refreshUnreadCount();
+      syncUnreadCount(result.unreadCount);
     } catch (err) {
       if (requestId !== requestIdRef.current) {
         return;
@@ -122,7 +122,7 @@ export function NotificationsLogPage() {
         setLoading(false);
       }
     }
-  }, [startDate, endDate, marketingId, isReadFilter, page, refreshUnreadCount]);
+  }, [startDate, endDate, marketingId, isReadFilter, page, syncUnreadCount]);
 
   useEffect(() => {
     void fetchNotifications();
@@ -149,8 +149,11 @@ export function NotificationsLogPage() {
       setDetailLead((prev) =>
         prev && prev.id === updated.id ? updated : prev,
       );
-      setUnreadCount((prev) => Math.max(0, prev - 1));
-      await refreshUnreadCount();
+      setUnreadCount((prev) => {
+        const next = Math.max(0, prev - 1);
+        syncUnreadCount(next);
+        return next;
+      });
     } catch (err) {
       const parsed = extractApiError(err, 'Gagal menandai lead sebagai dibaca.');
       setErrorCode(parsed.code);

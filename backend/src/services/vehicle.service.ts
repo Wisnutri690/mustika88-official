@@ -16,10 +16,66 @@ import { enqueueStorageCleanupJobs } from './storageCleanup.service';
 
 const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-export interface SerializedVehicle extends Omit<Vehicle, 'catalogPrice'> {
+export interface SerializedVehicle extends Omit<Vehicle, 'catalogPrice' | 'description' | 'specifications'> {
   catalogPrice: string;
+  description?: string | null;
+  specifications?: Prisma.JsonValue | null;
   media?: VehicleMedia[];
   primaryImageUrl?: string | null;
+  mediaCount?: number;
+}
+
+const VEHICLE_LIST_SELECT = {
+  id: true,
+  name: true,
+  slug: true,
+  brand: true,
+  model: true,
+  year: true,
+  category: true,
+  condition: true,
+  catalogPrice: true,
+  status: true,
+  isFeatured: true,
+  isArchived: true,
+  transmission: true,
+  fuelType: true,
+  mileage: true,
+  color: true,
+  engineCapacity: true,
+  createdAt: true,
+  updatedAt: true,
+  media: {
+    where: { type: 'IMAGE' as const },
+    orderBy: [
+      { isPrimary: 'desc' as const },
+      { sortOrder: 'asc' as const },
+      { createdAt: 'asc' as const },
+    ],
+    take: 1,
+    select: {
+      id: true,
+      url: true,
+      type: true,
+      isPrimary: true,
+      sortOrder: true,
+    },
+  },
+  _count: {
+    select: { media: true },
+  },
+} satisfies Prisma.VehicleSelect;
+
+type VehicleListRow = Prisma.VehicleGetPayload<{ select: typeof VEHICLE_LIST_SELECT }>;
+
+function serializeVehicleListRow(row: VehicleListRow): SerializedVehicle {
+  const { catalogPrice, media, _count, ...rest } = row;
+  return {
+    ...rest,
+    catalogPrice: formatDecimalToString(catalogPrice),
+    primaryImageUrl: media[0]?.url ?? null,
+    mediaCount: _count.media,
+  };
 }
 
 export function serializeVehicle(
@@ -33,8 +89,11 @@ export function serializeVehicle(
 
   if (media !== undefined) {
     serialized.media = media;
-    const primary = media.find((item) => item.type === 'IMAGE' && item.isPrimary);
+    const primary =
+      media.find((item) => item.type === 'IMAGE' && item.isPrimary) ??
+      media.find((item) => item.type === 'IMAGE');
     serialized.primaryImageUrl = primary?.url ?? null;
+    serialized.mediaCount = media.length;
   }
 
   return serialized;
@@ -83,17 +142,13 @@ export async function listAdminVehicles(query: AdminVehicleQuery) {
       orderBy: resolveOrderBy(query.sort),
       skip,
       take: query.limit,
-      include: {
-        media: {
-          orderBy: [{ sortOrder: 'asc' }, { createdAt: 'asc' }],
-        },
-      },
+      select: VEHICLE_LIST_SELECT,
     }),
     prisma.vehicle.count({ where }),
   ]);
 
   return {
-    items: items.map(serializeVehicle),
+    items: items.map(serializeVehicleListRow),
     pagination: {
       page: query.page,
       limit: query.limit,
@@ -292,11 +347,7 @@ export async function updateVehicleStatus(
 
     const existing = await tx.vehicle.findUnique({
       where: { id },
-      include: {
-        media: {
-          orderBy: [{ sortOrder: 'asc' }, { createdAt: 'asc' }],
-        },
-      },
+      select: VEHICLE_LIST_SELECT,
     });
 
     if (!existing) {
@@ -316,17 +367,13 @@ export async function updateVehicleStatus(
     }
 
     if (existing.status === input.status) {
-      return serializeVehicle(existing);
+      return serializeVehicleListRow(existing);
     }
 
     const updated = await tx.vehicle.update({
       where: { id },
       data: { status: input.status },
-      include: {
-        media: {
-          orderBy: [{ sortOrder: 'asc' }, { createdAt: 'asc' }],
-        },
-      },
+      select: VEHICLE_LIST_SELECT,
     });
 
     await recordAuditLog(tx, {
@@ -339,7 +386,7 @@ export async function updateVehicleStatus(
       afterData: { status: updated.status },
     });
 
-    return serializeVehicle(updated);
+    return serializeVehicleListRow(updated);
   });
 }
 
@@ -464,17 +511,13 @@ export async function listPublicVehicles(query: PublicVehicleQuery) {
       orderBy: resolveOrderBy(query.sort),
       skip,
       take: query.limit,
-      include: {
-        media: {
-          orderBy: [{ sortOrder: 'asc' }, { createdAt: 'asc' }],
-        },
-      },
+      select: VEHICLE_LIST_SELECT,
     }),
     prisma.vehicle.count({ where }),
   ]);
 
   return {
-    items: items.map(serializeVehicle),
+    items: items.map(serializeVehicleListRow),
     pagination: {
       page: query.page,
       limit: query.limit,

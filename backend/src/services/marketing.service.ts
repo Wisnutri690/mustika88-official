@@ -4,6 +4,7 @@ import { AppError } from '../utils/AppError';
 import { formatDecimalToString } from '../utils/decimal';
 import type { AuthenticatedAdmin } from '../middlewares/auth.middleware';
 import type {
+  AdminMarketingQuery,
   CreateMarketingBody,
   UpdateMarketingBody,
   UpdateMarketingStatusBody,
@@ -94,34 +95,112 @@ export interface PublicMarketingItem {
   sortOrder: number;
 }
 
-export async function listAdminMarketings(): Promise<AdminMarketingWithPerformance[]> {
-  const [marketings, leadGroups, salesGroups, rrState] = await Promise.all([
+interface MarketingPerfRow {
+  marketingId: string;
+  totalLeads: bigint;
+  unitsSold: bigint;
+  totalActualRevenue: { toString(): string } | string | bigint;
+}
+
+const ADMIN_MARKETING_SELECT = {
+  id: true,
+  name: true,
+  phone: true,
+  photoUrl: true,
+  bio: true,
+  status: true,
+  isActive: true,
+  sortOrder: true,
+  createdAt: true,
+  updatedAt: true,
+} as const;
+
+export interface AdminMarketingListResult {
+  items: AdminMarketingWithPerformance[];
+  pagination: {
+    page: number;
+    limit: number;
+    total: number;
+    totalPages: number;
+  };
+}
+
+export async function listAdminMarketings(
+  query: Partial<AdminMarketingQuery> = {}
+): Promise<AdminMarketingListResult> {
+  const page = query.page ?? 1;
+  const limit = query.limit ?? 50;
+  const skip = (page - 1) * limit;
+
+  if (query.minimal) {
+    const [items, total] = await Promise.all([
+      prisma.marketing.findMany({
+        orderBy: [{ sortOrder: 'asc' }, { createdAt: 'asc' }, { id: 'asc' }],
+        skip,
+        take: limit,
+        select: ADMIN_MARKETING_SELECT,
+      }),
+      prisma.marketing.count(),
+    ]);
+
+    return {
+      items: items.map((m) => ({
+        ...m,
+        isNextRoulette: false,
+        roulettePosition: null,
+        performance: {
+          totalLeads: 0,
+          unitsSold: 0,
+          totalActualRevenue: '0',
+        },
+      })),
+      pagination: {
+        page,
+        limit,
+        total,
+        totalPages: Math.max(1, Math.ceil(total / limit)),
+      },
+    };
+  }
+
+  const [allMarketings, perfRows, rrState] = await Promise.all([
     prisma.marketing.findMany({
       orderBy: [{ sortOrder: 'asc' }, { createdAt: 'asc' }, { id: 'asc' }],
+      select: ADMIN_MARKETING_SELECT,
     }),
-    prisma.leadNotification.groupBy({
-      by: ['marketingId'],
-      where: { marketingId: { not: null } },
-      _count: { id: true },
-    }),
-    prisma.salesRecord.groupBy({
-      by: ['marketingId'],
-      where: {
-        marketingId: { not: null },
-        status: 'COMPLETED',
-      },
-      _count: { id: true },
-      _sum: { actualSellingPrice: true },
-    }),
+    prisma.$queryRaw<MarketingPerfRow[]>`
+      SELECT
+        m."id" AS "marketingId",
+        COALESCE(l."totalLeads", 0)::bigint AS "totalLeads",
+        COALESCE(s."unitsSold", 0)::bigint AS "unitsSold",
+        COALESCE(s."totalActualRevenue", 0)::DECIMAL(15,0) AS "totalActualRevenue"
+      FROM "Marketing" m
+      LEFT JOIN (
+        SELECT "marketingId", COUNT(*)::bigint AS "totalLeads"
+        FROM "LeadNotification"
+        WHERE "marketingId" IS NOT NULL
+        GROUP BY "marketingId"
+      ) l ON l."marketingId" = m."id"
+      LEFT JOIN (
+        SELECT
+          "marketingId",
+          COUNT(*)::bigint AS "unitsSold",
+          COALESCE(SUM("actualSellingPrice"), 0)::DECIMAL(15,0) AS "totalActualRevenue"
+        FROM "SalesRecord"
+        WHERE "marketingId" IS NOT NULL
+          AND "status" = 'COMPLETED'
+        GROUP BY "marketingId"
+      ) s ON s."marketingId" = m."id"
+    `,
     prisma.roundRobinState.findUnique({
       where: { id: 1 },
       select: { lastMarketingId: true },
     }),
   ]);
 
-  const eligibleCandidates = marketings.filter((m) => m.isActive && m.status === 'ACTIVE');
+  const eligibleCandidates = allMarketings.filter((m) => m.isActive && m.status === 'ACTIVE');
   const lastMarketingFallback = rrState?.lastMarketingId
-    ? marketings.find((m) => m.id === rrState.lastMarketingId) ?? null
+    ? allMarketings.find((m) => m.id === rrState.lastMarketingId) ?? null
     : null;
   const queueMap = computeRoundRobinQueue(
     eligibleCandidates,
@@ -129,39 +208,45 @@ export async function listAdminMarketings(): Promise<AdminMarketingWithPerforman
     lastMarketingFallback
   );
 
-  const leadMap = new Map<string, number>();
-  for (const row of leadGroups) {
-    if (row.marketingId) {
-      leadMap.set(row.marketingId, row._count.id);
-    }
+  const perfMap = new Map<
+    string,
+    { totalLeads: number; unitsSold: number; totalActualRevenue: string }
+  >();
+  for (const row of perfRows) {
+    perfMap.set(row.marketingId, {
+      totalLeads: Number(row.totalLeads),
+      unitsSold: Number(row.unitsSold),
+      totalActualRevenue: formatDecimalToString(row.totalActualRevenue),
+    });
   }
 
-  const salesMap = new Map<string, { unitsSold: number; totalActualRevenue: string }>();
-  for (const row of salesGroups) {
-    if (row.marketingId) {
-      salesMap.set(row.marketingId, {
-        unitsSold: row._count.id,
-        totalActualRevenue: row._sum.actualSellingPrice
-          ? formatDecimalToString(row._sum.actualSellingPrice)
-          : '0',
-      });
-    }
-  }
+  const total = allMarketings.length;
+  const pagedMarketings = allMarketings.slice(skip, skip + limit);
 
-  return marketings.map((m) => {
-    const sales = salesMap.get(m.id);
+  const items = pagedMarketings.map((m) => {
+    const perf = perfMap.get(m.id);
     const queueInfo = queueMap.get(m.id);
     return {
       ...m,
       isNextRoulette: queueInfo?.isNextRoulette ?? false,
       roulettePosition: queueInfo?.roulettePosition ?? null,
       performance: {
-        totalLeads: leadMap.get(m.id) ?? 0,
-        unitsSold: sales?.unitsSold ?? 0,
-        totalActualRevenue: sales?.totalActualRevenue ?? '0',
+        totalLeads: perf?.totalLeads ?? 0,
+        unitsSold: perf?.unitsSold ?? 0,
+        totalActualRevenue: perf?.totalActualRevenue ?? '0',
       },
     };
   });
+
+  return {
+    items,
+    pagination: {
+      page,
+      limit,
+      total,
+      totalPages: Math.max(1, Math.ceil(total / limit)),
+    },
+  };
 }
 
 export async function listPublicMarketings(): Promise<PublicMarketingItem[]> {

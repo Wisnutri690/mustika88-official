@@ -11,9 +11,6 @@ import {
 import { useAuth } from '../../contexts/AuthContext';
 import { extractApiError } from '../../services/api';
 import { getDashboardOverview } from '../../services/dashboard.service';
-import { listAdminMarketings } from '../../services/marketing.service';
-import { listAdminNotifications } from '../../services/notification.service';
-import { listAdminVehicles } from '../../services/vehicle.service';
 import type { DashboardOverviewData } from '../../types/dashboard';
 import type { LeadNotificationItem } from '../../types/notification';
 import type { VehicleItem } from '../../types/vehicle';
@@ -110,13 +107,10 @@ const RECENT_VEHICLES_COLUMNS: DataTableColumn<VehicleItem>[] = [
 ];
 
 export function DashboardOverviewPage() {
-  const { refreshUnreadCount } = useAuth();
+  const { syncUnreadCount } = useAuth();
   const navigate = useNavigate();
 
   const [overview, setOverview] = useState<DashboardOverviewData | null>(null);
-  const [activeMarketingCount, setActiveMarketingCount] = useState(0);
-  const [recentLeads, setRecentLeads] = useState<LeadNotificationItem[]>([]);
-  const [recentVehicles, setRecentVehicles] = useState<VehicleItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -135,51 +129,33 @@ export function DashboardOverviewPage() {
       setErrorMessage(null);
       setErrorCode(undefined);
 
-      const [overviewRes, marketingsRes, leadsRes, vehiclesRes] =
-        await Promise.allSettled([
-          getDashboardOverview(),
-          listAdminMarketings(),
-          listAdminNotifications({ page: 1, limit: 5 }),
-          listAdminVehicles({ page: 1, limit: 5, sort: 'newest' }),
-        ]);
-
-      if (reqId !== requestIdRef.current) {
-        return;
-      }
-
-      if (overviewRes.status === 'fulfilled') {
-        setOverview(overviewRes.value);
-        if (isManualRefresh) {
-          void refreshUnreadCount();
+      try {
+        const data = await getDashboardOverview();
+        if (reqId !== requestIdRef.current) {
+          return;
         }
-      } else {
+        setOverview(data);
+        if (typeof data.unreadNotificationCount === 'number') {
+          syncUnreadCount(data.unreadNotificationCount);
+        }
+      } catch (err) {
+        if (reqId !== requestIdRef.current) {
+          return;
+        }
         const parsed = extractApiError(
-          overviewRes.reason,
+          err,
           'Gagal memuat ringkasan dashboard dari server.',
         );
         setErrorMessage(parsed.message);
         setErrorCode(parsed.code);
+      } finally {
+        if (reqId === requestIdRef.current) {
+          setLoading(false);
+          setRefreshing(false);
+        }
       }
-
-      if (marketingsRes.status === 'fulfilled') {
-        setActiveMarketingCount(
-          marketingsRes.value.filter((m) => m.isActive && m.status === 'ACTIVE')
-            .length,
-        );
-      }
-
-      if (leadsRes.status === 'fulfilled') {
-        setRecentLeads(leadsRes.value.items);
-      }
-
-      if (vehiclesRes.status === 'fulfilled') {
-        setRecentVehicles(vehiclesRes.value.items);
-      }
-
-      setLoading(false);
-      setRefreshing(false);
     },
-    [refreshUnreadCount],
+    [syncUnreadCount],
   );
 
   useEffect(() => {
@@ -209,6 +185,9 @@ export function DashboardOverviewPage() {
   }
 
   const { kpis } = overview;
+  const activeMarketingCount = kpis.activeMarketingCount ?? 0;
+  const recentLeads = overview.recentLeads ?? [];
+  const recentVehicles = overview.recentVehicles ?? [];
 
   return (
     <div className="space-y-8">

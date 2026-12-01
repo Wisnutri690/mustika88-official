@@ -143,6 +143,10 @@ export function VehicleMediaPage() {
     setPendingUploads([]);
   }, [revokeUploadUrls]);
 
+  const setSearchParamsRef = useRef(setSearchParams);
+  setSearchParamsRef.current = setSearchParams;
+  const isInitialListMountRef = useRef(true);
+
   const loadVehicleList = useCallback(async () => {
     const requestId = ++listRequestIdRef.current;
     setListLoading(true);
@@ -162,7 +166,7 @@ export function VehicleMediaPage() {
       if (!selectedVehicleIdRef.current && result.items.length > 0) {
         const firstId = result.items[0].id;
         setSelectedVehicleId(firstId);
-        setSearchParams({ vehicleId: firstId }, { replace: true });
+        setSearchParamsRef.current({ vehicleId: firstId }, { replace: true });
       }
     } catch (err) {
       if (requestId !== listRequestIdRef.current) {
@@ -175,9 +179,14 @@ export function VehicleMediaPage() {
         setListLoading(false);
       }
     }
-  }, [searchQuery, statusFilter, includeArchived, setSearchParams]);
+  }, [searchQuery, statusFilter, includeArchived]);
 
   useEffect(() => {
+    if (isInitialListMountRef.current) {
+      isInitialListMountRef.current = false;
+      void loadVehicleList();
+      return;
+    }
     const timer = window.setTimeout(() => {
       void loadVehicleList();
     }, 250);
@@ -559,7 +568,7 @@ export function VehicleMediaPage() {
               !listError &&
               vehicleList.map((item) => {
                 const isSelected = item.id === selectedVehicleId;
-                const mediaCount = item.media?.length ?? 0;
+                const mediaCount = item.mediaCount ?? item.media?.length ?? 0;
 
                 return (
                   <button

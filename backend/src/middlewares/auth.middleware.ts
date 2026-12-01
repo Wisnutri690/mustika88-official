@@ -9,6 +9,8 @@ export interface AuthenticatedAdmin {
   email: string;
   name: string;
   role: 'ADMIN';
+  isActive?: boolean;
+  createdAt?: Date;
 }
 
 declare global {
@@ -40,6 +42,7 @@ export async function requireAdminAuth(
         name: true,
         role: true,
         isActive: true,
+        createdAt: true,
       },
     });
 
@@ -56,6 +59,8 @@ export async function requireAdminAuth(
       email: admin.email,
       name: admin.name,
       role: 'ADMIN',
+      isActive: admin.isActive,
+      createdAt: admin.createdAt,
     };
 
     next();

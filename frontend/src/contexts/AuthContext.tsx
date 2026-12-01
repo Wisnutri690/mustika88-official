@@ -9,6 +9,7 @@ import {
 } from 'react';
 import {
   clearInMemoryCsrfToken,
+  getInMemoryCsrfToken,
   setUnauthorizedHandler,
 } from '../services/api';
 import {
@@ -29,9 +30,18 @@ interface AuthContextValue {
   logout: () => Promise<void>;
   refreshSession: () => Promise<void>;
   refreshUnreadCount: () => Promise<void>;
+  syncUnreadCount: (count: number) => void;
 }
 
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
+
+function isSelfSyncingUnreadRoute(): boolean {
+  if (typeof window === 'undefined') {
+    return false;
+  }
+  const path = window.location.pathname.replace(/\/+$/, '');
+  return path === '/admin' || path === '/admin/notifications';
+}
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [admin, setAdmin] = useState<AdminProfile | null>(null);
@@ -42,6 +52,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     clearInMemoryCsrfToken();
     setAdmin(null);
     setUnreadCount(0);
+  }, []);
+
+  const syncUnreadCount = useCallback((count: number) => {
+    setUnreadCount(Math.max(0, count));
   }, []);
 
   const refreshUnreadCount = useCallback(async () => {
@@ -56,10 +70,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     try {
       const profile = await getMe();
       setAdmin(profile);
-      await Promise.all([
-        fetchCsrfToken().catch(() => null),
-        refreshUnreadCount(),
-      ]);
+      if (!getInMemoryCsrfToken()) {
+        void fetchCsrfToken().catch(() => null);
+      }
+      if (!isSelfSyncingUnreadRoute()) {
+        void refreshUnreadCount();
+      }
     } catch {
       handleUnauthorized();
     }
@@ -76,24 +92,36 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     let active = true;
 
     const bootstrap = async () => {
+      // Jangan panggil /auth/me pada halaman publik murni kecuali /admin atau /login
+      if (typeof window !== 'undefined') {
+        const path = window.location.pathname;
+        if (!path.startsWith('/admin') && path !== '/login') {
+          if (active) {
+            setIsBootstrapping(false);
+          }
+          return;
+        }
+      }
+
       try {
         const profile = await getMe();
         if (!active) {
           return;
         }
         setAdmin(profile);
-        await Promise.all([
-          fetchCsrfToken().catch(() => null),
-          refreshUnreadCount(),
-        ]);
+        setIsBootstrapping(false);
+
+        if (!getInMemoryCsrfToken()) {
+          void fetchCsrfToken().catch(() => null);
+        }
+        if (!isSelfSyncingUnreadRoute()) {
+          void refreshUnreadCount();
+        }
       } catch {
         if (active) {
           clearInMemoryCsrfToken();
           setAdmin(null);
           setUnreadCount(0);
-        }
-      } finally {
-        if (active) {
           setIsBootstrapping(false);
         }
       }
@@ -110,10 +138,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     async (payload: LoginPayload): Promise<AdminProfile> => {
       const result = await loginAdmin(payload);
       setAdmin(result.admin);
-      void refreshUnreadCount();
       return result.admin;
     },
-    [refreshUnreadCount]
+    []
   );
 
   const logout = useCallback(async (): Promise<void> => {
@@ -134,6 +161,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       logout,
       refreshSession,
       refreshUnreadCount,
+      syncUnreadCount,
     }),
     [
       admin,
@@ -143,6 +171,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       logout,
       refreshSession,
       refreshUnreadCount,
+      syncUnreadCount,
     ]
   );
 

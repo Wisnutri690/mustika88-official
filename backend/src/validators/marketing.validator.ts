@@ -78,6 +78,16 @@ export const updateMarketingStatusBodySchema = z.object({
   status: marketingStatusSchema,
 });
 
+export const adminMarketingQuerySchema = z.object({
+  page: z.coerce.number().int().min(1).default(1),
+  limit: z.coerce.number().int().min(1).max(100).default(50),
+  minimal: z
+    .enum(['true', 'false'])
+    .optional()
+    .transform((v) => v === 'true'),
+});
+
 export type CreateMarketingBody = z.infer<typeof createMarketingBodySchema>;
 export type UpdateMarketingBody = z.infer<typeof updateMarketingBodySchema>;
 export type UpdateMarketingStatusBody = z.infer<typeof updateMarketingStatusBodySchema>;
+export type AdminMarketingQuery = z.infer<typeof adminMarketingQuerySchema>;

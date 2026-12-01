@@ -60,7 +60,7 @@ export function SalesMonitoringPage() {
   useEffect(() => {
     let active = true;
     Promise.all([
-      listAdminMarketings(),
+      listAdminMarketings({ minimal: true, limit: 100 }),
       listAdminVehicles({ includeArchived: true, limit: 100, sort: 'newest' }),
     ])
       .then(([mList, vRes]) => {

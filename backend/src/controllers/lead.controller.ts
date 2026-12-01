@@ -27,6 +27,19 @@ export async function createPublicWhatsappLead(
   }
 }
 
+export async function getUnreadNotificationCount(
+  _req: Request,
+  res: Response,
+  next: NextFunction
+): Promise<void> {
+  try {
+    const unreadCount = await leadService.getUnreadNotificationCount();
+    res.status(200).json({ success: true, data: { unreadCount } });
+  } catch (err) {
+    next(err);
+  }
+}
+
 export async function listAdminNotifications(
   req: Request,
   res: Response,

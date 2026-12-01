@@ -469,6 +469,12 @@ export async function createPublicWhatsappLead(
   }
 }
 
+export async function getUnreadNotificationCount(): Promise<number> {
+  return prisma.leadNotification.count({
+    where: { isRead: false },
+  });
+}
+
 export async function listAdminNotifications(query: AdminNotificationsQuery) {
   const createdAtFilter: Prisma.DateTimeFilter = {};
   if (query.startDate) {
@@ -487,6 +493,13 @@ export async function listAdminNotifications(query: AdminNotificationsQuery) {
   };
 
   const skip = (query.page - 1) * query.limit;
+  const isOnlyUnreadUnfiltered =
+    query.isRead === false &&
+    !query.marketingId &&
+    !query.vehicleId &&
+    !query.notificationStatus &&
+    !query.startDate &&
+    !query.endDate;
 
   const [items, total, unreadCount] = await Promise.all([
     prisma.leadNotification.findMany({
@@ -494,14 +507,32 @@ export async function listAdminNotifications(query: AdminNotificationsQuery) {
       orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
       skip,
       take: query.limit,
+      select: {
+        id: true,
+        leadCode: true,
+        customerPhone: true,
+        vehicleId: true,
+        vehicleNameSnapshot: true,
+        marketingId: true,
+        marketingNameSnapshot: true,
+        assignmentType: true,
+        leadSource: true,
+        notificationStatus: true,
+        isRead: true,
+        readAt: true,
+        createdAt: true,
+        updatedAt: true,
+      },
     }),
     prisma.leadNotification.count({ where }),
-    prisma.leadNotification.count({ where: { isRead: false } }),
+    isOnlyUnreadUnfiltered
+      ? Promise.resolve<number | null>(null)
+      : prisma.leadNotification.count({ where: { isRead: false } }),
   ]);
 
   return {
     items,
-    unreadCount,
+    unreadCount: unreadCount ?? total,
     pagination: {
       page: query.page,
       limit: query.limit,

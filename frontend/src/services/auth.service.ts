@@ -22,7 +22,12 @@ export async function loginAdmin(payload: LoginPayload): Promise<LoginResponseDa
 }
 
 export async function getMe(): Promise<AdminProfile> {
-  const response = await apiClient.get<ApiSuccessResponse<{ admin: AdminProfile }>>('/auth/me');
+  const response = await apiClient.get<
+    ApiSuccessResponse<{ admin: AdminProfile; csrfToken?: string }>
+  >('/auth/me');
+  if (response.data.data.csrfToken) {
+    setInMemoryCsrfToken(response.data.data.csrfToken);
+  }
   return response.data.data.admin;
 }
 

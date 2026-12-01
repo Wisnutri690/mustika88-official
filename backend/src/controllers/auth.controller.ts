@@ -1,7 +1,12 @@
 import { CookieOptions, NextFunction, Request, Response } from 'express';
 import { env } from '../config/env';
-import { generateCsrfToken, getCsrfCookieOptions, setCsrfCookie } from '../middlewares/csrf.middleware';
-import { getAdminProfile, loginAdmin, logoutAdmin } from '../services/auth.service';
+import {
+  generateCsrfToken,
+  getCsrfCookieOptions,
+  setCsrfCookie,
+  verifyCsrfTokenSignature,
+} from '../middlewares/csrf.middleware';
+import { loginAdmin, logoutAdmin } from '../services/auth.service';
 import { parseDurationToMs } from '../utils/jwt';
 import { AppError } from '../utils/AppError';
 import type { LoginBody } from '../validators/auth.validator';
@@ -79,12 +84,25 @@ export async function me(req: Request, res: Response, next: NextFunction): Promi
       throw new AppError('Authentication required', 401, 'UNAUTHORIZED');
     }
 
-    const admin = await getAdminProfile(req.admin.id);
+    const existingCsrf = req.cookies?.[env.CSRF_COOKIE_NAME] as string | undefined;
+    let csrfToken = existingCsrf;
+    if (!csrfToken || !verifyCsrfTokenSignature(csrfToken)) {
+      csrfToken = generateCsrfToken();
+      setCsrfCookie(res, csrfToken);
+    }
 
     res.status(200).json({
       success: true,
       data: {
-        admin,
+        admin: {
+          id: req.admin.id,
+          email: req.admin.email,
+          name: req.admin.name,
+          role: req.admin.role,
+          isActive: req.admin.isActive ?? true,
+          createdAt: req.admin.createdAt,
+        },
+        csrfToken,
       },
     });
   } catch (err) {

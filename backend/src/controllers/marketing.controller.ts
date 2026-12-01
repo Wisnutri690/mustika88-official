@@ -8,6 +8,7 @@ import {
 import * as marketingService from '../services/marketing.service';
 import { getStorageProvider } from '../services/storage';
 import type {
+  AdminMarketingQuery,
   CreateMarketingBody,
   UpdateMarketingBody,
   UpdateMarketingStatusBody,
@@ -33,13 +34,14 @@ async function uploadMarketingPhotoIfPresent(
 }
 
 export async function listAdminMarketings(
-  _req: Request,
+  req: Request,
   res: Response,
   next: NextFunction
 ): Promise<void> {
   try {
-    const items = await marketingService.listAdminMarketings();
-    res.status(200).json({ success: true, data: { items } });
+    const query = req.query as unknown as AdminMarketingQuery;
+    const result = await marketingService.listAdminMarketings(query);
+    res.status(200).json({ success: true, data: result });
   } catch (err) {
     next(err);
   }

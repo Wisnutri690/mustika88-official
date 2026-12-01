@@ -72,12 +72,16 @@ export function VehiclesPage() {
   const requestIdRef = useRef(0);
 
   useEffect(() => {
+    const trimmed = searchInput.trim();
+    if (trimmed === debouncedSearch) {
+      return;
+    }
     const timer = window.setTimeout(() => {
-      setDebouncedSearch(searchInput.trim());
+      setDebouncedSearch(trimmed);
       setPage(1);
     }, 300);
     return () => window.clearTimeout(timer);
-  }, [searchInput]);
+  }, [searchInput, debouncedSearch]);
 
   const fetchVehicles = useCallback(async () => {
     const requestId = ++requestIdRef.current;

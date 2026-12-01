@@ -3,6 +3,7 @@ import * as marketingController from '../controllers/marketing.controller';
 import { uploadMarketingPhotoMiddleware } from '../middlewares/upload.middleware';
 import { validateRequest } from '../middlewares/validate.middleware';
 import {
+  adminMarketingQuerySchema,
   createMarketingBodySchema,
   marketingIdParamSchema,
   updateMarketingBodySchema,
@@ -11,7 +12,11 @@ import {
 
 const router = Router();
 
-router.get('/', marketingController.listAdminMarketings);
+router.get(
+  '/',
+  validateRequest({ query: adminMarketingQuerySchema }),
+  marketingController.listAdminMarketings
+);
 router.post(
   '/',
   uploadMarketingPhotoMiddleware,

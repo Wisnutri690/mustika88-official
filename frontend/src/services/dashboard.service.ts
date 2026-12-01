@@ -1,12 +1,6 @@
 import { apiClient } from './api';
-import type { ApiSuccessResponse, PaginationMeta } from '../types/api';
+import type { ApiSuccessResponse } from '../types/api';
 import type { DashboardOverviewData } from '../types/dashboard';
-
-interface NotificationCountSummaryResponse {
-  items: unknown[];
-  unreadCount: number;
-  pagination: PaginationMeta;
-}
 
 export async function getDashboardOverview(): Promise<DashboardOverviewData> {
   const response = await apiClient.get<ApiSuccessResponse<DashboardOverviewData>>(
@@ -16,11 +10,8 @@ export async function getDashboardOverview(): Promise<DashboardOverviewData> {
 }
 
 export async function getUnreadNotificationCount(): Promise<number> {
-  const response = await apiClient.get<ApiSuccessResponse<NotificationCountSummaryResponse>>(
-    '/admin/notifications',
-    {
-      params: { limit: 1 },
-    }
+  const response = await apiClient.get<ApiSuccessResponse<{ unreadCount: number }>>(
+    '/admin/notifications/unread-count'
   );
   return response.data.data.unreadCount;
 }

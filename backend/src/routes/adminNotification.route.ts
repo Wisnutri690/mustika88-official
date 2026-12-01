@@ -9,6 +9,10 @@ import {
 const router = Router();
 
 router.get(
+  '/unread-count',
+  leadController.getUnreadNotificationCount
+);
+router.get(
   '/',
   validateRequest({ query: adminNotificationsQuerySchema }),
   leadController.listAdminNotifications

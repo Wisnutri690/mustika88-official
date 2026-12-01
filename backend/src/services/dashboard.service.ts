@@ -3,6 +3,16 @@ import { formatDecimalToString } from '../utils/decimal';
 import { getWibCurrentMonthWindow, getWibLastNMonths } from '../utils/dateWib';
 import { serializeSalesRecord, type SerializedSalesRecord } from './sales.service';
 
+interface KpiSummaryRow {
+  availableStock: bigint;
+  activeMarketingCount: bigint;
+  unreadLeadCount: bigint;
+  incomingWhatsappLeads: bigint;
+  vehiclesSoldThisMonth: bigint;
+  monthlyActualRevenue: { toString(): string } | string | bigint;
+  totalActualRevenue: { toString(): string } | string | bigint;
+}
+
 interface MonthlyBucketRow {
   monthKey: string;
   totalCount: bigint;
@@ -15,6 +25,40 @@ interface LeaderboardRow {
   totalActualRevenue: { toString(): string } | string | bigint;
 }
 
+export interface DashboardRecentLeadItem {
+  id: string;
+  leadCode: string;
+  customerPhone: string;
+  vehicleId: string | null;
+  vehicleNameSnapshot: string | null;
+  marketingId: string | null;
+  marketingNameSnapshot: string | null;
+  assignmentType: string;
+  leadSource: string;
+  notificationStatus: string;
+  isRead: boolean;
+  readAt: Date | null;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+export interface DashboardRecentVehicleItem {
+  id: string;
+  name: string;
+  slug: string;
+  brand: string;
+  model: string;
+  year: number;
+  category: string;
+  condition: string;
+  catalogPrice: string;
+  status: string;
+  isFeatured: boolean;
+  isArchived: boolean;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
 export interface DashboardOverviewResult {
   kpis: {
     availableStock: number;
@@ -22,8 +66,10 @@ export interface DashboardOverviewResult {
     totalActualRevenue: string;
     monthlyActualRevenue: string;
     incomingWhatsappLeads: number;
+    activeMarketingCount: number;
     currentMonthWib: string;
   };
+  unreadNotificationCount: number;
   monthlyAnalytics: Array<{
     month: string;
     label: string;
@@ -37,6 +83,8 @@ export interface DashboardOverviewResult {
     totalActualRevenue: string;
   }>;
   recentSales: SerializedSalesRecord[];
+  recentLeads: DashboardRecentLeadItem[];
+  recentVehicles: DashboardRecentVehicleItem[];
 }
 
 export async function getDashboardOverview(
@@ -48,46 +96,24 @@ export async function getDashboardOverview(
   const sixMonthEndExclusiveUtc = sixMonths[sixMonths.length - 1].endExclusiveUtc;
 
   const [
-    availableStock,
-    monthlySalesAgg,
-    totalSalesRevenueAgg,
-    incomingWhatsappLeads,
+    kpiRows,
     monthlyLeadRows,
     monthlySalesRows,
     leaderboardRows,
     recentSalesRecords,
+    recentLeads,
+    recentVehicleRows,
   ] = await Promise.all([
-    prisma.vehicle.count({
-      where: {
-        status: 'AVAILABLE',
-        isArchived: false,
-      },
-    }),
-    prisma.salesRecord.aggregate({
-      where: {
-        status: 'COMPLETED',
-        createdAt: {
-          gte: currentMonth.startUtc,
-          lt: currentMonth.endExclusiveUtc,
-        },
-      },
-      _count: { id: true },
-      _sum: { actualSellingPrice: true },
-    }),
-    prisma.salesRecord.aggregate({
-      where: {
-        status: 'COMPLETED',
-      },
-      _sum: { actualSellingPrice: true },
-    }),
-    prisma.leadNotification.count({
-      where: {
-        createdAt: {
-          gte: currentMonth.startUtc,
-          lt: currentMonth.endExclusiveUtc,
-        },
-      },
-    }),
+    prisma.$queryRaw<KpiSummaryRow[]>`
+      SELECT
+        (SELECT COUNT(*)::bigint FROM "Vehicle" WHERE "status" = 'AVAILABLE' AND "isArchived" = false) AS "availableStock",
+        (SELECT COUNT(*)::bigint FROM "Marketing" WHERE "isActive" = true AND "status" = 'ACTIVE') AS "activeMarketingCount",
+        (SELECT COUNT(*)::bigint FROM "LeadNotification" WHERE "isRead" = false) AS "unreadLeadCount",
+        (SELECT COUNT(*)::bigint FROM "LeadNotification" WHERE "createdAt" >= ${currentMonth.startUtc} AND "createdAt" < ${currentMonth.endExclusiveUtc}) AS "incomingWhatsappLeads",
+        (SELECT COUNT(*)::bigint FROM "SalesRecord" WHERE "status" = 'COMPLETED' AND "createdAt" >= ${currentMonth.startUtc} AND "createdAt" < ${currentMonth.endExclusiveUtc}) AS "vehiclesSoldThisMonth",
+        (SELECT COALESCE(SUM("actualSellingPrice"), 0)::DECIMAL(15,0) FROM "SalesRecord" WHERE "status" = 'COMPLETED' AND "createdAt" >= ${currentMonth.startUtc} AND "createdAt" < ${currentMonth.endExclusiveUtc}) AS "monthlyActualRevenue",
+        (SELECT COALESCE(SUM("actualSellingPrice"), 0)::DECIMAL(15,0) FROM "SalesRecord" WHERE "status" = 'COMPLETED') AS "totalActualRevenue"
+    `,
     prisma.$queryRaw<MonthlyBucketRow[]>`
       SELECT
         to_char(("createdAt" AT TIME ZONE 'UTC') AT TIME ZONE 'Asia/Jakarta', 'YYYY-MM') AS "monthKey",
@@ -124,7 +150,50 @@ export async function getDashboardOverview(
       orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
       take: 5,
     }),
+    prisma.leadNotification.findMany({
+      orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+      take: 5,
+      select: {
+        id: true,
+        leadCode: true,
+        customerPhone: true,
+        vehicleId: true,
+        vehicleNameSnapshot: true,
+        marketingId: true,
+        marketingNameSnapshot: true,
+        assignmentType: true,
+        leadSource: true,
+        notificationStatus: true,
+        isRead: true,
+        readAt: true,
+        createdAt: true,
+        updatedAt: true,
+      },
+    }),
+    prisma.vehicle.findMany({
+      where: { isArchived: false },
+      orderBy: [{ createdAt: 'desc' }],
+      take: 5,
+      select: {
+        id: true,
+        name: true,
+        slug: true,
+        brand: true,
+        model: true,
+        year: true,
+        category: true,
+        condition: true,
+        catalogPrice: true,
+        status: true,
+        isFeatured: true,
+        isArchived: true,
+        createdAt: true,
+        updatedAt: true,
+      },
+    }),
   ]);
+
+  const kpi = kpiRows[0];
 
   const leadMap = new Map<string, number>();
   for (const row of monthlyLeadRows) {
@@ -150,21 +219,26 @@ export async function getDashboardOverview(
     totalActualRevenue: formatDecimalToString(row.totalActualRevenue),
   }));
 
+  const recentVehicles: DashboardRecentVehicleItem[] = recentVehicleRows.map((v) => ({
+    ...v,
+    catalogPrice: formatDecimalToString(v.catalogPrice),
+  }));
+
   return {
     kpis: {
-      availableStock,
-      vehiclesSoldThisMonth: monthlySalesAgg._count.id,
-      totalActualRevenue: totalSalesRevenueAgg._sum.actualSellingPrice
-        ? formatDecimalToString(totalSalesRevenueAgg._sum.actualSellingPrice)
-        : '0',
-      monthlyActualRevenue: monthlySalesAgg._sum.actualSellingPrice
-        ? formatDecimalToString(monthlySalesAgg._sum.actualSellingPrice)
-        : '0',
-      incomingWhatsappLeads,
+      availableStock: kpi ? Number(kpi.availableStock) : 0,
+      vehiclesSoldThisMonth: kpi ? Number(kpi.vehiclesSoldThisMonth) : 0,
+      totalActualRevenue: kpi ? formatDecimalToString(kpi.totalActualRevenue) : '0',
+      monthlyActualRevenue: kpi ? formatDecimalToString(kpi.monthlyActualRevenue) : '0',
+      incomingWhatsappLeads: kpi ? Number(kpi.incomingWhatsappLeads) : 0,
+      activeMarketingCount: kpi ? Number(kpi.activeMarketingCount) : 0,
       currentMonthWib: currentMonth.monthKey,
     },
+    unreadNotificationCount: kpi ? Number(kpi.unreadLeadCount) : 0,
     monthlyAnalytics,
     marketingLeaderboard,
     recentSales: recentSalesRecords.map(serializeSalesRecord),
+    recentLeads,
+    recentVehicles,
   };
 }

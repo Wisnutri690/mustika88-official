@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowRight,
   CheckCircle2,
@@ -50,26 +50,39 @@ export function MarketingManagementPage() {
   const [deleteTarget, setDeleteTarget] = useState<MarketingItem | null>(null);
   const [deleting, setDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState<string | null>(null);
+  const requestIdRef = useRef(0);
 
   const fetchMarketings = useCallback(async () => {
+    const reqId = ++requestIdRef.current;
     setLoading(true);
     setErrorMessage(null);
     setErrorCode(undefined);
 
     try {
-      const items = await listAdminMarketings();
+      const items = await listAdminMarketings({ page: 1, limit: 50 });
+      if (reqId !== requestIdRef.current) {
+        return;
+      }
       setMarketings(items);
     } catch (err) {
+      if (reqId !== requestIdRef.current) {
+        return;
+      }
       const parsed = extractApiError(err, 'Gagal memuat data tim marketing.');
       setErrorCode(parsed.code);
       setErrorMessage(parsed.message);
     } finally {
-      setLoading(false);
+      if (reqId === requestIdRef.current) {
+        setLoading(false);
+      }
     }
   }, []);
 
   useEffect(() => {
     void fetchMarketings();
+    return () => {
+      requestIdRef.current += 1;
+    };
   }, [fetchMarketings]);
 
   const handleQuickStatusChange = async (

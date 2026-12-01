@@ -31,6 +31,7 @@ export interface VehicleItem {
   updatedAt: string;
   media?: VehicleMediaItem[];
   primaryImageUrl?: string | null;
+  mediaCount?: number;
 }
 
 export interface VehicleDetailItem extends VehicleItem {
