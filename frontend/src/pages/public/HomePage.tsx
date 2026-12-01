@@ -7,24 +7,27 @@ import {
   type FormEvent,
 } from 'react';
 import {
-  AlertCircle,
   ArrowRight,
   CarFront,
+  CheckSquare,
   Clock,
   ExternalLink,
   MapPin,
   MessageCircle,
-  RotateCcw,
   Search,
   Users,
 } from 'lucide-react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {
-  PublicVehicleCard,
-  PublicVehicleCardSkeletonGrid,
-  resolvePrimaryVehicleImage,
-} from '../../components/public/PublicVehicleCard';
-import { VehicleAvailabilityBadge } from '../../components/public/VehicleAvailabilityBadge';
+  BlueprintBackdrop,
+  FleetStripeDivider,
+  HeroTruckBackdrop,
+} from '../../components/public/BlueprintBackdrop';
+import { PublicVehicleCard } from '../../components/public/PublicVehicleCard';
+import { RevealOnScroll } from '../../components/public/RevealOnScroll';
+import { EmptyState } from '../../components/ui/EmptyState';
+import { ErrorAlert } from '../../components/ui/ErrorAlert';
+import { LoadingState } from '../../components/ui/LoadingState';
 import { StatusBadge } from '../../components/ui/StatusBadge';
 import { usePublicSettings } from '../../contexts/PublicSettingsContext';
 import { extractApiError } from '../../services/api';
@@ -36,7 +39,6 @@ import type {
   PublicMarketingItem,
   PublicVehicleItem,
 } from '../../types/public';
-import { formatRupiah } from '../../utils/formatRupiah';
 
 interface CategorySummary {
   name: string;
@@ -56,27 +58,27 @@ const OPERATING_DAY_ENTRIES: Array<{ key: string; label: string }> = [
 const SHOWROOM_STANDARDS = [
   {
     code: '01',
-    title: 'Inspeksi Mesin & Sasis',
+    title: 'Mesin Kering & Sasis Lempeng',
     description:
-      'Setiap unit melalui pengecekan kompresi mesin, transmisi, gardan, serta kelurusan rangka sasis bebas sambungan atau keropos.',
+      'Tiap unit dicek kompresi mesin (nggak ngobos), persneling halus, gardan aman, dan sasis utuh bebas sambungan atau keropos.',
   },
   {
     code: '02',
-    title: 'Dokumen & Uji KIR Valid',
+    title: 'Surat & Buku KIR Jelas',
     description:
-      'BPKB, STNK, faktur, nomor rangka, nomor mesin, hingga buku uji KIR terverifikasi lengkap dan siap proses balik nama.',
+      'BPKB, STNK, faktur, nomor rangka, nomor mesin, sampai buku uji KIR dipastikan akur dan siap balik nama maupun langsung jalan.',
   },
   {
     code: '03',
-    title: 'Harga Katalog Transparan',
+    title: 'Harga Buka Jelas, Nego Enak',
     description:
-      'Harga penawaran dan status ketersediaan unit (Ready / Booked) ditampilkan terbuka untuk memudahkan kalkulasi pengadaan.',
+      'Harga di katalog terbuka apa adanya beserta status unit (Available / Booking). Cocok unitnya, silakan nego langsung sampai jadi.',
   },
   {
     code: '04',
-    title: 'Inspeksi Mekanik di Lokasi',
+    title: 'Bebas Bawa Mekanik Sendiri',
     description:
-      'Pembeli dipersilakan membawa mekanik internal untuk mengecek fisik kolong sasis, sistem hidrolik, dan uji jalan di garasi.',
+      'Silakan datang bawa mekanik kepercayaan Anda buat cek kolong sasis, dengar suara mesin, tes hidrolik dump, dan tes jalan di lokasi.',
   },
 ];
 
@@ -109,7 +111,7 @@ function getInitials(name: string): string {
 function parseHeroHeadline(
   heroTitle: string,
   companyName: string,
-): { brandLine: string; continuation: string } {
+): { brandPrefix: string; brandHighlight: string; continuation: string } {
   const title = heroTitle.trim();
   const brand = companyName.trim() || 'Mustika 88';
   const normalizedBrandPattern = brand.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -118,30 +120,35 @@ function parseHeroHeadline(
     'i',
   );
 
+  let brandLine = brand;
+  let continuation = title;
+
   const startMatch = title.match(brandAtStartRegex);
   if (startMatch) {
-    const brandLine = startMatch[1].trim();
+    brandLine = startMatch[1].trim();
     const trailing = startMatch[3].trim();
-    return {
-      brandLine,
-      continuation: trailing || 'Pusat Penjualan Truk & Kendaraan Angkutan',
-    };
+    continuation = trailing || 'Showroom Truk & Mobil Angkutan';
+  } else if (title.toLowerCase() === brand.toLowerCase() || /^mustika\s*88$/i.test(title)) {
+    brandLine = title;
+    continuation = 'Showroom Truk & Mobil Angkutan';
+  } else if (!title) {
+    brandLine = brand;
+    continuation = 'Showroom Truk & Mobil Angkutan';
   }
 
-  if (
-    title.toLowerCase() === brand.toLowerCase() ||
-    /^mustika\s*88$/i.test(title) ||
-    !title
-  ) {
+  const numberAccentMatch = brandLine.match(/^(.*?)\s+(\d+)$/);
+  if (numberAccentMatch) {
     return {
-      brandLine: title || brand,
-      continuation: 'Pusat Penjualan Truk & Kendaraan Angkutan',
+      brandPrefix: numberAccentMatch[1],
+      brandHighlight: numberAccentMatch[2],
+      continuation,
     };
   }
 
   return {
-    brandLine: brand,
-    continuation: title,
+    brandPrefix: '',
+    brandHighlight: brandLine,
+    continuation,
   };
 }
 
@@ -151,14 +158,11 @@ export function HomePage() {
   const navigate = useNavigate();
 
   const [quickSearch, setQuickSearch] = useState('');
-  const [selectedCategoryTab, setSelectedCategoryTab] = useState<string>('');
 
-  const [featuredVehicles, setFeaturedVehicles] = useState<PublicVehicleItem[]>(
-    [],
-  );
-  const [catalogVehicles, setCatalogVehicles] = useState<PublicVehicleItem[]>(
-    [],
-  );
+  const [featuredVehicles, setFeaturedVehicles] = useState<PublicVehicleItem[]>([]);
+  const [isFeaturedFallback, setIsFeaturedFallback] = useState(false);
+  const [catalogVehiclesForCategories, setCatalogVehiclesForCategories] =
+    useState<PublicVehicleItem[]>([]);
   const [vehiclesLoading, setVehiclesLoading] = useState(true);
   const [vehiclesError, setVehiclesError] = useState<string | null>(null);
 
@@ -188,20 +192,24 @@ export function HomePage() {
     if (featuredRes.status === 'fulfilled') {
       if (featuredRes.value.items.length > 0) {
         setFeaturedVehicles(featuredRes.value.items);
+        setIsFeaturedFallback(false);
       } else if (newestRes.status === 'fulfilled') {
         setFeaturedVehicles(newestRes.value.items.slice(0, 6));
+        setIsFeaturedFallback(true);
       } else {
         setFeaturedVehicles([]);
+        setIsFeaturedFallback(false);
       }
       if (newestRes.status === 'fulfilled') {
-        setCatalogVehicles(newestRes.value.items);
+        setCatalogVehiclesForCategories(newestRes.value.items);
       }
     } else if (newestRes.status === 'fulfilled') {
       setFeaturedVehicles(newestRes.value.items.slice(0, 6));
-      setCatalogVehicles(newestRes.value.items);
+      setIsFeaturedFallback(true);
+      setCatalogVehiclesForCategories(newestRes.value.items);
     } else {
       setFeaturedVehicles([]);
-      setCatalogVehicles([]);
+      setCatalogVehiclesForCategories([]);
       setVehiclesError(extractApiError(featuredRes.reason).message);
     }
     setVehiclesLoading(false);
@@ -226,19 +234,13 @@ export function HomePage() {
     const targetId = location.hash.replace(/^#/, '');
     const element = document.getElementById(targetId);
     if (element) {
-      const prefersReducedMotion = window.matchMedia(
-        '(prefers-reduced-motion: reduce)',
-      ).matches;
-      element.scrollIntoView({
-        behavior: prefersReducedMotion ? 'auto' : 'smooth',
-        block: 'start',
-      });
+      element.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
   }, [location.hash, vehiclesLoading, marketingsLoading]);
 
   const categories = useMemo<CategorySummary[]>(() => {
     const counts = new Map<string, number>();
-    for (const vehicle of catalogVehicles) {
+    for (const vehicle of catalogVehiclesForCategories) {
       const cat = vehicle.category?.trim();
       if (!cat) {
         continue;
@@ -248,27 +250,7 @@ export function HomePage() {
     return Array.from(counts.entries())
       .map(([name, count]) => ({ name, count }))
       .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
-  }, [catalogVehicles]);
-
-  const spotlightVehicle = useMemo<PublicVehicleItem | null>(() => {
-    return featuredVehicles[0] ?? catalogVehicles[0] ?? null;
-  }, [featuredVehicles, catalogVehicles]);
-
-  const displayedCatalogUnits = useMemo<PublicVehicleItem[]>(() => {
-    const pool = catalogVehicles.length > 0 ? catalogVehicles : featuredVehicles;
-    if (!selectedCategoryTab) {
-      return featuredVehicles.length > 0
-        ? featuredVehicles
-        : pool.slice(0, 6);
-    }
-    return pool
-      .filter(
-        (item) =>
-          item.category?.trim().toLowerCase() ===
-          selectedCategoryTab.toLowerCase(),
-      )
-      .slice(0, 6);
-  }, [catalogVehicles, featuredVehicles, selectedCategoryTab]);
+  }, [catalogVehiclesForCategories]);
 
   const handleQuickSearchSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -285,781 +267,717 @@ export function HomePage() {
   const heroSubtitle =
     settings.websiteConfig?.heroSubtitle?.trim() || settings.companyDescription;
   const heroHeadline = parseHeroHeadline(heroTitle, settings.companyName);
-  const spotlightImage = spotlightVehicle
-    ? resolvePrimaryVehicleImage(spotlightVehicle)
-    : null;
-  const spotlightPath = spotlightVehicle
-    ? `/vehicles/${encodeURIComponent(spotlightVehicle.slug || spotlightVehicle.id)}`
-    : '/vehicles';
 
   return (
-    <div className="bg-white text-[#0A0A0A]">
-      <section className="border-b border-[#D4D4D8] bg-white">
-        <div className="grid grid-cols-1 lg:grid-cols-12">
-          <div className="flex flex-col justify-between border-b border-[#D4D4D8] bg-white px-4 py-10 sm:px-6 sm:py-14 lg:col-span-7 lg:border-r lg:border-b-0 lg:py-16 lg:pr-10 lg:pl-8 xl:pl-[max(2rem,calc((100vw-80rem)/2+2rem))]">
-            <div>
-              <div className="inline-flex items-center gap-2 border border-[#D4D4D8] bg-[#F8F9FA] px-2.5 py-1 font-mono text-[11px] font-bold uppercase tracking-[0.16em] text-[#1E3A8A]">
-                <span aria-hidden="true" className="h-2 w-2 bg-[#EA580C]" />
-                <span>SHOWROOM KENDARAAN NIAGA &amp; TRUK B2B</span>
+    <div>
+      <section className="relative overflow-hidden border-b border-slate-900/15 bg-white">
+        <HeroTruckBackdrop />
+
+        <div className="relative z-10 mx-auto max-w-7xl px-4 pb-14 pt-10 sm:px-6 sm:pb-16 sm:pt-14 lg:px-8 lg:pb-20 lg:pt-16">
+          <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12 lg:gap-10">
+            <RevealOnScroll initialVisible className="min-w-0 lg:col-span-7">
+              <div className="border-b border-slate-900/15 pb-3 font-mono text-[11px] font-medium uppercase tracking-[0.18em] text-[#EA580C] tabular-nums">
+                00 / STOK TRUK SIAP KERJA
               </div>
 
-              <h1 className="mt-5 max-w-2xl">
-                <span className="block break-words font-display text-5xl font-black uppercase leading-[0.92] tracking-tight text-[#0A0A0A] sm:text-6xl lg:text-[4.5rem]">
-                  {heroHeadline.brandLine}
+              <h1 className="mt-5 max-w-full text-[#0F172A]">
+                <span className="block break-words font-display text-[3.25rem] font-black leading-[0.92] tracking-[-0.03em] sm:text-7xl lg:text-[5.5rem]">
+                  {heroHeadline.brandPrefix ? (
+                    <>
+                      <span className="text-[#0F172A]">
+                        {heroHeadline.brandPrefix}{' '}
+                      </span>
+                      <span className="text-[#1E3A8A]">
+                        {heroHeadline.brandHighlight}
+                      </span>
+                    </>
+                  ) : (
+                    <span className="text-[#0F172A]">
+                      {heroHeadline.brandHighlight}
+                    </span>
+                  )}
                 </span>
-                <span className="mt-3 block font-display text-2xl font-bold leading-tight tracking-tight text-[#1E3A8A] sm:text-3xl lg:text-4xl">
+                <span className="mt-2.5 block font-sans text-xl font-medium leading-tight tracking-normal text-[#334155] sm:mt-3 sm:text-3xl lg:text-4xl">
                   {heroHeadline.continuation}
                 </span>
               </h1>
 
-              <p className="mt-4 max-w-xl font-sans text-sm leading-relaxed text-[#52525B] sm:text-base">
+              <p className="mt-4 max-w-xl font-sans text-sm font-normal leading-relaxed text-slate-600 sm:mt-5 sm:text-base">
                 {heroSubtitle}
               </p>
 
               <form
                 onSubmit={handleQuickSearchSubmit}
-                className="mt-7 flex max-w-xl flex-col rounded-none border border-[#0A0A0A] bg-white sm:flex-row"
+                className="mt-6 flex flex-col gap-2 rounded-xl border border-slate-900/15 bg-white/95 p-1.5 shadow-sm transition-shadow duration-200 focus-within:border-[#1E3A8A] focus-within:shadow-md sm:flex-row sm:items-center"
               >
                 <div className="relative min-w-0 flex-1">
-                  <Search
-                    className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#52525B]"
-                    aria-hidden="true"
-                  />
+                  <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
                   <input
                     type="search"
                     value={quickSearch}
                     onChange={(event) => setQuickSearch(event.target.value)}
-                    placeholder="Cari merek, Canter, Dutro, Dump Truck, Wing Box, atau tahun..."
+                    placeholder="Cari merek truk, Canter, Dutro, Dump, Box, atau tahun..."
                     aria-label="Cari unit truk di katalog"
-                    className="w-full rounded-none border-0 bg-white py-3 pl-10 pr-3 text-sm text-[#0A0A0A] placeholder:text-[#71717A] focus:outline-none focus:ring-2 focus:ring-inset focus:ring-[#1E3A8A]"
+                    className="w-full rounded-lg border-0 bg-transparent py-2.5 pl-9 pr-3 text-sm text-[#0F172A] placeholder:text-slate-400 focus:outline-none"
                   />
                 </div>
                 <button
                   type="submit"
-                  className="inline-flex min-h-[46px] shrink-0 items-center justify-center gap-2 rounded-none border-t border-[#0A0A0A] bg-[#1E3A8A] px-6 py-3 font-mono text-xs font-bold uppercase tracking-[0.12em] text-white transition-colors duration-150 hover:bg-[#172E6E] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-white motion-reduce:transition-none sm:border-t-0 sm:border-l"
+                  className="inline-flex shrink-0 items-center justify-center gap-2 rounded-lg bg-[#EA580C] px-5 py-2.5 text-xs font-bold uppercase tracking-wider text-white transition-colors hover:bg-[#C2410C]"
                 >
-                  <span>CARI UNIT</span>
-                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                  <span>Cari Unit</span>
+                  <ArrowRight className="h-4 w-4" />
                 </button>
               </form>
 
-              <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+              <div className="mt-5 flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:items-center">
                 <Link
                   to="/vehicles"
-                  className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-none border border-[#1E3A8A] bg-[#1E3A8A] px-6 py-3 font-mono text-xs font-bold uppercase tracking-[0.12em] text-white transition-colors duration-150 hover:bg-[#172E6E] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1E3A8A] focus-visible:ring-offset-2 motion-reduce:transition-none"
+                  className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#1E3A8A] px-5 py-3 text-xs font-bold uppercase tracking-wider text-white shadow-sm transition-colors hover:bg-[#1D4ED8]"
                 >
-                  <CarFront className="h-4 w-4" aria-hidden="true" />
-                  <span>LIHAT SELURUH KATALOG</span>
+                  <CarFront className="h-4 w-4" />
+                  <span>Lihat Semua Stok</span>
                 </Link>
 
                 <button
                   type="button"
                   onClick={() => openWhatsappLead({ leadSource: 'FLOATING_WA' })}
-                  className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-none border border-[#0A0A0A] bg-[#EA580C] px-6 py-3 font-mono text-xs font-bold uppercase tracking-[0.12em] text-white transition-colors duration-150 hover:bg-[#C2410C] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EA580C] focus-visible:ring-offset-2 motion-reduce:transition-none"
+                  className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#15803D] px-5 py-3 text-xs font-bold uppercase tracking-wider text-white shadow-sm transition-colors hover:bg-[#166534]"
                 >
-                  <MessageCircle className="h-4 w-4" aria-hidden="true" />
-                  <span>HUBUNGI MARKETING</span>
+                  <MessageCircle className="h-4 w-4" />
+                  <span>Chat Marketing WA</span>
                 </button>
               </div>
-            </div>
+            </RevealOnScroll>
 
-            <dl className="mt-10 grid grid-cols-3 border-t border-l border-[#D4D4D8] bg-white">
-              <div className="border-r border-b border-[#D4D4D8] p-3.5 sm:p-4">
-                <dt className="font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-[#52525B]">
-                  STOK TERSEDIA
-                </dt>
-                <dd className="mt-1 font-mono text-xl font-bold tabular-nums text-[#0A0A0A] sm:text-2xl">
-                  {catalogVehicles.length > 0 ? `${catalogVehicles.length}+` : 'READY'}
-                </dd>
-              </div>
-              <div className="border-r border-b border-[#D4D4D8] p-3.5 sm:p-4">
-                <dt className="font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-[#52525B]">
-                  TIPE KAROSERI
-                </dt>
-                <dd className="mt-1 font-mono text-xl font-bold tabular-nums text-[#1E3A8A] sm:text-2xl">
-                  {categories.length > 0 ? categories.length : 'MULTI'}
-                </dd>
-              </div>
-              <div className="border-r border-b border-[#D4D4D8] p-3.5 sm:p-4">
-                <dt className="font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-[#52525B]">
-                  TIM MARKETING
-                </dt>
-                <dd className="mt-1 font-mono text-xl font-bold tabular-nums text-[#EA580C] sm:text-2xl">
-                  {marketings.length > 0 ? marketings.length : 'AKTIF'}
-                </dd>
-              </div>
-            </dl>
-          </div>
-
-          <div className="flex flex-col justify-between bg-[#0A0A0A] p-6 text-white sm:p-8 lg:col-span-5 lg:p-10 xl:pr-[max(2rem,calc((100vw-80rem)/2+2rem))]">
-            <div className="flex items-center justify-between gap-3 border-b border-[#262626] pb-3.5">
-              <div className="inline-flex items-center gap-2 font-mono text-[11px] font-bold uppercase tracking-[0.16em] text-[#EA580C]">
-                <span aria-hidden="true" className="h-2 w-2 bg-[#EA580C]" />
-                <span>UNIT SOROTAN</span>
-              </div>
-              {spotlightVehicle ? (
-                <VehicleAvailabilityBadge
-                  status={spotlightVehicle.status}
-                  inverted
-                />
-              ) : (
-                <span className="border border-[#3F3F46] bg-[#141414] px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-white">
-                  KATALOG UTAMA
-                </span>
-              )}
-            </div>
-
-            {vehiclesLoading ? (
-              <div
-                role="status"
-                aria-busy="true"
-                aria-label="Memuat unit sorotan"
-                className="my-6 space-y-4"
-              >
-                <div className="aspect-[4/3] w-full animate-pulse rounded-none border border-[#262626] bg-[#141414] motion-reduce:animate-none" />
-                <div className="h-6 w-3/4 animate-pulse rounded-none bg-[#1F1F23] motion-reduce:animate-none" />
-                <div className="h-8 w-1/2 animate-pulse rounded-none bg-[#1F1F23] motion-reduce:animate-none" />
-                <div className="h-11 w-full animate-pulse rounded-none bg-[#1F1F23] motion-reduce:animate-none" />
-              </div>
-            ) : spotlightVehicle ? (
-              <div className="my-5 flex flex-1 flex-col justify-between">
-                <div>
-                  <Link
-                    to={spotlightPath}
-                    aria-label={`Lihat detail unit sorotan ${spotlightVehicle.name}`}
-                    className="flex aspect-[4/3] w-full items-center justify-center overflow-hidden rounded-none border border-[#262626] bg-[#141414] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EA580C]"
-                  >
-                    {spotlightImage ? (
-                      <img
-                        src={spotlightImage}
-                        alt={spotlightVehicle.name}
-                        className="h-full w-full object-contain p-3"
-                      />
-                    ) : (
-                      <div className="flex flex-col items-center justify-center gap-2 text-[#A1A1AA]">
-                        <CarFront className="h-10 w-10" aria-hidden="true" />
-                        <span className="font-mono text-[11px] uppercase tracking-wider">
-                          FOTO UNIT BELUM TERSEDIA
-                        </span>
-                      </div>
-                    )}
-                  </Link>
-
-                  <p className="mt-4 font-mono text-[11px] font-semibold uppercase tracking-[0.14em] tabular-nums text-[#A1A1AA]">
-                    {spotlightVehicle.brand} — {spotlightVehicle.model} /{' '}
-                    {spotlightVehicle.category}
-                  </p>
-                  <h2 className="mt-1 font-display text-2xl font-black uppercase leading-tight tracking-tight text-white sm:text-3xl">
-                    <Link
-                      to={spotlightPath}
-                      className="hover:text-[#EA580C] focus-visible:outline-none focus-visible:underline"
-                    >
-                      {spotlightVehicle.name}
-                    </Link>
-                  </h2>
-
-                  <dl className="mt-4 grid grid-cols-3 border-t border-l border-[#262626]">
-                    <div className="border-r border-b border-[#262626] bg-[#141414] px-3 py-2">
-                      <dt className="font-mono text-[10px] uppercase tracking-wider text-[#A1A1AA]">
-                        TAHUN
-                      </dt>
-                      <dd className="mt-0.5 font-mono text-xs font-bold tabular-nums text-white">
-                        {spotlightVehicle.year}
-                      </dd>
+            <RevealOnScroll
+              initialVisible
+              delayMs={90}
+              className="min-w-0 lg:col-span-5"
+            >
+              <div className="overflow-hidden rounded-xl border border-slate-900/15 bg-white/95 shadow-sm transition-all duration-200 hover:shadow-md">
+                <div aria-hidden="true" className="flex h-1 w-full">
+                  <div className="w-[65%] bg-[#EA580C]" />
+                  <div className="w-[20%] bg-fleet-stripes" />
+                  <div className="w-[15%] bg-[#1E3A8A]" />
+                </div>
+                <div className="flex items-center justify-between border-b border-slate-900/10 bg-[#1E3A8A] px-5 py-4 text-white">
+                  <div className="min-w-0">
+                    <div className="font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-blue-200">
+                      Cek Kondisi di Garasi
                     </div>
-                    <div className="border-r border-b border-[#262626] bg-[#141414] px-3 py-2">
-                      <dt className="font-mono text-[10px] uppercase tracking-wider text-[#A1A1AA]">
-                        TRANSMISI
-                      </dt>
-                      <dd className="mt-0.5 truncate font-mono text-xs font-bold uppercase text-white">
-                        {spotlightVehicle.transmission || 'MANUAL'}
-                      </dd>
+                    <div className="font-editorial truncate text-lg font-extrabold text-white">
+                      {settings.companyName}
                     </div>
-                    <div className="border-r border-b border-[#262626] bg-[#141414] px-3 py-2">
-                      <dt className="font-mono text-[10px] uppercase tracking-wider text-[#A1A1AA]">
-                        KONDISI
-                      </dt>
-                      <dd className="mt-0.5 font-mono text-xs font-bold uppercase text-white">
-                        {spotlightVehicle.condition === 'NEW' ? 'BARU' : 'BEKAS'}
-                      </dd>
-                    </div>
-                  </dl>
+                  </div>
+                  <CarFront className="h-6 w-6 shrink-0 text-white/90" />
                 </div>
 
-                <div className="mt-5 border-t border-[#262626] pt-4">
-                  <div className="flex items-baseline justify-between gap-3">
-                    <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-[#A1A1AA]">
-                      HARGA KATALOG
+                <ul className="divide-y divide-slate-900/10 px-5 text-xs leading-relaxed text-[#334155]">
+                  <li className="flex items-start gap-2.5 py-3">
+                    <CheckSquare className="mt-0.5 h-4 w-4 shrink-0 text-[#EA580C]" />
+                    <span>
+                      Foto detail berbagai sisi, video mesin hidup, cc mesin,
+                      dan ukuran bak/karoseri tertera jelas di tiap unit.
                     </span>
-                    <span className="truncate font-mono text-2xl font-bold tracking-tight tabular-nums text-white sm:text-3xl">
-                      {formatRupiah(spotlightVehicle.catalogPrice)}
+                  </li>
+                  <li className="flex items-start gap-2.5 py-3">
+                    <CheckSquare className="mt-0.5 h-4 w-4 shrink-0 text-[#EA580C]" />
+                    <span>
+                      Status stok selalu diupdate dari garasi showroom:{' '}
+                      <strong className="font-semibold text-[#0F172A]">
+                        AVAILABLE
+                      </strong>{' '}
+                      (ready) &amp;{' '}
+                      <strong className="font-semibold text-[#0F172A]">
+                        BOOKING
+                      </strong>
+                      .
                     </span>
-                  </div>
+                  </li>
+                  <li className="flex items-start gap-2.5 py-3">
+                    <CheckSquare className="mt-0.5 h-4 w-4 shrink-0 text-[#EA580C]" />
+                    <span>
+                      {categories.length > 0
+                        ? `Ada ${categories.length} jenis truk dan mobil angkutan yang siap dicek langsung di lokasi.`
+                        : 'Melayani pembelian satuan maupun borongan truk bak, box, dump, engkel, sampai tronton siap jalan.'}
+                    </span>
+                  </li>
+                </ul>
 
-                  <div className="mt-4 grid grid-cols-12 border border-[#3F3F46]">
-                    <Link
-                      to={spotlightPath}
-                      className="col-span-5 inline-flex min-h-[44px] items-center justify-center rounded-none border-r border-[#3F3F46] bg-[#1E3A8A] px-3 py-2.5 font-mono text-xs font-bold uppercase tracking-[0.1em] text-white transition-colors duration-150 hover:bg-[#172E6E] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-white motion-reduce:transition-none"
-                    >
-                      DETAIL UNIT
-                    </Link>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        openWhatsappLead({
-                          vehicleId: spotlightVehicle.id,
-                          vehicleName: spotlightVehicle.name,
-                          vehicleCatalogPrice: spotlightVehicle.catalogPrice,
-                          vehicleStatus: spotlightVehicle.status,
-                          vehicleImageUrl: spotlightImage,
-                          leadSource: 'WEBSITE_CATALOG',
-                        })
-                      }
-                      className="col-span-7 inline-flex min-h-[44px] items-center justify-center gap-2 rounded-none bg-[#EA580C] px-4 py-2.5 font-mono text-xs font-bold uppercase tracking-[0.1em] text-white transition-colors duration-150 hover:bg-[#C2410C] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-white motion-reduce:transition-none"
-                    >
-                      <MessageCircle
-                        className="h-4 w-4 shrink-0"
-                        aria-hidden="true"
-                      />
-                      <span>TANYA UNIT INI</span>
-                    </button>
+                <div className="grid grid-cols-2 divide-x divide-slate-900/10 border-t border-slate-900/10 bg-[#F8FAFC]">
+                  <div className="p-4">
+                    <div className="font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-slate-500">
+                      Stok Unit Ready
+                    </div>
+                    <div className="mt-1 font-mono text-2xl font-semibold tabular-nums text-[#1E3A8A]">
+                      {catalogVehiclesForCategories.length > 0
+                        ? `${catalogVehiclesForCategories.length}+`
+                        : 'Siap'}
+                    </div>
+                  </div>
+                  <div className="p-4">
+                    <div className="font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-slate-500">
+                      Marketing Siaga
+                    </div>
+                    <div className="mt-1 font-mono text-2xl font-semibold tabular-nums text-[#EA580C]">
+                      {marketings.length > 0 ? marketings.length : 'Aktif'}
+                    </div>
                   </div>
                 </div>
               </div>
-            ) : (
-              <div className="my-6 flex flex-1 flex-col justify-between">
-                <div className="aspect-[4/3] w-full overflow-hidden rounded-none border border-[#262626] bg-[#141414]">
-                  <img
-                    src="/images/backgrounds/hero-truck.jpg"
-                    alt={settings.companyName}
-                    className="h-full w-full object-cover"
-                  />
-                </div>
-                <div className="mt-5">
-                  <h2 className="font-display text-2xl font-black uppercase text-white">
-                    STOK UNIT SIAP OPERASIONAL
-                  </h2>
-                  <p className="mt-2 text-xs leading-relaxed text-[#A1A1AA]">
-                    Hubungi tim marketing resmi {settings.companyName} untuk
-                    daftar ketersediaan unit terbaru hari ini.
-                  </p>
-                  <button
-                    type="button"
-                    onClick={() => openWhatsappLead({ leadSource: 'FLOATING_WA' })}
-                    className="mt-4 inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-none bg-[#EA580C] px-4 py-3 font-mono text-xs font-bold uppercase tracking-[0.12em] text-white transition-colors duration-150 hover:bg-[#C2410C]"
-                  >
-                    <MessageCircle className="h-4 w-4" aria-hidden="true" />
-                    <span>TANYA STOK READY</span>
-                  </button>
-                </div>
-              </div>
-            )}
+            </RevealOnScroll>
           </div>
         </div>
       </section>
 
-      <section className="border-b border-[#D4D4D8] bg-white py-12 sm:py-16">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col gap-4 pb-6 lg:flex-row lg:items-end lg:justify-between">
-            <div>
-              <div className="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-[#1E3A8A]">
-                INVENTORI SHOWROOM
-              </div>
-              <h2 className="mt-1.5 font-display text-3xl font-black uppercase tracking-tight text-[#0A0A0A] sm:text-5xl">
-                KATALOG UNIT PILIHAN
-              </h2>
-            </div>
+      <FleetStripeDivider />
 
-            <Link
-              to="/vehicles"
-              className="inline-flex min-h-[42px] shrink-0 items-center justify-center gap-2 self-start rounded-none border border-[#1E3A8A] bg-[#1E3A8A] px-5 py-2.5 font-mono text-xs font-bold uppercase tracking-[0.1em] text-white transition-colors duration-150 hover:bg-[#172E6E] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1E3A8A] focus-visible:ring-offset-2 motion-reduce:transition-none lg:self-auto"
-            >
-              <span>BUKA KATALOG PENUH</span>
-              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-            </Link>
-          </div>
+      <section className="relative overflow-hidden bg-blueprint-grid py-14 sm:py-20">
+        <BlueprintBackdrop
+          variant="cargo"
+          position="right"
+          tag="MUSTIKA 88 // 01 INVENTORI"
+          watermarkText="MUSTIKA 88"
+        />
 
-          {categories.length > 0 && (
-            <div
-              role="tablist"
-              aria-label="Filter kategori unit"
-              className="flex overflow-x-auto border-y border-[#D4D4D8] bg-[#F8F9FA] scrollbar-none"
-            >
-              <button
-                type="button"
-                role="tab"
-                aria-selected={selectedCategoryTab === ''}
-                onClick={() => setSelectedCategoryTab('')}
-                className={`-mb-px shrink-0 rounded-none border-r border-b-[3px] border-r-[#D4D4D8] px-5 py-3.5 font-mono text-xs font-bold uppercase tracking-[0.12em] transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#1E3A8A] motion-reduce:transition-none ${
-                  selectedCategoryTab === ''
-                    ? 'border-b-[#EA580C] bg-white text-[#0A0A0A]'
-                    : 'border-b-transparent text-[#52525B] hover:bg-white hover:text-[#1E3A8A]'
-                }`}
-              >
-                SEMUA ({catalogVehicles.length || featuredVehicles.length})
-              </button>
-              {categories.map((cat) => {
-                const active = selectedCategoryTab === cat.name;
-                return (
-                  <button
-                    key={cat.name}
-                    type="button"
-                    role="tab"
-                    aria-selected={active}
-                    onClick={() => setSelectedCategoryTab(cat.name)}
-                    className={`-mb-px shrink-0 rounded-none border-r border-b-[3px] border-r-[#D4D4D8] px-5 py-3.5 font-mono text-xs font-bold uppercase tracking-[0.12em] tabular-nums transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#1E3A8A] motion-reduce:transition-none ${
-                      active
-                        ? 'border-b-[#EA580C] bg-white text-[#0A0A0A]'
-                        : 'border-b-transparent text-[#52525B] hover:bg-white hover:text-[#1E3A8A]'
-                    }`}
-                  >
-                    {cat.name} ({cat.count})
-                  </button>
-                );
-              })}
-            </div>
-          )}
-
-          <div className="mt-6">
-            {vehiclesLoading ? (
-              <PublicVehicleCardSkeletonGrid count={6} />
-            ) : vehiclesError ? (
-              <div
-                role="alert"
-                className="flex flex-col items-start justify-between gap-4 rounded-none border border-[#0A0A0A] bg-[#F8F9FA] p-5 sm:flex-row sm:items-center"
-              >
-                <div className="flex items-start gap-3">
-                  <AlertCircle
-                    className="mt-0.5 h-5 w-5 shrink-0 text-[#EA580C]"
-                    aria-hidden="true"
-                  />
-                  <div>
-                    <h3 className="font-mono text-xs font-bold uppercase tracking-wider text-[#0A0A0A]">
-                      GAGAL MEMUAT DATA STOK
-                    </h3>
-                    <p className="mt-1 text-xs text-[#52525B]">{vehiclesError}</p>
-                  </div>
+        <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <RevealOnScroll>
+            <div className="grid grid-cols-1 gap-5 border-b border-slate-900/15 pb-6 lg:grid-cols-12 lg:items-end">
+              <div className="min-w-0 lg:col-span-7">
+                <div className="font-mono text-xs font-semibold uppercase tracking-[0.18em] text-[#EA580C] tabular-nums">
+                  01 / {isFeaturedFallback ? 'UNIT BARU MASUK' : 'STOK PILIHAN GARASI'}
                 </div>
-                <button
-                  type="button"
-                  onClick={() => void loadHomepageData()}
-                  className="inline-flex min-h-[40px] shrink-0 items-center gap-1.5 rounded-none border border-[#0A0A0A] bg-white px-4 py-2 font-mono text-xs font-bold uppercase tracking-wider text-[#0A0A0A] hover:bg-[#1E3A8A] hover:text-white"
-                >
-                  <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>MUAT ULANG</span>
-                </button>
+                <h2 className="mt-2 text-[#0F172A]">
+                  <span className="block font-sans text-base font-normal tracking-normal text-slate-600 sm:text-xl">
+                    {isFeaturedFallback
+                      ? 'Unit truk yang baru masuk garasi —'
+                      : 'Unit pilihan kondisi siap langsung narik —'}
+                  </span>
+                  <span className="mt-1 block font-display text-3xl font-extrabold leading-[0.98] tracking-[-0.03em] sm:text-5xl">
+                    {isFeaturedFallback ? (
+                      <>
+                        Stok{' '}
+                        <span className="font-black text-[#1E3A8A]">Terbaru</span>
+                      </>
+                    ) : (
+                      <>
+                        Unit{' '}
+                        <span className="font-black text-[#EA580C]">Pilihan</span>
+                      </>
+                    )}
+                  </span>
+                </h2>
               </div>
-            ) : displayedCatalogUnits.length === 0 ? (
-              <div
-                role="status"
-                className="flex flex-col items-center justify-center rounded-none border border-[#D4D4D8] bg-[#F8F9FA] px-6 py-12 text-center"
-              >
-                <CarFront
-                  className="h-8 w-8 text-[#52525B]"
-                  aria-hidden="true"
-                />
-                <h3 className="mt-3 font-display text-lg font-bold uppercase text-[#0A0A0A]">
-                  STOK KATEGORI SEDANG DIPERBARUI
-                </h3>
-                <p className="mt-1.5 max-w-md text-xs leading-relaxed text-[#52525B] sm:text-sm">
-                  Unit yang baru masuk garasi sedang dalam tahap pengecekan
-                  mesin, sasis, dan surat. Hubungi tim marketing untuk info stok
-                  hari ini.
+
+              <div className="flex flex-col items-start gap-4 lg:col-span-5 lg:items-end lg:text-right">
+                <p className="max-w-md font-sans text-sm font-normal leading-relaxed text-slate-600">
+                  Mesin sehat, sasis lempeng, kaki-kaki aman, dan surat lengkap.
+                  Pilih unitnya lalu tanya detailnya langsung ke marketing kami.
                 </p>
-                <button
-                  type="button"
-                  onClick={() => openWhatsappLead({ leadSource: 'FLOATING_WA' })}
-                  className="mt-4 inline-flex min-h-[42px] items-center gap-2 rounded-none border border-[#0A0A0A] bg-[#EA580C] px-5 py-2.5 font-mono text-xs font-bold uppercase tracking-wider text-white hover:bg-[#C2410C]"
+                <Link
+                  to="/vehicles"
+                  className="inline-flex shrink-0 items-center gap-2 rounded-lg border border-[#1E3A8A] bg-white px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-[#1E3A8A] shadow-sm transition-colors hover:bg-[#1E3A8A] hover:text-white"
                 >
-                  <MessageCircle className="h-4 w-4" aria-hidden="true" />
-                  <span>TANYA STOK READY</span>
-                </button>
+                  <span>Lihat Semua Stok</span>
+                  <ArrowRight className="h-3.5 w-3.5" />
+                </Link>
               </div>
+            </div>
+          </RevealOnScroll>
+
+          <RevealOnScroll delayMs={80} className="mt-8">
+            {vehiclesLoading ? (
+              <LoadingState
+                message="Memuat daftar stok truk..."
+                variant="card"
+              />
+            ) : vehiclesError ? (
+              <ErrorAlert
+                title="Gagal Memuat Stok Unit"
+                message={vehiclesError}
+                onRetry={() => void loadHomepageData()}
+              />
+            ) : featuredVehicles.length === 0 ? (
+              <EmptyState
+                title="Stok Unit Sedang Diupdate"
+                description="Unit yang baru masuk sedang dicek mesin, sasis, dan kelengkapan suratnya di garasi. Langsung chat marketing kami buat info stok yang ready hari ini."
+                action={
+                  <button
+                    type="button"
+                    onClick={() => openWhatsappLead({ leadSource: 'FLOATING_WA' })}
+                    className="inline-flex items-center gap-2 rounded-lg bg-[#15803D] px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-white hover:bg-[#166534]"
+                  >
+                    <MessageCircle className="h-4 w-4" />
+                    <span>Tanya Stok Ready</span>
+                  </button>
+                }
+              />
             ) : (
-              <div className="grid grid-cols-1 border-t border-l border-[#D4D4D8] bg-white sm:grid-cols-2 lg:grid-cols-3">
-                {displayedCatalogUnits.map((vehicle) => (
-                  <PublicVehicleCard
-                    key={vehicle.id}
-                    vehicle={vehicle}
-                    leadSource="WEBSITE_CATALOG"
-                  />
-                ))}
+              <div className="space-y-2.5">
+                {featuredVehicles.length > 1 && (
+                  <div className="flex items-center justify-between font-mono text-[11px] font-semibold uppercase tracking-wider text-slate-500 md:hidden">
+                    <span>Geser untuk unit lainnya</span>
+                    <span className="text-[#EA580C]">Geser &rarr;</span>
+                  </div>
+                )}
+                <div className="flex snap-x snap-mandatory gap-4 overflow-x-auto pb-3 scrollbar-none md:grid md:grid-cols-2 md:gap-6 md:overflow-visible md:pb-0 lg:grid-cols-3">
+                  {featuredVehicles.map((vehicle) => (
+                    <div
+                      key={vehicle.id}
+                      className="flex w-[84vw] max-w-[330px] shrink-0 snap-start flex-col md:w-auto md:max-w-none md:shrink [&>*]:w-full [&>*]:flex-1"
+                    >
+                      <PublicVehicleCard
+                        vehicle={vehicle}
+                        leadSource="WEBSITE_CATALOG"
+                      />
+                    </div>
+                  ))}
+                </div>
               </div>
             )}
-          </div>
+          </RevealOnScroll>
         </div>
       </section>
 
       {categories.length > 0 && (
-        <section className="border-b border-[#D4D4D8] bg-[#F8F9FA] py-12 sm:py-16">
-          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <div className="flex flex-col gap-3 border-b border-[#D4D4D8] pb-5 sm:flex-row sm:items-end sm:justify-between">
-              <div>
-                <div className="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-[#1E3A8A]">
-                  KLASIFIKASI KAROSERI
-                </div>
-                <h2 className="mt-1.5 font-display text-3xl font-black uppercase tracking-tight text-[#0A0A0A] sm:text-4xl">
-                  INDEKS KATEGORI UNIT
-                </h2>
-              </div>
-              <Link
-                to="/vehicles"
-                className="font-mono text-xs font-bold uppercase tracking-[0.14em] text-[#1E3A8A] hover:text-[#EA580C]"
-              >
-                FILTER KATALOG LENGKAP
-              </Link>
-            </div>
+        <>
+          <FleetStripeDivider />
+          <section className="relative overflow-hidden bg-blueprint-grid-white py-14 sm:py-16">
+            <BlueprintBackdrop
+              variant="heavy"
+              position="left"
+              tag="MUSTIKA 88 // 02 TIPE UNIT"
+              watermarkText="HEAVY DUTY TRUCKS"
+            />
 
-            <div className="mt-6 grid grid-cols-2 border-t border-l border-[#D4D4D8] bg-white sm:grid-cols-3 lg:grid-cols-4">
-              {categories.map((category, index) => (
-                <Link
-                  key={category.name}
-                  to={`/vehicles?category=${encodeURIComponent(category.name)}`}
-                  className="group flex min-w-0 items-center justify-between gap-3 rounded-none border-r border-b border-[#D4D4D8] bg-white p-4 transition-colors duration-150 hover:bg-[#F8F9FA] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#1E3A8A] motion-reduce:transition-none sm:p-5"
-                >
-                  <div className="min-w-0">
-                    <div className="font-mono text-[10px] font-bold tabular-nums text-[#EA580C]">
-                      {String(index + 1).padStart(2, '0')}
+            <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+              <RevealOnScroll>
+                <div className="grid grid-cols-1 gap-5 border-b border-slate-900/15 pb-6 lg:grid-cols-12 lg:items-end">
+                  <div className="min-w-0 lg:col-span-7">
+                    <div className="font-mono text-xs font-semibold uppercase tracking-[0.18em] text-[#EA580C] tabular-nums">
+                      02 / TIPE BAK &amp; UNIT
                     </div>
-                    <div className="font-editorial mt-1 truncate text-lg font-extrabold uppercase text-[#0A0A0A] group-hover:text-[#1E3A8A]">
-                      {category.name}
-                    </div>
-                    <div className="mt-0.5 font-mono text-xs tabular-nums text-[#52525B]">
-                      {category.count} UNIT AKTIF
-                    </div>
+                    <h2 className="mt-2 text-[#0F172A]">
+                      <span className="block font-sans text-base font-normal tracking-normal text-slate-600 sm:text-xl">
+                        Cari truk sesuai jenis muatan dan jalur kerja —
+                      </span>
+                      <span className="mt-1 block font-display text-3xl font-extrabold leading-[0.98] tracking-[-0.03em] sm:text-5xl">
+                        Kategori{' '}
+                        <span className="font-black text-[#1E3A8A]">Unit</span>
+                      </span>
+                    </h2>
                   </div>
-                  <ArrowRight
-                    className="h-4 w-4 shrink-0 text-[#52525B] transition-colors duration-150 group-hover:text-[#EA580C] motion-reduce:transition-none"
-                    aria-hidden="true"
-                  />
-                </Link>
-              ))}
+
+                  <div className="flex flex-col items-start gap-2 lg:col-span-5 lg:items-end lg:text-right">
+                    <p className="max-w-md font-sans text-sm font-normal text-slate-600">
+                      Mulai dari pickup, engkel, double (CDD), box, wingbox, dump truck, sampai tronton.
+                    </p>
+                    <Link
+                      to="/vehicles"
+                      className="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#EA580C] hover:text-[#C2410C]"
+                    >
+                      Buka Filter Lengkap →
+                    </Link>
+                  </div>
+                </div>
+              </RevealOnScroll>
+
+              <RevealOnScroll
+                delayMs={80}
+                className="mt-7 overflow-hidden rounded-xl border border-slate-900/15 border-t-[3px] border-t-[#1E3A8A] bg-white/95 shadow-sm"
+              >
+                <div className="grid grid-cols-2 divide-x divide-y divide-slate-900/10 sm:grid-cols-3 lg:grid-cols-4">
+                  {categories.map((category, index) => (
+                    <Link
+                      key={category.name}
+                      to={`/vehicles?category=${encodeURIComponent(category.name)}`}
+                      className="group flex min-w-0 items-center justify-between gap-3 p-4 transition-colors hover:bg-[#F8FAFC] sm:p-5"
+                    >
+                      <div className="min-w-0">
+                        <div className="font-mono text-[10px] font-semibold tabular-nums text-[#EA580C]">
+                          {String(index + 1).padStart(2, '0')}
+                        </div>
+                        <div className="font-editorial mt-1 truncate text-lg font-extrabold text-[#0F172A] group-hover:text-[#1E3A8A]">
+                          {category.name}
+                        </div>
+                        <div className="mt-0.5 font-mono text-xs tabular-nums text-slate-500">
+                          {category.count} unit aktif
+                        </div>
+                      </div>
+                      <ArrowRight className="h-4 w-4 shrink-0 text-slate-400 transition-transform group-hover:translate-x-0.5 group-hover:text-[#1E3A8A]" />
+                    </Link>
+                  ))}
+                </div>
+              </RevealOnScroll>
             </div>
-          </div>
-        </section>
+          </section>
+        </>
       )}
 
-      <section className="border-b border-[#D4D4D8] bg-white py-12 sm:py-16">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 gap-4 border-b border-[#D4D4D8] pb-6 lg:grid-cols-12 lg:items-end">
-            <div className="lg:col-span-7">
-              <div className="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-[#1E3A8A]">
-                PROSEDUR KUALITAS UNIT
-              </div>
-              <h2 className="mt-1.5 font-display text-3xl font-black uppercase tracking-tight text-[#0A0A0A] sm:text-4xl">
-                STANDAR CEK FISIK &amp; DOKUMEN
-              </h2>
-            </div>
-            <div className="lg:col-span-5 lg:text-right">
-              <p className="max-w-md text-xs leading-relaxed text-[#52525B] sm:text-sm lg:ml-auto">
-                Seluruh unit melewati verifikasi teknis dan legalitas sebelum
-                masuk daftar penawaran resmi {settings.companyName}.
-              </p>
-            </div>
-          </div>
+      <FleetStripeDivider />
 
-          <div className="mt-6 grid grid-cols-1 border-t border-l border-[#D4D4D8] bg-white sm:grid-cols-2 lg:grid-cols-4">
-            {SHOWROOM_STANDARDS.map((item) => (
-              <div
-                key={item.code}
-                className="flex flex-col rounded-none border-r border-b border-[#D4D4D8] border-t-[3px] border-t-[#1E3A8A] bg-white p-5 sm:p-6"
-              >
-                <div className="font-mono text-xs font-bold tabular-nums tracking-[0.18em] text-[#EA580C]">
-                  [{item.code}]
+      <section className="relative overflow-hidden bg-blueprint-grid py-14 sm:py-20">
+        <BlueprintBackdrop
+          variant="hero"
+          position="left"
+          tag="MUSTIKA 88 // 03 CEK FISIK & SURAT"
+          watermarkText="MUSTIKA 88"
+        />
+
+        <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <RevealOnScroll>
+            <div className="grid grid-cols-1 gap-5 border-b border-slate-900/15 pb-6 lg:grid-cols-12 lg:items-end">
+              <div className="min-w-0 lg:col-span-7">
+                <div className="font-mono text-xs font-semibold uppercase tracking-[0.18em] text-[#EA580C] tabular-nums">
+                  03 / STANDAR CEK UNIT
                 </div>
-                <h3 className="font-editorial mt-3 text-lg font-extrabold uppercase text-[#0A0A0A]">
-                  {item.title}
-                </h3>
-                <p className="mt-2 text-xs leading-relaxed text-[#52525B]">
-                  {item.description}
+                <h2 className="mt-2 text-[#0F172A]">
+                  <span className="block font-sans text-base font-normal tracking-normal text-slate-600 sm:text-xl">
+                    Kenapa banyak pembeli ambil unit di {settings.companyName} —
+                  </span>
+                  <span className="mt-1 block font-display text-3xl font-extrabold leading-[0.98] tracking-[-0.03em] sm:text-5xl">
+                    Cek Fisik{' '}
+                    <span className="font-black text-[#1E3A8A]">&amp; Surat</span>
+                  </span>
+                </h2>
+              </div>
+
+              <div className="lg:col-span-5 lg:text-right">
+                <p className="max-w-md font-sans text-sm font-normal leading-relaxed text-slate-600 lg:ml-auto">
+                  Beli truk nggak pakai kucing dalam karung—kondisi mesin, kolong
+                  sasis, sampai keaslian surat-surat bisa Anda cek sendiri di
+                  lokasi.
                 </p>
               </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section
-        id="tim-marketing"
-        className="scroll-mt-20 border-b border-[#D4D4D8] bg-[#F8F9FA] py-12 sm:py-16"
-      >
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col gap-4 border-b border-[#D4D4D8] pb-6 lg:flex-row lg:items-end lg:justify-between">
-            <div>
-              <div className="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-[#1E3A8A]">
-                KONSULTASI &amp; PENAWARAN
-              </div>
-              <h2 className="mt-1.5 font-display text-3xl font-black uppercase tracking-tight text-[#0A0A0A] sm:text-4xl">
-                TIM MARKETING SHOWROOM
-              </h2>
             </div>
+          </RevealOnScroll>
 
-            <button
-              type="button"
-              onClick={() => openWhatsappLead({ leadSource: 'FLOATING_WA' })}
-              className="inline-flex min-h-[42px] shrink-0 items-center justify-center gap-2 self-start rounded-none border border-[#0A0A0A] bg-[#EA580C] px-5 py-2.5 font-mono text-xs font-bold uppercase tracking-[0.1em] text-white transition-colors duration-150 hover:bg-[#C2410C] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1E3A8A] motion-reduce:transition-none lg:self-auto"
-            >
-              <MessageCircle className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>HUBUNGI MARKETING SIAGA</span>
-            </button>
-          </div>
-
-          <div className="mt-6">
-            {marketingsLoading ? (
-              <div
-                role="status"
-                aria-busy="true"
-                aria-label="Memuat daftar tim marketing"
-                className="grid grid-cols-1 border-t border-l border-[#D4D4D8] bg-white sm:grid-cols-2 lg:grid-cols-4"
-              >
-                {Array.from({ length: 4 }).map((_, idx) => (
+          <RevealOnScroll delayMs={80} className="mt-8">
+            <div className="mb-2.5 flex items-center justify-between font-mono text-[11px] font-semibold uppercase tracking-wider text-slate-500 md:hidden">
+              <span>Geser untuk standar lainnya</span>
+              <span className="text-[#EA580C]">Geser &rarr;</span>
+            </div>
+            <div className="md:overflow-hidden md:rounded-xl md:border md:border-slate-900/15 md:bg-white/95 md:shadow-sm">
+              <div aria-hidden="true" className="hidden h-1 w-full md:flex">
+                <div className="w-[70%] bg-[#1E3A8A]" />
+                <div className="w-[15%] bg-fleet-stripes" />
+                <div className="w-[15%] bg-[#EA580C]" />
+              </div>
+              <div className="flex snap-x snap-mandatory gap-4 overflow-x-auto pb-3 scrollbar-none md:grid md:grid-cols-2 md:gap-0 md:divide-x md:divide-slate-900/10 md:overflow-visible md:pb-0 lg:grid-cols-4">
+                {SHOWROOM_STANDARDS.map((item) => (
                   <div
-                    key={idx}
-                    className="rounded-none border-r border-b border-[#D4D4D8] bg-white p-5"
+                    key={item.code}
+                    className="flex w-[78vw] max-w-[300px] shrink-0 snap-start flex-col rounded-xl border border-slate-900/15 border-t-[3px] border-t-[#1E3A8A] bg-white/95 p-5 shadow-sm md:w-auto md:max-w-none md:shrink md:rounded-none md:border-0 md:border-t-0 md:border-b md:border-slate-900/10 md:bg-transparent md:shadow-none lg:border-b-0"
                   >
-                    <div className="flex items-center gap-3.5 border-b border-[#E5E7EB] pb-4">
-                      <div className="h-14 w-14 animate-pulse rounded-none bg-[#E5E7EB] motion-reduce:animate-none" />
-                      <div className="flex-1 space-y-2">
-                        <div className="h-4 w-28 animate-pulse rounded-none bg-[#E5E7EB] motion-reduce:animate-none" />
-                        <div className="h-5 w-20 animate-pulse rounded-none bg-[#E5E7EB] motion-reduce:animate-none" />
-                      </div>
+                    <div className="font-mono text-xs font-semibold tabular-nums tracking-[0.18em] text-[#EA580C]">
+                      [{item.code}]
                     </div>
-                    <div className="mt-4 h-12 animate-pulse rounded-none bg-[#E5E7EB] motion-reduce:animate-none" />
-                    <div className="mt-5 h-10 animate-pulse rounded-none bg-[#E5E7EB] motion-reduce:animate-none" />
+                    <h3 className="font-editorial mt-3 text-xl font-extrabold text-[#1E3A8A]">
+                      {item.title}
+                    </h3>
+                    <p className="mt-2 font-sans text-xs font-normal leading-relaxed text-slate-600">
+                      {item.description}
+                    </p>
                   </div>
                 ))}
               </div>
-            ) : marketingsError ? (
-              <div
-                role="alert"
-                className="flex flex-col items-start justify-between gap-4 rounded-none border border-[#0A0A0A] bg-white p-5 sm:flex-row sm:items-center"
-              >
-                <div className="flex items-start gap-3">
-                  <AlertCircle
-                    className="mt-0.5 h-5 w-5 shrink-0 text-[#EA580C]"
-                    aria-hidden="true"
-                  />
-                  <div>
-                    <h3 className="font-mono text-xs font-bold uppercase tracking-wider text-[#0A0A0A]">
-                      GAGAL MEMUAT TIM MARKETING
-                    </h3>
-                    <p className="mt-1 text-xs text-[#52525B]">
-                      {marketingsError}
-                    </p>
-                  </div>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => void loadHomepageData()}
-                  className="inline-flex min-h-[40px] shrink-0 items-center gap-1.5 rounded-none border border-[#0A0A0A] bg-white px-4 py-2 font-mono text-xs font-bold uppercase tracking-wider text-[#0A0A0A] hover:bg-[#1E3A8A] hover:text-white"
-                >
-                  <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>MUAT ULANG</span>
-                </button>
-              </div>
-            ) : marketings.length === 0 ? (
-              <div
-                role="status"
-                className="flex flex-col items-center justify-center rounded-none border border-[#D4D4D8] bg-white px-6 py-12 text-center"
-              >
-                <Users
-                  className="h-7 w-7 text-[#52525B]"
-                  aria-hidden="true"
-                />
-                <h3 className="mt-3 font-display text-lg font-bold uppercase text-[#0A0A0A]">
-                  LAYANAN WHATSAPP RESMI SHOWROOM AKTIF
-                </h3>
-                <p className="mt-1.5 max-w-md text-xs leading-relaxed text-[#52525B] sm:text-sm">
-                  Hubungi nomor WhatsApp resmi showroom kami untuk informasi
-                  ketersediaan unit dan negosiasi harga.
-                </p>
-                <button
-                  type="button"
-                  onClick={() => openWhatsappLead({ leadSource: 'FLOATING_WA' })}
-                  className="mt-4 inline-flex min-h-[42px] items-center gap-2 rounded-none border border-[#0A0A0A] bg-[#EA580C] px-5 py-2.5 font-mono text-xs font-bold uppercase tracking-wider text-white hover:bg-[#C2410C]"
-                >
-                  <MessageCircle className="h-4 w-4" aria-hidden="true" />
-                  <span>HUBUNGI SHOWROOM</span>
-                </button>
-              </div>
-            ) : (
-              <div className="grid grid-cols-1 border-t border-l border-[#D4D4D8] bg-white sm:grid-cols-2 lg:grid-cols-4">
-                {marketings.map((marketing) => {
-                  const firstName =
-                    marketing.name.trim().split(/\s+/)[0] || 'Marketing';
-                  return (
-                    <article
-                      key={marketing.id}
-                      className="flex flex-col rounded-none border-r border-b border-[#D4D4D8] bg-white p-5 transition-colors duration-150 hover:bg-[#FAFAFA] motion-reduce:transition-none"
-                    >
-                      <div className="flex items-center gap-3.5 border-b border-[#E5E7EB] pb-4">
-                        {marketing.photoUrl ? (
-                          <img
-                            src={marketing.photoUrl}
-                            alt={marketing.name}
-                            className="h-14 w-14 shrink-0 rounded-none border border-[#D4D4D8] object-cover"
-                          />
-                        ) : (
-                          <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-none border border-[#1E3A8A] bg-[#1E3A8A] font-display text-base font-extrabold text-white">
-                            {getInitials(marketing.name)}
-                          </div>
-                        )}
-                        <div className="min-w-0">
-                          <h3 className="font-editorial truncate text-lg font-extrabold uppercase text-[#0A0A0A]">
-                            {marketing.name}
-                          </h3>
-                          <div className="mt-1">
-                            <StatusBadge
-                              status={marketing.status}
-                              label="AKTIF"
-                              tone="swiss"
-                              rounded="none"
-                            />
-                          </div>
-                        </div>
-                      </div>
-
-                      <p className="mt-4 flex-1 text-xs leading-relaxed text-[#52525B]">
-                        {marketing.bio?.trim() ||
-                          `Konsultan penjualan resmi ${settings.companyName}—siap membantu informasi teknis sasis, kelengkapan surat/KIR, dan penawaran harga.`}
-                      </p>
-
-                      <button
-                        type="button"
-                        onClick={() =>
-                          openWhatsappLead({
-                            preselectedMarketingId: marketing.id,
-                            preselectedMarketingName: marketing.name,
-                            leadSource: 'FLOATING_WA',
-                          })
-                        }
-                        className="mt-5 inline-flex min-h-[42px] w-full items-center justify-center gap-1.5 rounded-none border border-[#0A0A0A] bg-[#EA580C] px-3.5 py-2.5 font-mono text-xs font-bold uppercase tracking-[0.1em] text-white transition-colors duration-150 hover:bg-[#C2410C] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1E3A8A] motion-reduce:transition-none"
-                      >
-                        <MessageCircle
-                          className="h-3.5 w-3.5 shrink-0"
-                          aria-hidden="true"
-                        />
-                        <span>CHAT {firstName.toUpperCase()}</span>
-                      </button>
-                    </article>
-                  );
-                })}
-              </div>
-            )}
-          </div>
+            </div>
+          </RevealOnScroll>
         </div>
       </section>
 
+      <FleetStripeDivider />
+
       <section
-        id="lokasi-showroom"
-        className="scroll-mt-20 bg-white py-12 sm:py-16"
+        id="tim-marketing"
+        className="relative scroll-mt-20 overflow-hidden bg-blueprint-grid-white py-14 sm:py-20"
       >
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 gap-4 border-b border-[#D4D4D8] pb-6 lg:grid-cols-12 lg:items-end">
-            <div className="lg:col-span-7">
-              <div className="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-[#1E3A8A]">
-                KUNJUNGAN GARASI
-              </div>
-              <h2 className="mt-1.5 font-display text-3xl font-black uppercase tracking-tight text-[#0A0A0A] sm:text-4xl">
-                LOKASI &amp; JAM OPERASIONAL
-              </h2>
-            </div>
-            <div className="lg:col-span-5 lg:text-right">
-              <p className="max-w-md text-xs leading-relaxed text-[#52525B] sm:text-sm lg:ml-auto">
-                Jadwalkan kunjungan cek fisik unit dan uji jalan langsung di
-                garasi showroom kami.
-              </p>
-            </div>
-          </div>
+        <BlueprintBackdrop
+          variant="cargo"
+          position="right"
+          tag="MUSTIKA 88 // 04 TIM MARKETING"
+          watermarkText="HEAVY DUTY TRUCKS"
+        />
 
-          <div className="mt-6 grid grid-cols-1 border-t border-l border-[#D4D4D8] bg-white lg:grid-cols-12">
-            <div className="rounded-none border-r border-b border-[#D4D4D8] border-t-[3px] border-t-[#1E3A8A] p-6 sm:p-8 lg:col-span-5">
-              <div className="font-mono text-[11px] font-bold uppercase tracking-[0.16em] text-[#1E3A8A]">
-                ALAMAT RESMI
-              </div>
-              <h3 className="font-editorial mt-1 text-2xl font-black uppercase text-[#0A0A0A]">
-                {settings.companyName}
-              </h3>
-
-              <div className="mt-4 flex items-start gap-3 rounded-none border border-[#D4D4D8] border-l-[3px] border-l-[#EA580C] bg-[#F8F9FA] p-4">
-                <MapPin
-                  className="mt-0.5 h-5 w-5 shrink-0 text-[#1E3A8A]"
-                  aria-hidden="true"
-                />
-                <p className="text-xs leading-relaxed text-[#0A0A0A]">
-                  {settings.showroomAddress}
-                </p>
-              </div>
-
-              <div className="mt-6">
-                <div className="flex items-center gap-2 font-mono text-[11px] font-bold uppercase tracking-[0.16em] text-[#0A0A0A]">
-                  <Clock
-                    className="h-4 w-4 text-[#EA580C]"
-                    aria-hidden="true"
-                  />
-                  <span>JAM OPERASIONAL</span>
+        <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <RevealOnScroll>
+            <div className="grid grid-cols-1 gap-5 border-b border-slate-900/15 pb-6 lg:grid-cols-12 lg:items-end">
+              <div className="min-w-0 lg:col-span-7">
+                <div className="font-mono text-xs font-semibold uppercase tracking-[0.18em] text-[#EA580C] tabular-nums">
+                  04 / TIM MARKETING
                 </div>
-                <dl className="mt-3 divide-y divide-[#E5E7EB] border-y border-[#D4D4D8] text-xs">
-                  {OPERATING_DAY_ENTRIES.map((day) => {
-                    const hours = settings.operatingHours?.[day.key];
-                    return (
-                      <div
-                        key={day.key}
-                        className="flex items-center justify-between gap-4 py-2"
-                      >
-                        <dt className="font-medium text-[#52525B]">
-                          {day.label}
-                        </dt>
-                        <dd className="font-mono font-bold tabular-nums text-[#0A0A0A]">
-                          {hours || 'Hubungi Showroom'}
-                        </dd>
-                      </div>
-                    );
-                  })}
-                </dl>
+                <h2 className="mt-2 text-[#0F172A]">
+                  <span className="block font-sans text-base font-normal tracking-normal text-slate-600 sm:text-xl">
+                    Tanya kondisi unit, minta video mesin, atau nego harga sama —
+                  </span>
+                  <span className="mt-1 block font-display text-3xl font-extrabold leading-[0.98] tracking-[-0.03em] sm:text-5xl">
+                    Marketing{' '}
+                    <span className="font-black text-[#EA580C]">Showroom</span>
+                  </span>
+                </h2>
               </div>
 
-              <div className="mt-6 flex flex-col gap-2.5 sm:flex-row">
-                {isSafeHttpUrl(settings.googleMapsUrl) && (
-                  <a
-                    href={settings.googleMapsUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex min-h-[42px] flex-1 items-center justify-center gap-2 rounded-none border border-[#1E3A8A] bg-[#1E3A8A] px-4 py-2.5 font-mono text-xs font-bold uppercase tracking-[0.1em] text-white transition-colors duration-150 hover:bg-[#172E6E] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1E3A8A] motion-reduce:transition-none"
-                  >
-                    <span>GOOGLE MAPS</span>
-                    <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-                  </a>
-                )}
+              <div className="flex flex-col items-start gap-3 lg:col-span-5 lg:items-end lg:text-right">
+                <p className="max-w-md font-sans text-sm font-normal leading-relaxed text-slate-600">
+                  Pilih langsung marketing langganan Anda di bawah ini, atau klik
+                  Chat Cepat biar langsung disambungkan ke marketing yang sedang standby.
+                </p>
                 <button
                   type="button"
                   onClick={() => openWhatsappLead({ leadSource: 'FLOATING_WA' })}
-                  className="inline-flex min-h-[42px] flex-1 items-center justify-center gap-2 rounded-none border border-[#0A0A0A] bg-[#EA580C] px-4 py-2.5 font-mono text-xs font-bold uppercase tracking-[0.1em] text-white transition-colors duration-150 hover:bg-[#C2410C] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EA580C] motion-reduce:transition-none"
+                  className="inline-flex shrink-0 items-center gap-2 rounded-lg bg-[#15803D] px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-white shadow-sm transition-colors hover:bg-[#166534]"
                 >
-                  <MessageCircle className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>JANJI KUNJUNGAN</span>
+                  <MessageCircle className="h-3.5 w-3.5" />
+                  <span>Chat Cepat WA</span>
                 </button>
               </div>
             </div>
+          </RevealOnScroll>
 
-            <div className="rounded-none border-r border-b border-[#D4D4D8] border-t-[3px] border-t-[#0A0A0A] bg-[#F8F9FA] lg:col-span-7">
+          <RevealOnScroll delayMs={80} className="mt-8">
+            {marketingsLoading ? (
+              <LoadingState
+                message="Memuat daftar tim marketing..."
+                variant="card"
+              />
+            ) : marketingsError ? (
+              <ErrorAlert
+                title="Gagal Memuat Tim Marketing"
+                message={marketingsError}
+                onRetry={() => void loadHomepageData()}
+              />
+            ) : marketings.length === 0 ? (
+              <EmptyState
+                icon={<Users className="h-5 w-5" />}
+                title="Tim Marketing Belum Ditampilkan"
+                description="Anda tetap dapat menghubungi WhatsApp resmi showroom kami untuk informasi unit."
+                action={
+                  <button
+                    type="button"
+                    onClick={() => openWhatsappLead({ leadSource: 'FLOATING_WA' })}
+                    className="inline-flex items-center gap-2 rounded-lg bg-[#15803D] px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-white hover:bg-[#166534]"
+                  >
+                    <MessageCircle className="h-4 w-4" />
+                    <span>Hubungi Showroom</span>
+                  </button>
+                }
+              />
+            ) : (
+              <div className="space-y-2.5">
+                {marketings.length > 1 && (
+                  <div className="flex items-center justify-between font-mono text-[11px] font-semibold uppercase tracking-wider text-slate-500 md:hidden">
+                    <span>Geser untuk konsultan lainnya</span>
+                    <span className="text-[#EA580C]">Geser &rarr;</span>
+                  </div>
+                )}
+                <div className="flex snap-x snap-mandatory gap-4 overflow-x-auto pb-3 scrollbar-none md:grid md:grid-cols-2 md:gap-6 md:overflow-visible md:pb-0 lg:grid-cols-4">
+                  {marketings.map((marketing) => {
+                    const firstName =
+                      marketing.name.trim().split(/\s+/)[0] || 'Marketing';
+                    return (
+                      <article
+                        key={marketing.id}
+                        className="flex w-[78vw] max-w-[300px] shrink-0 snap-start flex-col overflow-hidden rounded-xl border border-slate-900/15 bg-white shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-[#1E3A8A]/70 hover:shadow-md md:w-auto md:max-w-none md:shrink"
+                      >
+                        <div aria-hidden="true" className="flex h-1 w-full shrink-0">
+                          <div className="w-3/4 bg-[#1E3A8A]" />
+                          <div className="w-1/4 bg-[#EA580C]" />
+                        </div>
+                        <div className="flex flex-1 flex-col p-5">
+                          <div className="flex items-center gap-3.5 border-b border-slate-900/10 pb-4">
+                            {marketing.photoUrl ? (
+                              <img
+                                src={marketing.photoUrl}
+                                alt={marketing.name}
+                                className="h-14 w-14 shrink-0 rounded-lg border border-slate-900/15 object-cover"
+                              />
+                            ) : (
+                              <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-lg bg-[#1E3A8A] font-display text-base font-extrabold text-white">
+                                {getInitials(marketing.name)}
+                              </div>
+                            )}
+                            <div className="min-w-0">
+                              <h3 className="font-editorial truncate text-lg font-extrabold text-[#0F172A]">
+                                {marketing.name}
+                              </h3>
+                              <div className="mt-1">
+                                <StatusBadge
+                                  status={marketing.status}
+                                  label="Aktif Melayani"
+                                  rounded="md"
+                                />
+                              </div>
+                            </div>
+                          </div>
+
+                          <p className="mt-4 flex-1 font-sans text-xs font-normal leading-relaxed text-slate-600">
+                            {marketing.bio?.trim() ||
+                              `Marketing resmi ${settings.companyName}—siap bantu kirim video cek mesin, info pajak/KIR, dan hitung harga net di tempat.`}
+                          </p>
+
+                          <button
+                            type="button"
+                            onClick={() =>
+                              openWhatsappLead({
+                                preselectedMarketingId: marketing.id,
+                                preselectedMarketingName: marketing.name,
+                                leadSource: 'FLOATING_WA',
+                              })
+                            }
+                            className="mt-5 inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-[#15803D] px-3.5 py-2.5 text-xs font-bold uppercase tracking-wider text-white transition-colors hover:bg-[#166534]"
+                          >
+                            <MessageCircle className="h-3.5 w-3.5 shrink-0" />
+                            <span>Chat dengan {firstName}</span>
+                          </button>
+                        </div>
+                      </article>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+          </RevealOnScroll>
+        </div>
+      </section>
+
+      <FleetStripeDivider />
+
+      <section
+        id="lokasi-showroom"
+        className="relative scroll-mt-20 overflow-hidden bg-blueprint-grid py-14 sm:py-20"
+      >
+        <BlueprintBackdrop
+          variant="heavy"
+          position="right"
+          tag="MUSTIKA 88 // 05 LOKASI"
+          watermarkText="MUSTIKA 88"
+        />
+
+        <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <RevealOnScroll>
+            <div className="mb-8 grid grid-cols-1 gap-5 border-b border-slate-900/15 pb-6 lg:grid-cols-12 lg:items-end">
+              <div className="min-w-0 lg:col-span-7">
+                <div className="font-mono text-xs font-semibold uppercase tracking-[0.18em] text-[#EA580C] tabular-nums">
+                  05 / LOKASI GARASI &amp; SHOWROOM
+                </div>
+                <h2 className="mt-2 text-[#0F172A]">
+                  <span className="block font-sans text-base font-normal tracking-normal text-slate-600 sm:text-xl">
+                    Cek kolong sasis, hidupkan mesin, &amp; tes jalan langsung di —
+                  </span>
+                  <span className="mt-1 block font-display text-3xl font-extrabold leading-[0.98] tracking-[-0.03em] sm:text-5xl">
+                    Showroom{' '}
+                    <span className="font-black text-[#1E3A8A]">Kami</span>
+                  </span>
+                </h2>
+              </div>
+
+              <div className="lg:col-span-5 lg:text-right">
+                <p className="max-w-md font-sans text-sm font-normal leading-relaxed text-slate-600 lg:ml-auto">
+                  Mampir langsung ke garasi showroom sesuai jam buka di bawah ini.
+                  Boleh kabari dulu lewat WhatsApp biar unitnya kami siapkan.
+                </p>
+              </div>
+            </div>
+          </RevealOnScroll>
+
+          <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
+            <RevealOnScroll className="overflow-hidden rounded-xl border border-slate-900/15 bg-white shadow-sm transition-all duration-200 hover:shadow-md lg:col-span-5">
+              <div aria-hidden="true" className="flex h-1 w-full">
+                <div className="w-[70%] bg-[#1E3A8A]" />
+                <div className="w-[15%] bg-fleet-stripes" />
+                <div className="w-[15%] bg-[#EA580C]" />
+              </div>
+              <div className="p-6 sm:p-8">
+                <div className="font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-[#1E3A8A]">
+                  Alamat &amp; Operasional
+                </div>
+                <h3 className="font-editorial mt-1.5 text-2xl font-bold text-[#0F172A]">
+                  Lokasi &amp; Jadwal Buka
+                </h3>
+
+                <div className="mt-5 flex items-start gap-3 rounded-xl border border-slate-900/10 border-l-4 border-l-[#EA580C] bg-[#F8FAFC] p-4">
+                  <MapPin className="mt-0.5 h-5 w-5 shrink-0 text-[#1E3A8A]" />
+                  <div className="min-w-0 text-sm leading-relaxed text-[#334155]">
+                    <div className="font-editorial text-base font-bold text-[#0F172A]">
+                      {settings.companyName}
+                    </div>
+                    <p className="mt-1 text-xs text-slate-600">
+                      {settings.showroomAddress}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="mt-6">
+                  <div className="flex items-center gap-2 font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-[#1E3A8A]">
+                    <Clock className="h-4 w-4 text-[#EA580C]" />
+                    <span>Jadwal Buka Showroom</span>
+                  </div>
+                  <dl className="mt-3 divide-y divide-slate-900/10 border-y border-slate-900/15 text-xs">
+                    {OPERATING_DAY_ENTRIES.map((day) => {
+                      const hours = settings.operatingHours?.[day.key];
+                      return (
+                        <div
+                          key={day.key}
+                          className="flex items-center justify-between gap-4 py-2"
+                        >
+                          <dt className="font-medium text-slate-600">
+                            {day.label}
+                          </dt>
+                          <dd className="font-mono font-semibold tabular-nums text-[#0F172A]">
+                            {hours || 'Hubungi Showroom'}
+                          </dd>
+                        </div>
+                      );
+                    })}
+                  </dl>
+                </div>
+
+                <div className="mt-6 flex flex-col gap-2.5 sm:flex-row">
+                  {isSafeHttpUrl(settings.googleMapsUrl) && (
+                    <a
+                      href={settings.googleMapsUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex flex-1 items-center justify-center gap-2 rounded-lg border border-[#1E3A8A] bg-white px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-[#1E3A8A] transition-colors hover:bg-[#1E3A8A] hover:text-white"
+                    >
+                      <span>Buka Google Maps</span>
+                      <ExternalLink className="h-3.5 w-3.5" />
+                    </a>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => openWhatsappLead({ leadSource: 'FLOATING_WA' })}
+                    className="inline-flex flex-1 items-center justify-center gap-2 rounded-lg bg-[#15803D] px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-white transition-colors hover:bg-[#166534]"
+                  >
+                    <MessageCircle className="h-3.5 w-3.5" />
+                    <span>Janji Kunjungan</span>
+                  </button>
+                </div>
+              </div>
+            </RevealOnScroll>
+
+            <RevealOnScroll
+              delayMs={90}
+              className="overflow-hidden rounded-xl border border-slate-900/15 border-t-4 border-t-[#1E3A8A] bg-white shadow-sm transition-all duration-200 hover:shadow-md lg:col-span-7"
+            >
               {isSafeHttpsEmbedUrl(settings.googleMapsEmbedUrl) ? (
                 <iframe
                   title={`Peta Lokasi ${settings.companyName}`}
                   src={settings.googleMapsEmbedUrl}
                   loading="lazy"
                   referrerPolicy="no-referrer-when-downgrade"
-                  className="h-full min-h-[340px] w-full border-0 lg:min-h-[460px]"
+                  className="h-full min-h-[320px] w-full border-0 lg:min-h-[440px]"
                 />
               ) : (
-                <div className="flex h-full min-h-[340px] flex-col items-center justify-center p-8 text-center">
-                  <div className="flex h-12 w-12 items-center justify-center rounded-none border border-[#1E3A8A] bg-white text-[#1E3A8A]">
-                    <MapPin className="h-6 w-6" aria-hidden="true" />
+                <div className="flex h-full min-h-[320px] flex-col items-center justify-center bg-[#F8FAFC] p-8 text-center">
+                  <div className="flex h-12 w-12 items-center justify-center rounded-lg border border-[#1E3A8A] bg-white text-[#1E3A8A]">
+                    <MapPin className="h-6 w-6" />
                   </div>
-                  <h3 className="font-editorial mt-4 text-xl font-bold uppercase text-[#0A0A0A]">
-                    PETA LOKASI SHOWROOM
+                  <h3 className="font-editorial mt-4 text-xl font-bold text-[#0F172A]">
+                    Peta Lokasi Showroom
                   </h3>
-                  <p className="mt-2 max-w-md text-xs leading-relaxed text-[#52525B]">
+                  <p className="mt-2 max-w-md text-xs leading-relaxed text-slate-600">
                     {settings.showroomAddress}
                   </p>
                   {isSafeHttpUrl(settings.googleMapsUrl) && (
@@ -1067,15 +985,15 @@ export function HomePage() {
                       href={settings.googleMapsUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="mt-5 inline-flex min-h-[42px] items-center gap-2 rounded-none bg-[#1E3A8A] px-5 py-2.5 font-mono text-xs font-bold uppercase tracking-wider text-white hover:bg-[#172E6E]"
+                      className="mt-5 inline-flex items-center gap-2 rounded-lg bg-[#1E3A8A] px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-white hover:bg-[#1D4ED8]"
                     >
-                      <span>BUKA RUTE GOOGLE MAPS</span>
-                      <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>Lihat Rute Google Maps</span>
+                      <ExternalLink className="h-3.5 w-3.5" />
                     </a>
                   )}
                 </div>
               )}
-            </div>
+            </RevealOnScroll>
           </div>
         </div>
       </section>

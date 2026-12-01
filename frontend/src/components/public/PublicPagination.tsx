@@ -36,54 +36,50 @@ export function PublicPagination({
   return (
     <nav
       aria-label="Navigasi halaman katalog"
-      className="flex flex-col gap-3 rounded-none border border-[#D4D4D8] bg-white px-4 py-3 text-xs text-[#52525B] sm:flex-row sm:items-center sm:justify-between"
+      className="flex flex-col gap-3 rounded-xl border border-slate-200/80 bg-white px-4 py-3 text-xs text-slate-600 shadow-sm sm:flex-row sm:items-center sm:justify-between"
     >
-      <div className="text-center font-mono uppercase tracking-wider tabular-nums sm:text-left">
-        MENAMPILKAN{' '}
-        <span className="font-bold text-[#0A0A0A]">{startItem}</span>–
-        <span className="font-bold text-[#0A0A0A]">{endItem}</span> DARI{' '}
-        <span className="font-bold text-[#0A0A0A]">{total}</span>{' '}
-        {itemLabel.toUpperCase()}
+      <div className="text-center font-mono tabular-nums sm:text-left">
+        Menampilkan{' '}
+        <span className="font-semibold text-[#0F172A]">{startItem}</span>–
+        <span className="font-semibold text-[#0F172A]">{endItem}</span> dari{' '}
+        <span className="font-semibold text-[#0F172A]">{total}</span> {itemLabel}
       </div>
 
-      <div className="flex flex-wrap items-center justify-center border-t border-l border-[#D4D4D8]">
+      <div className="flex flex-wrap items-center justify-center gap-1.5">
         <button
           type="button"
           onClick={() => onPageChange(page - 1)}
           disabled={page <= 1}
-          className="inline-flex min-h-[36px] items-center gap-1 rounded-none border-r border-b border-[#D4D4D8] bg-white px-3 py-1.5 font-mono text-[11px] font-semibold uppercase tracking-wider text-[#0A0A0A] transition-colors duration-150 hover:bg-[#F8F9FA] hover:text-[#1E3A8A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#1E3A8A] disabled:cursor-not-allowed disabled:opacity-40 motion-reduce:transition-none"
+          className="inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white px-3 py-1.5 font-semibold text-[#334155] transition-colors hover:border-[#1E3A8A] hover:text-[#1E3A8A] disabled:cursor-not-allowed disabled:opacity-45"
         >
-          <ChevronLeft className="h-3.5 w-3.5" aria-hidden="true" />
-          <span className="hidden sm:inline">SEBELUMNYA</span>
+          <ChevronLeft className="h-3.5 w-3.5" />
+          <span className="hidden sm:inline">Sebelumnya</span>
         </button>
 
-        {pageNumbers.map((num) => {
-          const isCurrent = num === page;
-          return (
-            <button
-              key={num}
-              type="button"
-              onClick={() => onPageChange(num)}
-              aria-current={isCurrent ? 'page' : undefined}
-              className={`min-h-[36px] min-w-[36px] rounded-none border-r border-b border-[#D4D4D8] px-2.5 py-1.5 font-mono text-xs font-bold tabular-nums transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#1E3A8A] motion-reduce:transition-none ${
-                isCurrent
-                  ? 'border-b-[3px] border-b-[#EA580C] bg-[#1E3A8A] text-white'
-                  : 'bg-white text-[#0A0A0A] hover:bg-[#F8F9FA] hover:text-[#1E3A8A]'
-              }`}
-            >
-              {num}
-            </button>
-          );
-        })}
+        {pageNumbers.map((num) => (
+          <button
+            key={num}
+            type="button"
+            onClick={() => onPageChange(num)}
+            aria-current={num === page ? 'page' : undefined}
+            className={`min-w-[34px] rounded-lg px-2.5 py-1.5 font-mono font-semibold tabular-nums transition-colors ${
+              num === page
+                ? 'border border-[#1E3A8A] bg-[#1E3A8A] text-white'
+                : 'border border-slate-300 bg-white text-[#334155] hover:border-[#1E3A8A] hover:text-[#1E3A8A]'
+            }`}
+          >
+            {num}
+          </button>
+        ))}
 
         <button
           type="button"
           onClick={() => onPageChange(page + 1)}
           disabled={page >= totalPages}
-          className="inline-flex min-h-[36px] items-center gap-1 rounded-none border-r border-b border-[#D4D4D8] bg-white px-3 py-1.5 font-mono text-[11px] font-semibold uppercase tracking-wider text-[#0A0A0A] transition-colors duration-150 hover:bg-[#F8F9FA] hover:text-[#1E3A8A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#1E3A8A] disabled:cursor-not-allowed disabled:opacity-40 motion-reduce:transition-none"
+          className="inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white px-3 py-1.5 font-semibold text-[#334155] transition-colors hover:border-[#1E3A8A] hover:text-[#1E3A8A] disabled:cursor-not-allowed disabled:opacity-45"
         >
-          <span className="hidden sm:inline">BERIKUTNYA</span>
-          <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
+          <span className="hidden sm:inline">Berikutnya</span>
+          <ChevronRight className="h-3.5 w-3.5" />
         </button>
       </div>
     </nav>

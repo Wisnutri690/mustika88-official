@@ -7,14 +7,12 @@ import {
   type FormEvent,
 } from 'react';
 import {
-  AlertCircle,
   AlertTriangle,
   CarFront,
   CheckCircle2,
   ExternalLink,
   Loader2,
   MessageCircle,
-  RotateCcw,
   UserCheck,
   Users,
   X,
@@ -33,8 +31,8 @@ import type {
   PublicWhatsappLeadResponse,
 } from '../../types/public';
 import { formatRupiah } from '../../utils/formatRupiah';
+import { ErrorAlert } from '../ui/ErrorAlert';
 import { StatusBadge } from '../ui/StatusBadge';
-import { VehicleAvailabilityBadge } from './VehicleAvailabilityBadge';
 
 interface FallbackNoticeState {
   code: 'NO_ACTIVE_MARKETING' | 'MARKETING_NOT_ELIGIBLE';
@@ -83,11 +81,7 @@ function extractOfficialWhatsappFromErrorDetails(
   details: unknown,
   fallbackNumber: string,
 ): string {
-  if (
-    details &&
-    typeof details === 'object' &&
-    'officialWhatsappNumber' in details
-  ) {
+  if (details && typeof details === 'object' && 'officialWhatsappNumber' in details) {
     const candidate = (details as { officialWhatsappNumber?: unknown })
       .officialWhatsappNumber;
     if (typeof candidate === 'string' && candidate.trim()) {
@@ -202,11 +196,7 @@ export function WhatsappLeadModal() {
   const selectedMarketingName = useMemo(() => {
     const matched = marketings.find((item) => item.id === selectedMarketingId);
     return matched?.name ?? whatsappTrigger?.preselectedMarketingName ?? null;
-  }, [
-    marketings,
-    selectedMarketingId,
-    whatsappTrigger?.preselectedMarketingName,
-  ]);
+  }, [marketings, selectedMarketingId, whatsappTrigger?.preselectedMarketingName]);
 
   if (!whatsappTrigger) {
     return null;
@@ -228,11 +218,7 @@ export function WhatsappLeadModal() {
     setFallbackNotice(null);
     setMarketingFieldError(null);
 
-    if (
-      nextMode === 'MANUAL_SELECTION' &&
-      marketings.length === 0 &&
-      !marketingsLoading
-    ) {
+    if (nextMode === 'MANUAL_SELECTION' && marketings.length === 0 && !marketingsLoading) {
       void fetchMarketings();
     }
   };
@@ -245,7 +231,7 @@ export function WhatsappLeadModal() {
 
     if (assignmentType === 'MANUAL_SELECTION' && !selectedMarketingId.trim()) {
       setMarketingFieldError(
-        'Silakan pilih salah satu konsultan marketing atau gunakan Penugasan Cepat.',
+        'Silakan pilih salah satu nama marketing atau pakai Pilih Acak (Cepat).',
       );
       return;
     }
@@ -326,35 +312,31 @@ export function WhatsappLeadModal() {
   );
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center p-0 sm:items-center sm:p-4">
-      <button
-        type="button"
-        tabIndex={-1}
-        aria-label="Tutup modal konsultasi WhatsApp"
-        onClick={handleClose}
-        className="fixed inset-0 cursor-default border-0 bg-[#0A0A0A]/75 p-0"
-      />
-
+    <div
+      className="fixed inset-0 z-50 flex items-end justify-center bg-[#0F172A]/65 p-0 sm:items-center sm:p-4"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="wa-lead-modal-title"
+      onClick={handleClose}
+    >
       <div
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="wa-lead-modal-title"
-        className="relative z-10 flex max-h-[92vh] w-full flex-col overflow-hidden rounded-none border border-[#0A0A0A] border-t-[3px] border-t-[#1E3A8A] bg-white text-[#0A0A0A] sm:max-w-lg"
+        className="flex max-h-[92vh] w-full flex-col overflow-hidden rounded-t-2xl border border-slate-200/80 border-t-4 border-t-[#1E3A8A] bg-white shadow-2xl sm:max-w-lg sm:rounded-xl"
+        onClick={(event) => event.stopPropagation()}
       >
-        <div className="flex shrink-0 items-start justify-between gap-3 border-b border-[#D4D4D8] bg-[#F8F9FA] px-5 py-4">
+        <div className="flex shrink-0 items-start justify-between gap-3 border-b border-slate-200 bg-[#F8FAFC] px-5 py-4">
           <div className="flex min-w-0 items-center gap-3">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-none border border-[#0A0A0A] bg-[#EA580C] text-white">
-              <MessageCircle className="h-5 w-5" aria-hidden="true" />
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#15803D] text-white">
+              <MessageCircle className="h-5 w-5" />
             </div>
             <div className="min-w-0">
               <h2
                 id="wa-lead-modal-title"
-                className="truncate font-display text-lg font-black uppercase tracking-tight text-[#0A0A0A] sm:text-xl"
+                className="truncate font-display text-lg font-bold uppercase tracking-tight text-[#0F172A] sm:text-xl"
               >
-                KONSULTASI WHATSAPP
+                Chat WhatsApp {settings.companyName}
               </h2>
-              <p className="truncate font-mono text-[10px] font-bold uppercase tracking-[0.14em] text-[#1E3A8A]">
-                {settings.companyName} // KONEKSI MARKETING RESMI
+              <p className="truncate font-mono text-[11px] uppercase tracking-wider text-[#1E3A8A]">
+                Langsung Nyambung ke Marketing Showroom
               </p>
             </div>
           </div>
@@ -364,44 +346,45 @@ export function WhatsappLeadModal() {
             onClick={handleClose}
             disabled={submitting}
             aria-label="Tutup modal konsultasi WhatsApp"
-            className="rounded-none border border-[#D4D4D8] bg-white p-1.5 text-[#0A0A0A] transition-colors duration-150 hover:border-[#0A0A0A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1E3A8A] disabled:cursor-not-allowed disabled:opacity-50 motion-reduce:transition-none"
+            className="rounded-lg border border-slate-200 bg-white p-1.5 text-slate-500 transition-colors hover:border-slate-300 hover:text-[#0F172A] disabled:cursor-not-allowed disabled:opacity-50"
           >
-            <X className="h-4 w-4" aria-hidden="true" />
+            <X className="h-4 w-4" />
           </button>
         </div>
 
         <div className="min-h-0 flex-1 space-y-4 overflow-y-auto p-5">
           {whatsappTrigger.vehicleId && whatsappTrigger.vehicleName && (
-            <div className="flex items-center gap-3.5 rounded-none border border-[#D4D4D8] border-l-[3px] border-l-[#EA580C] bg-[#F8F9FA] p-3">
-              <div className="h-14 w-20 shrink-0 overflow-hidden rounded-none border border-[#D4D4D8] bg-white">
+            <div className="flex items-center gap-3.5 rounded-xl border border-slate-200/80 border-l-4 border-l-[#EA580C] bg-[#F8FAFC] p-3">
+              <div className="h-14 w-20 shrink-0 overflow-hidden rounded-lg border border-slate-200 bg-slate-100">
                 {whatsappTrigger.vehicleImageUrl ? (
                   <img
                     src={whatsappTrigger.vehicleImageUrl}
                     alt={whatsappTrigger.vehicleName}
-                    className="h-full w-full object-contain"
+                    className="h-full w-full object-cover"
                   />
                 ) : (
-                  <div className="flex h-full w-full items-center justify-center text-[#A1A1AA]">
-                    <CarFront className="h-6 w-6" aria-hidden="true" />
+                  <div className="flex h-full w-full items-center justify-center text-slate-400">
+                    <CarFront className="h-6 w-6" />
                   </div>
                 )}
               </div>
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-1.5">
-                  <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-[#1E3A8A]">
-                    UNIT DIPILIH
+                  <span className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#1E3A8A]">
+                    Unit Dipilih
                   </span>
                   {whatsappTrigger.vehicleStatus && (
-                    <VehicleAvailabilityBadge
+                    <StatusBadge
                       status={whatsappTrigger.vehicleStatus}
+                      rounded="md"
                     />
                   )}
                 </div>
-                <div className="mt-0.5 truncate font-display text-base font-black uppercase text-[#0A0A0A]">
+                <div className="mt-0.5 truncate font-display text-base font-bold uppercase text-[#0F172A]">
                   {whatsappTrigger.vehicleName}
                 </div>
                 {whatsappTrigger.vehicleCatalogPrice && (
-                  <div className="mt-0.5 font-mono text-xs font-bold tabular-nums text-[#0A0A0A]">
+                  <div className="mt-0.5 font-mono text-xs font-semibold tabular-nums text-[#0F172A]">
                     {formatRupiah(whatsappTrigger.vehicleCatalogPrice)}
                   </div>
                 )}
@@ -411,33 +394,30 @@ export function WhatsappLeadModal() {
 
           {successResult ? (
             <div className="space-y-4">
-              <div className="rounded-none border border-[#1E3A8A] border-l-[3px] bg-[#F8F9FA] p-4 text-[#0A0A0A]">
+              <div className="rounded-xl border border-emerald-300 bg-emerald-50 p-4 text-emerald-950">
                 <div className="flex items-start gap-3">
-                  <CheckCircle2
-                    className="mt-0.5 h-5 w-5 shrink-0 text-[#1E3A8A]"
-                    aria-hidden="true"
-                  />
+                  <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-[#15803D]" />
                   <div className="min-w-0 flex-1">
-                    <h3 className="font-mono text-xs font-bold uppercase tracking-wider text-[#0A0A0A]">
-                      PERMINTAAN KONSULTASI TERCATAT
+                    <h3 className="text-sm font-bold">
+                      Permintaan Konsultasi Berhasil Dicatat
                     </h3>
-                    <p className="mt-1 text-xs leading-relaxed text-[#52525B]">
+                    <p className="mt-1 text-xs leading-relaxed text-emerald-900">
                       {successResult.isIdempotentReplay
                         ? 'Data permintaan sebelumnya digunakan kembali tanpa duplikasi. '
                         : ''}
-                      Anda langsung diarahkan ke WhatsApp konsultan marketing
-                      yang ditugaskan di bawah ini.
+                      Anda langsung diarahkan ke WhatsApp konsultan marketing yang
+                      ditugaskan di bawah ini.
                     </p>
                   </div>
                 </div>
               </div>
 
-              <div className="space-y-3 rounded-none border border-[#D4D4D8] bg-white p-4 text-xs">
-                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E5E7EB] pb-2.5">
-                  <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-[#52525B]">
-                    KODE REFERENSI LEAD
+              <div className="space-y-3 rounded-xl border border-slate-200/80 bg-[#F8FAFC] p-4 text-xs">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-2.5">
+                  <span className="font-mono text-[11px] uppercase tracking-wider text-slate-500">
+                    Kode Referensi Lead
                   </span>
-                  <span className="rounded-none bg-[#1E3A8A] px-2.5 py-1 font-mono text-xs font-bold tabular-nums text-white">
+                  <span className="rounded-md bg-[#1E3A8A] px-2.5 py-1 font-mono text-xs font-semibold tabular-nums text-white">
                     {successResult.lead.leadCode}
                   </span>
                 </div>
@@ -448,18 +428,18 @@ export function WhatsappLeadModal() {
                       <img
                         src={successResult.lead.assignedMarketing.photoUrl}
                         alt={successResult.lead.assignedMarketing.name}
-                        className="h-11 w-11 shrink-0 rounded-none border border-[#D4D4D8] object-cover"
+                        className="h-11 w-11 shrink-0 rounded-lg border border-slate-200 object-cover"
                       />
                     ) : (
-                      <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-none bg-[#1E3A8A] font-display text-sm font-bold text-white">
+                      <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-[#1E3A8A] font-display text-sm font-bold text-white">
                         {getInitials(successResult.lead.assignedMarketing.name)}
                       </div>
                     )}
                     <div className="min-w-0">
-                      <div className="font-mono text-[10px] font-bold uppercase tracking-wider text-[#52525B]">
-                        MARKETING DITUGASKAN
+                      <div className="font-mono text-[10px] font-semibold uppercase tracking-wider text-slate-500">
+                        Marketing Ditugaskan
                       </div>
-                      <div className="truncate font-display text-base font-black uppercase text-[#0A0A0A]">
+                      <div className="truncate font-display text-base font-bold uppercase text-[#0F172A]">
                         {successResult.lead.assignedMarketing.name}
                       </div>
                     </div>
@@ -467,15 +447,15 @@ export function WhatsappLeadModal() {
                 )}
 
                 {successResult.lead.vehicleNameSnapshot && (
-                  <div className="border-t border-[#E5E7EB] pt-2.5">
-                    <div className="font-mono text-[10px] font-bold uppercase tracking-wider text-[#52525B]">
-                      UNIT KONSULTASI
+                  <div className="border-t border-slate-200 pt-2.5">
+                    <div className="font-mono text-[10px] font-semibold uppercase tracking-wider text-slate-500">
+                      Unit Konsultasi
                     </div>
-                    <div className="mt-0.5 font-bold text-[#0A0A0A]">
+                    <div className="mt-0.5 font-semibold text-[#0F172A]">
                       {successResult.lead.vehicleNameSnapshot}
                     </div>
                     {successResult.lead.vehicleCatalogPrice && (
-                      <div className="mt-0.5 font-mono font-bold tabular-nums text-[#EA580C]">
+                      <div className="mt-0.5 font-mono font-semibold tabular-nums text-[#EA580C]">
                         {formatRupiah(successResult.lead.vehicleCatalogPrice)}
                       </div>
                     )}
@@ -483,63 +463,62 @@ export function WhatsappLeadModal() {
                 )}
               </div>
 
-              <p className="text-xs leading-relaxed text-[#52525B]">
-                Apabila tab WhatsApp tidak terbuka otomatis akibat pemblokir
-                pop-up browser, klik tombol di bawah ini.
+              <p className="text-[11px] leading-relaxed text-slate-500">
+                Jika tab WhatsApp tidak terbuka otomatis karena pemblokir pop-up
+                browser, klik tombol di bawah ini.
               </p>
 
               <div className="flex flex-col-reverse gap-2 pt-1 sm:flex-row sm:justify-end">
                 <button
                   type="button"
                   onClick={handleClose}
-                  className="inline-flex min-h-[42px] items-center justify-center rounded-none border border-[#D4D4D8] bg-white px-4 py-2.5 font-mono text-xs font-bold uppercase tracking-wider text-[#0A0A0A] hover:bg-[#F8F9FA]"
+                  className="inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-xs font-semibold uppercase tracking-wider text-[#334155] hover:bg-slate-50"
                 >
-                  TUTUP
+                  Tutup
                 </button>
                 <a
                   href={successResult.lead.whatsappRedirectUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-none border border-[#0A0A0A] bg-[#EA580C] px-4 py-2.5 font-mono text-xs font-bold uppercase tracking-wider text-white hover:bg-[#C2410C]"
+                  className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#15803D] px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-white hover:bg-[#166534]"
                 >
-                  <MessageCircle className="h-4 w-4" aria-hidden="true" />
-                  <span>BUKA WHATSAPP SEKARANG</span>
-                  <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                  <MessageCircle className="h-4 w-4" />
+                  <span>Buka WhatsApp Sekarang</span>
+                  <ExternalLink className="h-3.5 w-3.5" />
                 </a>
               </div>
             </div>
           ) : (
             <form onSubmit={handleSubmit} noValidate className="space-y-4">
               <div>
-                <div className="mb-1.5 font-mono text-[11px] font-bold uppercase tracking-wider text-[#1E3A8A]">
-                  METODE PENUGASAN MARKETING
+                <div className="mb-1.5 font-mono text-[11px] font-semibold uppercase tracking-wider text-[#1E3A8A]">
+                  Metode Penugasan Marketing
                 </div>
-                <div className="grid grid-cols-1 border-t border-l border-[#D4D4D8] sm:grid-cols-2">
+                <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                   <button
                     type="button"
                     onClick={() => handleModeChange('AUTO_ROUND_ROBIN')}
                     disabled={submitting}
                     aria-pressed={assignmentType === 'AUTO_ROUND_ROBIN'}
-                    className={`flex items-start gap-2.5 rounded-none border-r border-b border-[#D4D4D8] p-3 text-left transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#1E3A8A] motion-reduce:transition-none ${
+                    className={`flex items-start gap-2.5 rounded-lg border p-3 text-left transition-colors ${
                       assignmentType === 'AUTO_ROUND_ROBIN'
-                        ? 'border-b-[3px] border-b-[#EA580C] bg-[#F8F9FA]'
-                        : 'bg-white hover:bg-[#F8F9FA]'
+                        ? 'border-[#1E3A8A] bg-blue-50/70'
+                        : 'border-slate-200 bg-white hover:bg-slate-50'
                     }`}
                   >
                     <Zap
                       className={`mt-0.5 h-4 w-4 shrink-0 ${
                         assignmentType === 'AUTO_ROUND_ROBIN'
                           ? 'text-[#EA580C]'
-                          : 'text-[#52525B]'
+                          : 'text-slate-400'
                       }`}
-                      aria-hidden="true"
                     />
                     <div className="min-w-0">
-                      <div className="font-mono text-xs font-bold uppercase tracking-wider text-[#0A0A0A]">
-                        PENUGASAN CEPAT
+                      <div className="text-xs font-bold uppercase tracking-wide text-[#0F172A]">
+                        Pilih Acak (Cepat)
                       </div>
-                      <div className="mt-0.5 text-[11px] leading-snug text-[#52525B]">
-                        Otomatis dihubungkan ke marketing yang sedang siaga
+                      <div className="mt-0.5 text-[11px] leading-snug text-slate-600">
+                        Langsung disambungkan ke marketing yang sedang standby
                       </div>
                     </div>
                   </button>
@@ -549,26 +528,25 @@ export function WhatsappLeadModal() {
                     onClick={() => handleModeChange('MANUAL_SELECTION')}
                     disabled={submitting}
                     aria-pressed={assignmentType === 'MANUAL_SELECTION'}
-                    className={`flex items-start gap-2.5 rounded-none border-r border-b border-[#D4D4D8] p-3 text-left transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#1E3A8A] motion-reduce:transition-none ${
+                    className={`flex items-start gap-2.5 rounded-lg border p-3 text-left transition-colors ${
                       assignmentType === 'MANUAL_SELECTION'
-                        ? 'border-b-[3px] border-b-[#EA580C] bg-[#F8F9FA]'
-                        : 'bg-white hover:bg-[#F8F9FA]'
+                        ? 'border-[#1E3A8A] bg-blue-50/70'
+                        : 'border-slate-200 bg-white hover:bg-slate-50'
                     }`}
                   >
                     <Users
                       className={`mt-0.5 h-4 w-4 shrink-0 ${
                         assignmentType === 'MANUAL_SELECTION'
                           ? 'text-[#EA580C]'
-                          : 'text-[#52525B]'
+                          : 'text-slate-400'
                       }`}
-                      aria-hidden="true"
                     />
                     <div className="min-w-0">
-                      <div className="font-mono text-xs font-bold uppercase tracking-wider text-[#0A0A0A]">
-                        PILIH KONSULTAN
+                      <div className="text-xs font-bold uppercase tracking-wide text-[#0F172A]">
+                        Pilih Sendiri
                       </div>
-                      <div className="mt-0.5 text-[11px] leading-snug text-[#52525B]">
-                        Pilih langsung nama konsultan marketing showroom
+                      <div className="mt-0.5 text-[11px] leading-snug text-slate-600">
+                        Pilih sendiri nama marketing yang ingin Anda ajak chat
                       </div>
                     </div>
                   </button>
@@ -578,15 +556,12 @@ export function WhatsappLeadModal() {
               {assignmentType === 'MANUAL_SELECTION' && (
                 <div>
                   <div className="mb-1.5 flex items-center justify-between gap-2">
-                    <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-[#1E3A8A]">
-                      DAFTAR MARKETING AKTIF
+                    <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#1E3A8A]">
+                      Pilih Konsultan Marketing Aktif
                     </span>
                     {selectedMarketingId && selectedMarketingName && (
-                      <span className="inline-flex items-center gap-1 font-mono text-[11px] font-bold text-[#0A0A0A]">
-                        <UserCheck
-                          className="h-3.5 w-3.5 text-[#EA580C]"
-                          aria-hidden="true"
-                        />
+                      <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#15803D]">
+                        <UserCheck className="h-3.5 w-3.5" />
                         <span className="max-w-[150px] truncate">
                           {selectedMarketingName}
                         </span>
@@ -595,36 +570,24 @@ export function WhatsappLeadModal() {
                   </div>
 
                   {marketingsLoading ? (
-                    <div className="flex items-center gap-2 rounded-none border border-[#D4D4D8] bg-[#F8F9FA] p-3.5 text-xs text-[#52525B]">
-                      <Loader2
-                        className="h-4 w-4 animate-spin text-[#1E3A8A]"
-                        aria-hidden="true"
-                      />
+                    <div className="flex items-center gap-2 rounded-lg border border-slate-200 bg-[#F8FAFC] p-3.5 text-xs text-slate-600">
+                      <Loader2 className="h-4 w-4 animate-spin text-[#1E3A8A]" />
                       <span>Memuat daftar marketing aktif...</span>
                     </div>
                   ) : marketingsError ? (
-                    <div
-                      role="alert"
-                      className="flex items-center justify-between gap-3 rounded-none border border-[#0A0A0A] bg-[#F8F9FA] p-3 text-xs text-[#0A0A0A]"
-                    >
-                      <span>{marketingsError}</span>
-                      <button
-                        type="button"
-                        onClick={() => void fetchMarketings()}
-                        className="inline-flex shrink-0 items-center gap-1 rounded-none border border-[#0A0A0A] bg-white px-2.5 py-1 font-mono text-[11px] font-bold uppercase text-[#0A0A0A] hover:bg-[#1E3A8A] hover:text-white"
-                      >
-                        <RotateCcw className="h-3 w-3" aria-hidden="true" />
-                        <span>ULANGI</span>
-                      </button>
-                    </div>
+                    <ErrorAlert
+                      title="Gagal Memuat Daftar Marketing"
+                      message={marketingsError}
+                      onRetry={() => void fetchMarketings()}
+                    />
                   ) : marketings.length === 0 ? (
-                    <div className="rounded-none border border-[#D4D4D8] bg-[#F8F9FA] p-3.5 text-xs text-[#52525B]">
-                      Saat ini belum ada marketing berstatus aktif. Gunakan{' '}
-                      <strong>PENUGASAN CEPAT</strong> atau hubungi WhatsApp
-                      resmi showroom.
+                    <div className="rounded-lg border border-amber-300 bg-amber-50 p-3.5 text-xs text-amber-900">
+                      Saat ini belum ada marketing yang berstatus aktif. Silakan
+                      pakai <strong>Pilih Acak (Cepat)</strong> atau hubungi
+                      WhatsApp resmi showroom.
                     </div>
                   ) : (
-                    <div className="max-h-56 divide-y divide-[#E5E7EB] overflow-y-auto rounded-none border border-[#D4D4D8] bg-white">
+                    <div className="max-h-56 divide-y divide-slate-200 overflow-y-auto rounded-lg border border-slate-200 bg-white">
                       {marketings.map((marketing) => {
                         const isSelected = selectedMarketingId === marketing.id;
                         return (
@@ -638,38 +601,37 @@ export function WhatsappLeadModal() {
                               setFallbackNotice(null);
                             }}
                             aria-pressed={isSelected}
-                            className={`flex w-full items-center gap-3 border-l-[3px] p-2.5 text-left transition-colors duration-150 focus-visible:outline-none focus-visible:bg-[#F8F9FA] motion-reduce:transition-none ${
+                            className={`flex w-full items-center gap-3 border-l-4 p-2.5 text-left transition-colors ${
                               isSelected
-                                ? 'border-l-[#EA580C] bg-[#F8F9FA]'
-                                : 'border-l-transparent bg-white hover:bg-[#F8F9FA]'
+                                ? 'border-l-[#EA580C] bg-blue-50/60'
+                                : 'border-l-transparent bg-white hover:bg-[#F8FAFC]'
                             }`}
                           >
                             {marketing.photoUrl ? (
                               <img
                                 src={marketing.photoUrl}
                                 alt={marketing.name}
-                                className="h-10 w-10 shrink-0 rounded-none border border-[#D4D4D8] object-cover"
+                                className="h-10 w-10 shrink-0 rounded-lg border border-slate-200 object-cover"
                               />
                             ) : (
-                              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-none bg-[#1E3A8A] font-display text-sm font-bold text-white">
+                              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#1E3A8A] font-display text-sm font-bold text-white">
                                 {getInitials(marketing.name)}
                               </div>
                             )}
 
                             <div className="min-w-0 flex-1">
                               <div className="flex items-center justify-between gap-2">
-                                <span className="truncate text-xs font-bold text-[#0A0A0A]">
+                                <span className="truncate text-xs font-bold text-[#0F172A]">
                                   {marketing.name}
                                 </span>
                                 <StatusBadge
                                   status={marketing.status}
-                                  label="AKTIF"
-                                  tone="swiss"
-                                  rounded="none"
+                                  label="Aktif"
+                                  rounded="md"
                                 />
                               </div>
                               {marketing.bio?.trim() && (
-                                <p className="mt-0.5 truncate text-[11px] text-[#52525B]">
+                                <p className="mt-0.5 truncate text-[11px] text-slate-500">
                                   {marketing.bio}
                                 </p>
                               )}
@@ -681,36 +643,32 @@ export function WhatsappLeadModal() {
                   )}
 
                   {marketingFieldError && (
-                    <p className="mt-1.5 text-xs font-semibold text-[#EA580C]">
+                    <p className="mt-1.5 text-xs font-medium text-rose-600">
                       {marketingFieldError}
                     </p>
                   )}
                 </div>
               )}
 
-              <p className="rounded-none border border-[#D4D4D8] bg-[#F8F9FA] px-3 py-2.5 text-xs leading-relaxed text-[#52525B]">
-                Klik <strong className="text-[#0A0A0A]">LANJUT KE WHATSAPP</strong>{' '}
-                untuk memulai percakapan mengenai kondisi teknis unit, dokumen
-                KIR, atau penawaran harga.
+              <p className="rounded-lg border border-slate-200 bg-[#F8FAFC] px-3 py-2.5 text-[11px] leading-relaxed text-slate-600">
+                Klik <strong>Lanjut ke WhatsApp</strong> buat mulai chat tanya
+                kondisi mesin, surat/KIR, atau nego harga unit.
               </p>
 
               {fallbackNotice && (
                 <div
                   role="alert"
-                  className="space-y-3 rounded-none border border-[#EA580C] border-l-[3px] bg-[#FFF7ED] p-4 text-xs text-[#0A0A0A]"
+                  className="space-y-3 rounded-xl border border-amber-300 border-l-4 border-l-[#EA580C] bg-amber-50 p-4 text-xs text-amber-950"
                 >
                   <div className="flex items-start gap-2.5">
-                    <AlertTriangle
-                      className="mt-0.5 h-4 w-4 shrink-0 text-[#EA580C]"
-                      aria-hidden="true"
-                    />
+                    <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[#EA580C]" />
                     <div className="min-w-0 flex-1">
-                      <div className="font-mono font-bold uppercase tracking-wider">
+                      <div className="font-bold">
                         {fallbackNotice.code === 'MARKETING_NOT_ELIGIBLE'
-                          ? 'KONSULTAN PILIHAN SEDANG TIDAK TERSEDIA'
-                          : 'TIM MARKETING SEDANG OFFLINE'}
+                          ? 'Marketing Pilihan Sedang Tidak Tersedia'
+                          : 'Tim Marketing Sedang Offline / Tidak Tersedia'}
                       </div>
-                      <p className="mt-1 leading-relaxed text-[#52525B]">
+                      <p className="mt-1 leading-relaxed text-amber-900">
                         {fallbackNotice.message}
                       </p>
                     </div>
@@ -722,11 +680,11 @@ export function WhatsappLeadModal() {
                         href={fallbackDirectUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex min-h-[38px] items-center gap-1.5 rounded-none border border-[#0A0A0A] bg-[#EA580C] px-3.5 py-2 font-mono text-xs font-bold uppercase tracking-wider text-white hover:bg-[#C2410C]"
+                        className="inline-flex items-center gap-1.5 rounded-lg bg-[#15803D] px-3.5 py-2 text-xs font-bold uppercase tracking-wider text-white hover:bg-[#166534]"
                       >
-                        <MessageCircle className="h-3.5 w-3.5" aria-hidden="true" />
-                        <span>WHATSAPP RESMI SHOWROOM</span>
-                        <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                        <MessageCircle className="h-3.5 w-3.5" />
+                        <span>Chat WhatsApp Resmi Showroom</span>
+                        <ExternalLink className="h-3 w-3" />
                       </a>
                     )}
 
@@ -734,10 +692,10 @@ export function WhatsappLeadModal() {
                       <button
                         type="button"
                         onClick={() => handleModeChange('AUTO_ROUND_ROBIN')}
-                        className="inline-flex min-h-[38px] items-center gap-1.5 rounded-none border border-[#1E3A8A] bg-white px-3.5 py-2 font-mono text-xs font-bold uppercase tracking-wider text-[#1E3A8A] hover:bg-[#1E3A8A] hover:text-white"
+                        className="inline-flex items-center gap-1.5 rounded-lg border border-[#EA580C] bg-white px-3.5 py-2 text-xs font-semibold uppercase tracking-wider text-[#EA580C] hover:bg-orange-50"
                       >
-                        <Zap className="h-3.5 w-3.5" aria-hidden="true" />
-                        <span>GUNAKAN PENUGASAN CEPAT</span>
+                        <Zap className="h-3.5 w-3.5" />
+                        <span>Pakai Pilih Acak</span>
                       </button>
                     )}
                   </div>
@@ -745,59 +703,37 @@ export function WhatsappLeadModal() {
               )}
 
               {apiError && (
-                <div
-                  role="alert"
-                  className="flex items-start gap-2.5 rounded-none border border-[#0A0A0A] bg-[#F8F9FA] p-3.5 text-xs text-[#0A0A0A]"
-                >
-                  <AlertCircle
-                    className="mt-0.5 h-4 w-4 shrink-0 text-[#EA580C]"
-                    aria-hidden="true"
-                  />
-                  <div className="min-w-0 flex-1">
-                    <div className="font-mono font-bold uppercase tracking-wider">
-                      GAGAL MEMPROSES PERMINTAAN
-                    </div>
-                    <p className="mt-0.5 leading-relaxed text-[#52525B]">
-                      {apiError.message}
-                    </p>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => setApiError(null)}
-                    aria-label="Tutup pesan error"
-                    className="rounded-none p-0.5 text-[#52525B] hover:text-[#0A0A0A]"
-                  >
-                    <X className="h-3.5 w-3.5" aria-hidden="true" />
-                  </button>
-                </div>
+                <ErrorAlert
+                  title="Gagal Memproses Konsultasi"
+                  message={apiError.message}
+                  code={apiError.code}
+                  onDismiss={() => setApiError(null)}
+                />
               )}
 
-              <div className="flex flex-col-reverse gap-2 border-t border-[#D4D4D8] pt-3 sm:flex-row sm:justify-end">
+              <div className="flex flex-col-reverse gap-2 border-t border-slate-200 pt-3 sm:flex-row sm:justify-end">
                 <button
                   type="button"
                   onClick={handleClose}
                   disabled={submitting}
-                  className="inline-flex min-h-[42px] items-center justify-center rounded-none border border-[#D4D4D8] bg-white px-4 py-2.5 font-mono text-xs font-bold uppercase tracking-wider text-[#0A0A0A] hover:bg-[#F8F9FA] disabled:cursor-not-allowed disabled:opacity-50"
+                  className="inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-xs font-semibold uppercase tracking-wider text-[#334155] hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
                 >
-                  BATAL
+                  Batal
                 </button>
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="inline-flex min-h-[42px] items-center justify-center gap-2 rounded-none border border-[#0A0A0A] bg-[#EA580C] px-5 py-2.5 font-mono text-xs font-bold uppercase tracking-wider text-white transition-colors duration-150 hover:bg-[#C2410C] disabled:cursor-not-allowed disabled:opacity-60 motion-reduce:transition-none"
+                  className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#15803D] px-5 py-2.5 text-xs font-bold uppercase tracking-wider text-white transition-colors hover:bg-[#166534] disabled:cursor-not-allowed disabled:opacity-60"
                 >
                   {submitting ? (
                     <>
-                      <Loader2
-                        className="h-4 w-4 animate-spin"
-                        aria-hidden="true"
-                      />
-                      <span>MENGHUBUNGKAN...</span>
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                      <span>Menghubungkan...</span>
                     </>
                   ) : (
                     <>
-                      <MessageCircle className="h-4 w-4" aria-hidden="true" />
-                      <span>LANJUT KE WHATSAPP</span>
+                      <MessageCircle className="h-4 w-4" />
+                      <span>Lanjut ke WhatsApp</span>
                     </>
                   )}
                 </button>
