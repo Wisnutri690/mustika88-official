@@ -6,16 +6,30 @@ function resolveApiBaseUrl(): string {
   if (!configured) {
     return '/api';
   }
+  const normalized = configured.replace(/\/+$/, '');
+  if (!normalized || normalized === '/api') {
+    return '/api';
+  }
   if (
     import.meta.env.DEV &&
     typeof window !== 'undefined' &&
-    /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?(\/|$)/i.test(configured) &&
+    /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?(\/|$)/i.test(normalized) &&
     window.location.hostname !== 'localhost' &&
     window.location.hostname !== '127.0.0.1'
   ) {
     return '/api';
   }
-  return configured.replace(/\/+$/, '');
+  // Di production (Vercel frontend dengan rewrite /api/(.*) -> mustika88-backend.vercel.app/api/$1),
+  // paksa gunakan path same-site '/api' agar cookie HttpOnly & CSRF tidak diblokir browser cross-domain.
+  if (
+    import.meta.env.PROD &&
+    typeof window !== 'undefined' &&
+    /^https?:\/\/mustika88-backend\.vercel\.app(\/api)?$/i.test(normalized) &&
+    window.location.hostname.toLowerCase() !== 'mustika88-backend.vercel.app'
+  ) {
+    return '/api';
+  }
+  return normalized;
 }
 
 const API_BASE_URL = resolveApiBaseUrl();

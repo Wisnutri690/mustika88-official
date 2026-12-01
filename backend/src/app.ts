@@ -20,14 +20,15 @@ export interface CreateAppOptions {
 export function createApp(options: CreateAppOptions = {}) {
   const app = express();
 
-  if (env.TRUST_PROXY || Boolean(process.env.VERCEL)) {
-    app.set('trust proxy', 1);
-  }
+  app.set('trust proxy', 1);
 
-  const allowedOrigins = new Set<string>();
+  const allowedOrigins = new Set<string>([
+    'https://mustika88.web.id',
+    'https://www.mustika88.web.id',
+  ]);
   const addOrigins = (val: string | undefined) => {
     if (!val) return;
-    val.split(',').map(s => s.trim()).filter(Boolean).forEach(orig => {
+    val.split(',').map((s) => s.trim()).filter(Boolean).forEach((orig) => {
       allowedOrigins.add(orig.replace(/\/+$/, ''));
     });
   };
@@ -43,16 +44,18 @@ export function createApp(options: CreateAppOptions = {}) {
           return callback(null, true);
         }
         const normalized = origin.replace(/\/+$/, '');
-        if (allowedOrigins.has('*') || allowedOrigins.has(normalized)) {
+        if (
+          allowedOrigins.has('*') ||
+          allowedOrigins.has(normalized) ||
+          normalized.endsWith('.vercel.app') ||
+          normalized.endsWith('.mustika88.web.id')
+        ) {
           return callback(null, true);
         }
-        // In preview environments on Vercel, allow *.vercel.app if configured or frontend domain
-        if (origin.endsWith('.vercel.app')) {
-          return callback(null, true);
-        }
-        return callback(new Error(`CORS policy does not allow access from origin: ${origin}`));
+        return callback(null, false);
       },
       credentials: true,
+      optionsSuccessStatus: 204,
       methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
       allowedHeaders: ['Content-Type', 'Authorization', 'X-CSRF-Token', 'X-Requested-With'],
     })

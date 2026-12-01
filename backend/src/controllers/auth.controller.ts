@@ -7,10 +7,12 @@ import { AppError } from '../utils/AppError';
 import type { LoginBody } from '../validators/auth.validator';
 
 function getAuthCookieOptions(): CookieOptions {
+  const isProduction =
+    env.COOKIE_SECURE || env.NODE_ENV === 'production' || Boolean(process.env.VERCEL);
   return {
     httpOnly: true,
-    secure: env.COOKIE_SECURE || env.NODE_ENV === 'production',
-    sameSite: 'lax',
+    secure: isProduction,
+    sameSite: isProduction ? 'none' : 'lax',
     path: '/',
     maxAge: parseDurationToMs(env.JWT_EXPIRES_IN),
   };

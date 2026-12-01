@@ -40,10 +40,12 @@ export function verifyCsrfTokenSignature(token: string): boolean {
 }
 
 export function getCsrfCookieOptions(): CookieOptions {
+  const isProduction =
+    env.COOKIE_SECURE || env.NODE_ENV === 'production' || Boolean(process.env.VERCEL);
   return {
     httpOnly: false,
-    secure: env.COOKIE_SECURE || env.NODE_ENV === 'production',
-    sameSite: 'lax',
+    secure: isProduction,
+    sameSite: isProduction ? 'none' : 'lax',
     path: '/',
   };
 }
