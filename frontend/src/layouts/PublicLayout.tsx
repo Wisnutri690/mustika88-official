@@ -118,7 +118,7 @@ function PublicLayoutShell() {
                 {settings.companyName}
               </div>
               <div className="truncate font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-[#1E3A8A]">
-                Commercial Fleet Showroom
+                Pusat Kendaraan Komersial
               </div>
             </div>
           </Link>
@@ -265,7 +265,7 @@ function PublicLayoutShell() {
         <BlueprintBackdrop
           variant="heavy"
           position="right"
-          tag="MUSTIKA 88 // DEALER RESMI"
+          tag="MUSTIKA 88 // PUSAT ARMADA KOMERSIAL"
           watermarkText="COMMERCIAL FLEET"
           density="footer"
         />
@@ -290,7 +290,7 @@ function PublicLayoutShell() {
                     {settings.companyName}
                   </div>
                   <div className="font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-[#EA580C]">
-                    Official Fleet Showroom
+                    Kendaraan Komersial &amp; Armada Angkutan
                   </div>
                 </div>
               </div>
@@ -446,7 +446,7 @@ function PublicLayoutShell() {
               cipta dilindungi.
             </span>
             <span className="font-mono text-[11px] uppercase tracking-[0.16em] text-slate-300">
-              Mustika 88 Official Website
+              Mustika 88 — Divisi Armada Komersial
             </span>
           </div>
         </div>
@@ -456,13 +456,13 @@ function PublicLayoutShell() {
         <button
           type="button"
           onClick={() => openWhatsappLead({ leadSource: 'FLOATING_WA' })}
-          aria-label="Konsultasi via WhatsApp"
+          aria-label="Konsultasi Pengadaan Armada via WhatsApp"
           className={`${
             isVehicleDetailPage ? 'hidden lg:inline-flex' : 'inline-flex'
           } fixed bottom-5 right-5 z-30 items-center gap-2 rounded-lg border border-[#14532D] bg-[#15803D] px-4 py-3 text-xs font-bold uppercase tracking-wider text-white shadow-md transition-colors hover:bg-[#166534]`}
         >
           <MessageCircle className="h-4 w-4 shrink-0" />
-          <span className="hidden sm:inline">Konsultasi WhatsApp</span>
+          <span className="hidden sm:inline">Konsultasi Armada</span>
         </button>
       )}
 

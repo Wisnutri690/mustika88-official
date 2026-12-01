@@ -90,9 +90,9 @@ export function buildWhatsappRedirectUrl(
     const priceSegment = vehicle.catalogPrice
       ? ` dengan harga katalog ${formatRupiahText(vehicle.catalogPrice)}`
       : '';
-    message = `Halo Mustika 88, saya tertarik dengan unit ${unitLabel}${priceSegment}. Apakah unit ini masih tersedia? [Ref: ${leadCode}]`;
+    message = `Halo Mustika 88, kami ingin mengonfirmasi ketersediaan serta spesifikasi teknis unit ${unitLabel}${priceSegment} untuk pengadaan armada kami. [Ref: ${leadCode}]`;
   } else {
-    message = `Halo Mustika 88, saya ingin berkonsultasi mengenai ketersediaan unit di Mustika 88. [Ref: ${leadCode}]`;
+    message = `Halo Mustika 88, kami ingin mendiskusikan pengadaan kendaraan komersial dan ketersediaan armada angkutan di Mustika 88. [Ref: ${leadCode}]`;
   }
 
   return `https://wa.me/${waDigits}?text=${encodeURIComponent(message)}`;

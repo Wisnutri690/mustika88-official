@@ -11,11 +11,76 @@ import { getPublicSettings } from '../services/public.service';
 import type { WhatsappLeadTriggerOptions } from '../types/public';
 import type { WebsiteSettingItem } from '../types/settings';
 
+const EDITORIAL_COMPANY_DESCRIPTION =
+  'Pusat pengadaan kendaraan komersial dan armada angkutan siap operasional untuk sektor logistik, distribusi antarkota, konstruksi, serta ekspedisi korporasi.';
+
+const EDITORIAL_HERO_TITLE =
+  'Mustika 88 Pusat Kendaraan Komersial & Armada Angkutan';
+
+const EDITORIAL_HERO_SUBTITLE =
+  'Pengadaan truk dan armada angkutan dengan verifikasi menyeluruh pada struktur sasis, sistem penggerak, karoseri, serta keabsahan dokumen resmi untuk menunjang ketepatan operasional logistik Anda.';
+
+const LEGACY_COMPANY_DESCRIPTIONS = new Set([
+  'showroom kendaraan terpercaya dengan pilihan unit mobil keluarga, niaga, dan kendaraan komersial berkualitas.',
+]);
+
+const LEGACY_HERO_TITLES = new Set([
+  'mustika 88 integrated showroom',
+  'mustika 88 showroom kendaraan niaga & truk terintegrasi',
+]);
+
+const LEGACY_HERO_SUBTITLES = new Set([
+  'solusi kendaraan keluarga dan niaga terpercaya untuk bisnis serta kebutuhan anda.',
+]);
+
+function upgradeLegacyEditorialSettings(
+  incoming: WebsiteSettingItem
+): WebsiteSettingItem {
+  const normalizedDesc = incoming.companyDescription?.trim().toLowerCase() ?? '';
+  const shouldUpgradeDesc =
+    !normalizedDesc ||
+    LEGACY_COMPANY_DESCRIPTIONS.has(normalizedDesc) ||
+    normalizedDesc.includes('niaga usaha');
+
+  const rawConfig = incoming.websiteConfig ?? {};
+  const rawHeroTitle =
+    typeof rawConfig.heroTitle === 'string' ? rawConfig.heroTitle.trim() : '';
+  const rawHeroSubtitle =
+    typeof rawConfig.heroSubtitle === 'string'
+      ? rawConfig.heroSubtitle.trim()
+      : '';
+
+  const shouldUpgradeHeroTitle =
+    !rawHeroTitle ||
+    LEGACY_HERO_TITLES.has(rawHeroTitle.toLowerCase()) ||
+    /integrated showroom/i.test(rawHeroTitle) ||
+    /niaga\s+usaha/i.test(rawHeroTitle);
+
+  const shouldUpgradeHeroSubtitle =
+    !rawHeroSubtitle ||
+    LEGACY_HERO_SUBTITLES.has(rawHeroSubtitle.toLowerCase()) ||
+    /solusi kendaraan keluarga dan niaga/i.test(rawHeroSubtitle) ||
+    /niaga\s+usaha/i.test(rawHeroSubtitle);
+
+  return {
+    ...incoming,
+    companyDescription: shouldUpgradeDesc
+      ? EDITORIAL_COMPANY_DESCRIPTION
+      : incoming.companyDescription,
+    websiteConfig: {
+      ...rawConfig,
+      heroTitle: shouldUpgradeHeroTitle ? EDITORIAL_HERO_TITLE : rawHeroTitle,
+      heroSubtitle: shouldUpgradeHeroSubtitle
+        ? EDITORIAL_HERO_SUBTITLE
+        : rawHeroSubtitle,
+    },
+  };
+}
+
 const FALLBACK_SETTINGS: WebsiteSettingItem = {
   id: 1,
   companyName: 'Mustika 88',
-  companyDescription:
-    'Showroom kendaraan terpercaya dengan pilihan unit mobil keluarga, niaga, dan kendaraan komersial berkualitas.',
+  companyDescription: EDITORIAL_COMPANY_DESCRIPTION,
   companyLogoUrl: null,
   officialWhatsappNumber: '',
   showroomAddress: 'Informasi alamat showroom sedang dimuat.',
@@ -33,9 +98,8 @@ const FALLBACK_SETTINGS: WebsiteSettingItem = {
   contactPhone: null,
   contactEmail: null,
   websiteConfig: {
-    heroTitle: 'Mustika 88 Integrated Showroom',
-    heroSubtitle:
-      'Solusi kendaraan keluarga dan niaga terpercaya untuk bisnis serta kebutuhan Anda.',
+    heroTitle: EDITORIAL_HERO_TITLE,
+    heroSubtitle: EDITORIAL_HERO_SUBTITLE,
   },
   createdAt: '',
   updatedAt: '',
@@ -67,7 +131,7 @@ export function PublicSettingsProvider({ children }: { children: ReactNode }) {
     setErrorMessage(null);
     try {
       const data = await getPublicSettings();
-      setSettings(data);
+      setSettings(upgradeLegacyEditorialSettings(data));
     } catch {
       setErrorMessage('Konfigurasi publik showroom gagal dimuat.');
     } finally {
@@ -80,7 +144,7 @@ export function PublicSettingsProvider({ children }: { children: ReactNode }) {
     getPublicSettings()
       .then((data) => {
         if (active) {
-          setSettings(data);
+          setSettings(upgradeLegacyEditorialSettings(data));
           setErrorMessage(null);
         }
       })

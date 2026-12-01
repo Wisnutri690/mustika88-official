@@ -107,7 +107,7 @@ export function PublicVehicleCard({
               Bahan Bakar
             </dt>
             <dd className="mt-0.5 truncate font-semibold text-[#0F172A]">
-              {vehicle.fuelType || 'Diesel / Bensin'}
+              {vehicle.fuelType || 'Diesel'}
             </dd>
           </div>
         </dl>
@@ -137,7 +137,7 @@ export function PublicVehicleCard({
             to={detailPath}
             className="inline-flex items-center justify-center rounded-lg border border-[#1E3A8A] bg-white px-3 py-2.5 text-xs font-semibold uppercase tracking-wider text-[#1E3A8A] transition-colors hover:bg-[#1E3A8A] hover:text-white"
           >
-            Lihat Detail
+            Spesifikasi
           </Link>
           <button
             type="button"
@@ -154,7 +154,7 @@ export function PublicVehicleCard({
             className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#15803D] px-3 py-2.5 text-xs font-semibold uppercase tracking-wider text-white transition-colors hover:bg-[#166534]"
           >
             <MessageCircle className="h-3.5 w-3.5 shrink-0" />
-            <span>Tanya Unit</span>
+            <span>Konsultasi</span>
           </button>
         </div>
       </div>

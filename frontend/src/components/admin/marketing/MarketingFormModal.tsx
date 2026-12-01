@@ -275,7 +275,7 @@ export function MarketingFormModal({
             maxLength={1000}
             value={bio}
             onChange={(e) => setBio(e.target.value)}
-            placeholder="Contoh: Spesialis truk dump & box niaga..."
+            placeholder="Contoh: Spesialis armada logistik, dump truck, & wingbox..."
             className="w-full rounded-sm border border-slate-300 bg-white px-3.5 py-2 text-sm text-[#0F172A] outline-none focus:border-[#1E3A8A]"
           />
         </div>

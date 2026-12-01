@@ -58,27 +58,27 @@ const OPERATING_DAY_ENTRIES: Array<{ key: string; label: string }> = [
 const SHOWROOM_STANDARDS = [
   {
     code: '01',
-    title: 'Inspeksi Mesin, Sasis & Surat',
+    title: 'Verifikasi Sasis, Mesin & Dokumen',
     description:
-      'Setiap unit truk dan kendaraan operasional melewati pengecekan kabin, gardan, kelistrikan, serta keabsahan dokumen (BPKB, STNK, KIR).',
+      'Setiap armada angkutan menjalani pemeriksaan struktur sasis, kompresi mesin, gardan, kelistrikan, serta keabsahan BPKB, STNK, dan buku uji KIR.',
   },
   {
     code: '02',
-    title: 'Harga Katalog Transparan',
+    title: 'Struktur Harga Katalog Terbuka',
     description:
-      'Nominal harga katalog dan status ketersediaan unit (Available / Booking) diperbarui langsung oleh tim showroom.',
+      'Seluruh harga tayang dan status ketersediaan unit (Available maupun Booking) tercatat faktual sesuai kondisi inventori aktual.',
   },
   {
     code: '03',
-    title: 'Koordinasi Resmi via WhatsApp',
+    title: 'Penugasan Konsultan Terukur',
     description:
-      'Setiap permintaan konsultasi tercatat dengan kode referensi dan terhubung langsung ke konsultan marketing resmi showroom.',
+      'Setiap permintaan pengadaan memperoleh kode referensi resmi dan ditangani langsung oleh spesialis penjualan armada komersial.',
   },
   {
     code: '04',
-    title: 'Siap Kunjungan & Uji Unit',
+    title: 'Inspeksi Mekanik & Uji Unit',
     description:
-      'Pembeli dapat menjadwalkan survei unit, cek riwayat pemakaian, serta membahas opsi pembelian di lokasi showroom resmi.',
+      'Klien bisnis maupun operator logistik dapat menjadwalkan pemeriksaan mekanik independen dan uji jalan langsung di area showroom.',
   },
 ];
 
@@ -127,13 +127,13 @@ function parseHeroHeadline(
   if (startMatch) {
     brandLine = startMatch[1].trim();
     const trailing = startMatch[3].trim();
-    continuation = trailing || 'Integrated Showroom';
+    continuation = trailing || 'Pusat Kendaraan Komersial & Armada Angkutan';
   } else if (title.toLowerCase() === brand.toLowerCase() || /^mustika\s*88$/i.test(title)) {
     brandLine = title;
-    continuation = 'Integrated Showroom';
+    continuation = 'Pusat Kendaraan Komersial & Armada Angkutan';
   } else if (!title) {
     brandLine = brand;
-    continuation = 'Integrated Showroom';
+    continuation = 'Pusat Kendaraan Komersial & Armada Angkutan';
   }
 
   const numberAccentMatch = brandLine.match(/^(.*?)\s+(\d+)$/);
@@ -277,7 +277,7 @@ export function HomePage() {
           <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12 lg:gap-10">
             <RevealOnScroll initialVisible className="min-w-0 lg:col-span-7">
               <div className="border-b border-slate-900/15 pb-3 font-mono text-[11px] font-medium uppercase tracking-[0.18em] text-[#EA580C] tabular-nums">
-                00 / OFFICIAL FLEET CATALOG
+                00 / PENGADAAN ARMADA KOMERSIAL
               </div>
 
               <h1 className="mt-5 max-w-full text-[#0F172A]">
@@ -316,8 +316,8 @@ export function HomePage() {
                     type="search"
                     value={quickSearch}
                     onChange={(event) => setQuickSearch(event.target.value)}
-                    placeholder="Cari merek truk, model, tahun, atau nama unit..."
-                    aria-label="Cari kendaraan di katalog"
+                    placeholder="Cari merek truk, tipe karoseri, tonase, atau tahun produksi..."
+                    aria-label="Cari kendaraan komersial di katalog"
                     className="w-full rounded-lg border-0 bg-transparent py-2.5 pl-9 pr-3 text-sm text-[#0F172A] placeholder:text-slate-400 focus:outline-none"
                   />
                 </div>
@@ -325,7 +325,7 @@ export function HomePage() {
                   type="submit"
                   className="inline-flex shrink-0 items-center justify-center gap-2 rounded-lg bg-[#EA580C] px-5 py-2.5 text-xs font-bold uppercase tracking-wider text-white transition-colors hover:bg-[#C2410C]"
                 >
-                  <span>Cari Unit</span>
+                  <span>Cari Armada</span>
                   <ArrowRight className="h-4 w-4" />
                 </button>
               </form>
@@ -336,7 +336,7 @@ export function HomePage() {
                   className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#1E3A8A] px-5 py-3 text-xs font-bold uppercase tracking-wider text-white shadow-sm transition-colors hover:bg-[#1D4ED8]"
                 >
                   <CarFront className="h-4 w-4" />
-                  <span>Lihat Semua Katalog</span>
+                  <span>Telusuri Katalog Armada</span>
                 </Link>
 
                 <button
@@ -345,7 +345,7 @@ export function HomePage() {
                   className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#15803D] px-5 py-3 text-xs font-bold uppercase tracking-wider text-white shadow-sm transition-colors hover:bg-[#166534]"
                 >
                   <MessageCircle className="h-4 w-4" />
-                  <span>Konsultasi WhatsApp</span>
+                  <span>Konsultasi Pengadaan</span>
                 </button>
               </div>
             </RevealOnScroll>
@@ -364,7 +364,7 @@ export function HomePage() {
                 <div className="flex items-center justify-between border-b border-slate-900/10 bg-[#1E3A8A] px-5 py-4 text-white">
                   <div className="min-w-0">
                     <div className="font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-blue-200">
-                      Lembar Ringkasan Showroom
+                      Standar Kesiapan Armada
                     </div>
                     <div className="font-editorial truncate text-lg font-extrabold text-white">
                       {settings.companyName}
@@ -377,14 +377,15 @@ export function HomePage() {
                   <li className="flex items-start gap-2.5 py-3">
                     <CheckSquare className="mt-0.5 h-4 w-4 shrink-0 text-[#EA580C]" />
                     <span>
-                      Dokumentasi foto, video, kapasitas mesin, dan kelengkapan
-                      spesifikasi unit tersaji terstruktur.
+                      Dokumentasi foto menyeluruh, rekaman video, spesifikasi
+                      mesin, serta dimensi karoseri tersaji lengkap per unit.
                     </span>
                   </li>
                   <li className="flex items-start gap-2.5 py-3">
                     <CheckSquare className="mt-0.5 h-4 w-4 shrink-0 text-[#EA580C]" />
                     <span>
-                      Status stok diperbarui langsung oleh admin showroom:{' '}
+                      Status ketersediaan diperbarui langsung oleh manajemen
+                      inventori:{' '}
                       <strong className="font-semibold text-[#0F172A]">
                         AVAILABLE
                       </strong>{' '}
@@ -399,8 +400,8 @@ export function HomePage() {
                     <CheckSquare className="mt-0.5 h-4 w-4 shrink-0 text-[#EA580C]" />
                     <span>
                       {categories.length > 0
-                        ? `Mencakup ${categories.length} kategori unit kendaraan siap ditinjau langsung.`
-                        : 'Melayani konsultasi pengadaan armada usaha maupun unit operasional.'}
+                        ? `Mencakup ${categories.length} klasifikasi kendaraan komersial dan armada angkutan siap survei.`
+                        : 'Melayani pengadaan satuan maupun ekspansi armada angkutan untuk sektor logistik, distribusi, dan konstruksi.'}
                     </span>
                   </li>
                 </ul>
@@ -408,7 +409,7 @@ export function HomePage() {
                 <div className="grid grid-cols-2 divide-x divide-slate-900/10 border-t border-slate-900/10 bg-[#F8FAFC]">
                   <div className="p-4">
                     <div className="font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-slate-500">
-                      Unit Katalog Aktif
+                      Armada Siap Operasi
                     </div>
                     <div className="mt-1 font-mono text-2xl font-semibold tabular-nums text-[#1E3A8A]">
                       {catalogVehiclesForCategories.length > 0
@@ -418,7 +419,7 @@ export function HomePage() {
                   </div>
                   <div className="p-4">
                     <div className="font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-slate-500">
-                      Marketing Resmi
+                      Konsultan Armada
                     </div>
                     <div className="mt-1 font-mono text-2xl font-semibold tabular-nums text-[#EA580C]">
                       {marketings.length > 0 ? marketings.length : 'Aktif'}
@@ -446,24 +447,24 @@ export function HomePage() {
             <div className="grid grid-cols-1 gap-5 border-b border-slate-900/15 pb-6 lg:grid-cols-12 lg:items-end">
               <div className="min-w-0 lg:col-span-7">
                 <div className="font-mono text-xs font-semibold uppercase tracking-[0.18em] text-[#EA580C] tabular-nums">
-                  01 / {isFeaturedFallback ? 'STOK TERSEDIA' : 'STOK PILIHAN'}
+                  01 / {isFeaturedFallback ? 'INVENTORI AKTIF' : 'UNIT REKOMENDASI'}
                 </div>
                 <h2 className="mt-2 text-[#0F172A]">
                   <span className="block font-sans text-base font-normal tracking-normal text-slate-600 sm:text-xl">
                     {isFeaturedFallback
-                      ? 'Koleksi armada masuk terkini —'
-                      : 'Pilihan unit operasional terbaik —'}
+                      ? 'Inventori kendaraan komersial masuk terbaru —'
+                      : 'Armada angkutan siap terjun ke operasional —'}
                   </span>
                   <span className="mt-1 block font-display text-3xl font-extrabold leading-[0.98] tracking-[-0.03em] sm:text-5xl">
                     {isFeaturedFallback ? (
                       <>
-                        Stok{' '}
+                        Armada{' '}
                         <span className="font-black text-[#1E3A8A]">Terbaru</span>
                       </>
                     ) : (
                       <>
-                        Unit{' '}
-                        <span className="font-black text-[#EA580C]">Unggulan</span>
+                        Armada{' '}
+                        <span className="font-black text-[#EA580C]">Pilihan</span>
                       </>
                     )}
                   </span>
@@ -472,14 +473,14 @@ export function HomePage() {
 
               <div className="flex flex-col items-start gap-4 lg:col-span-5 lg:items-end lg:text-right">
                 <p className="max-w-md font-sans text-sm font-normal leading-relaxed text-slate-600">
-                  Daftar kendaraan niaga dan operasional yang siap dikonsultasikan
-                  transparan bersama konsultan penjualan kami.
+                  Setiap kendaraan komersial telah melewati pemeriksaan sasis,
+                  sistem penggerak, dan keabsahan dokumen sebelum dipasarkan.
                 </p>
                 <Link
                   to="/vehicles"
                   className="inline-flex shrink-0 items-center gap-2 rounded-lg border border-[#1E3A8A] bg-white px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-[#1E3A8A] shadow-sm transition-colors hover:bg-[#1E3A8A] hover:text-white"
                 >
-                  <span>Lihat Semua Unit</span>
+                  <span>Semua Armada</span>
                   <ArrowRight className="h-3.5 w-3.5" />
                 </Link>
               </div>
@@ -489,19 +490,19 @@ export function HomePage() {
           <RevealOnScroll delayMs={80} className="mt-8">
             {vehiclesLoading ? (
               <LoadingState
-                message="Memuat daftar kendaraan showroom..."
+                message="Memuat daftar armada komersial..."
                 variant="card"
               />
             ) : vehiclesError ? (
               <ErrorAlert
-                title="Gagal Memuat Katalog Unit"
+                title="Gagal Memuat Katalog Armada"
                 message={vehiclesError}
                 onRetry={() => void loadHomepageData()}
               />
             ) : featuredVehicles.length === 0 ? (
               <EmptyState
-                title="Belum Ada Unit Aktif Saat Ini"
-                description="Koleksi kendaraan showroom sedang diperbarui. Hubungi tim marketing kami via WhatsApp untuk informasi stok terkini."
+                title="Inventori Armada Sedang Diperbarui"
+                description="Unit kendaraan komersial terbaru sedang dalam tahap inspeksi fisik dan verifikasi dokumen. Hubungi spesialis pengadaan kami untuk daftar armada yang segera masuk."
                 action={
                   <button
                     type="button"
@@ -509,7 +510,7 @@ export function HomePage() {
                     className="inline-flex items-center gap-2 rounded-lg bg-[#15803D] px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-white hover:bg-[#166534]"
                   >
                     <MessageCircle className="h-4 w-4" />
-                    <span>Tanya Stok ke Marketing</span>
+                    <span>Tanyakan Stok Masuk</span>
                   </button>
                 }
               />
@@ -560,24 +561,24 @@ export function HomePage() {
                     </div>
                     <h2 className="mt-2 text-[#0F172A]">
                       <span className="block font-sans text-base font-normal tracking-normal text-slate-600 sm:text-xl">
-                        Telusuri armada berdasarkan jenis —
+                        Pemetaan unit untuk sektor logistik, distribusi, &amp; proyek —
                       </span>
                       <span className="mt-1 block font-display text-3xl font-extrabold leading-[0.98] tracking-[-0.03em] sm:text-5xl">
-                        Kategori{' '}
-                        <span className="font-black text-[#1E3A8A]">Unit</span>
+                        Klasifikasi{' '}
+                        <span className="font-black text-[#1E3A8A]">Armada</span>
                       </span>
                     </h2>
                   </div>
 
                   <div className="flex flex-col items-start gap-2 lg:col-span-5 lg:items-end lg:text-right">
                     <p className="max-w-md font-sans text-sm font-normal text-slate-600">
-                      Klasifikasi unit tersusun otomatis sesuai stok aktif showroom.
+                      Pilih konfigurasi kendaraan komersial sesuai beban muatan dan medan operasional bisnis Anda.
                     </p>
                     <Link
                       to="/vehicles"
                       className="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#EA580C] hover:text-[#C2410C]"
                     >
-                      Buka Filter Lengkap →
+                      Filter Spesifikasi Lengkap →
                     </Link>
                   </div>
                 </div>
@@ -621,7 +622,7 @@ export function HomePage() {
         <BlueprintBackdrop
           variant="hero"
           position="left"
-          tag="MUSTIKA 88 // 03 KEUNGGULAN"
+          tag="MUSTIKA 88 // 03 PROTOKOL PENGADAAN"
           watermarkText="MUSTIKA 88"
         />
 
@@ -630,23 +631,24 @@ export function HomePage() {
             <div className="grid grid-cols-1 gap-5 border-b border-slate-900/15 pb-6 lg:grid-cols-12 lg:items-end">
               <div className="min-w-0 lg:col-span-7">
                 <div className="font-mono text-xs font-semibold uppercase tracking-[0.18em] text-[#EA580C] tabular-nums">
-                  03 / KEUNGGULAN
+                  03 / PROTOKOL PENGADAAN
                 </div>
                 <h2 className="mt-2 text-[#0F172A]">
                   <span className="block font-sans text-base font-normal tracking-normal text-slate-600 sm:text-xl">
-                    Prosedur &amp; transparansi showroom {settings.companyName} —
+                    Kepastian teknis dan legalitas di {settings.companyName} —
                   </span>
                   <span className="mt-1 block font-display text-3xl font-extrabold leading-[0.98] tracking-[-0.03em] sm:text-5xl">
                     Standar{' '}
-                    <span className="font-black text-[#1E3A8A]">Layanan</span>
+                    <span className="font-black text-[#1E3A8A]">Pengadaan</span>
                   </span>
                 </h2>
               </div>
 
               <div className="lg:col-span-5 lg:text-right">
                 <p className="max-w-md font-sans text-sm font-normal leading-relaxed text-slate-600 lg:ml-auto">
-                  Informasi unit yang jujur dan terstruktur untuk membantu keputusan
-                  pengadaan armada usaha maupun kendaraan operasional Anda.
+                  Parameter teknis dan dokumen kendaraan disajikan secara faktual
+                  guna menekan risiko kendala teknis pada operasional distribusi
+                  serta logistik Anda.
                 </p>
               </div>
             </div>
@@ -704,23 +706,23 @@ export function HomePage() {
             <div className="grid grid-cols-1 gap-5 border-b border-slate-900/15 pb-6 lg:grid-cols-12 lg:items-end">
               <div className="min-w-0 lg:col-span-7">
                 <div className="font-mono text-xs font-semibold uppercase tracking-[0.18em] text-[#EA580C] tabular-nums">
-                  04 / TIM MARKETING
+                  04 / SPESIALIS PENGADAAN
                 </div>
                 <h2 className="mt-2 text-[#0F172A]">
                   <span className="block font-sans text-base font-normal tracking-normal text-slate-600 sm:text-xl">
-                    Konsultasi pengadaan unit langsung bersama —
+                    Diskusikan spesifikasi armada dan skema pembelian bersama —
                   </span>
                   <span className="mt-1 block font-display text-3xl font-extrabold leading-[0.98] tracking-[-0.03em] sm:text-5xl">
                     Konsultan{' '}
-                    <span className="font-black text-[#EA580C]">Resmi</span>
+                    <span className="font-black text-[#EA580C]">Armada</span>
                   </span>
                 </h2>
               </div>
 
               <div className="flex flex-col items-start gap-3 lg:col-span-5 lg:items-end lg:text-right">
                 <p className="max-w-md font-sans text-sm font-normal leading-relaxed text-slate-600">
-                  Pilih konsultan yang ingin Anda hubungi atau gunakan mode Hubungi
-                  Cepat di jendela WhatsApp.
+                  Hubungi langsung spesialis pengadaan pilihan Anda atau gunakan
+                  jalur Respons Cepat untuk terhubung otomatis ke konsultan aktif.
                 </p>
                 <button
                   type="button"
@@ -728,7 +730,7 @@ export function HomePage() {
                   className="inline-flex shrink-0 items-center gap-2 rounded-lg bg-[#15803D] px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-white shadow-sm transition-colors hover:bg-[#166534]"
                 >
                   <MessageCircle className="h-3.5 w-3.5" />
-                  <span>Hubungi Cepat</span>
+                  <span>Respons Cepat</span>
                 </button>
               </div>
             </div>
@@ -812,7 +814,7 @@ export function HomePage() {
 
                           <p className="mt-4 flex-1 font-sans text-xs font-normal leading-relaxed text-slate-600">
                             {marketing.bio?.trim() ||
-                              `Konsultan penjualan resmi ${settings.companyName} yang siap membantu pengecekan kondisi unit dan penawaran resmi showroom.`}
+                              `Spesialis pengadaan kendaraan komersial ${settings.companyName} untuk evaluasi tonase, jadwal inspeksi unit, serta negosiasi harga armada.`}
                           </p>
 
                           <button
@@ -858,23 +860,23 @@ export function HomePage() {
             <div className="mb-8 grid grid-cols-1 gap-5 border-b border-slate-900/15 pb-6 lg:grid-cols-12 lg:items-end">
               <div className="min-w-0 lg:col-span-7">
                 <div className="font-mono text-xs font-semibold uppercase tracking-[0.18em] text-[#EA580C] tabular-nums">
-                  05 / LOKASI SHOWROOM
+                  05 / FASILITAS INSPEKSI &amp; SHOWROOM
                 </div>
                 <h2 className="mt-2 text-[#0F172A]">
                   <span className="block font-sans text-base font-normal tracking-normal text-slate-600 sm:text-xl">
-                    Survei fisik, cek dokumen, &amp; uji unit langsung di —
+                    Pengecekan fisik sasis, dokumen resmi, &amp; uji jalan di —
                   </span>
                   <span className="mt-1 block font-display text-3xl font-extrabold leading-[0.98] tracking-[-0.03em] sm:text-5xl">
                     Showroom{' '}
-                    <span className="font-black text-[#1E3A8A]">Resmi</span>
+                    <span className="font-black text-[#1E3A8A]">Utama</span>
                   </span>
                 </h2>
               </div>
 
               <div className="lg:col-span-5 lg:text-right">
                 <p className="max-w-md font-sans text-sm font-normal leading-relaxed text-slate-600 lg:ml-auto">
-                  Jadwalkan kunjungan bersama konsultan kami sesuai jam operasional
-                  showroom di bawah ini.
+                  Jadwalkan kedatangan tim pengadaan atau mekanik perusahaan Anda
+                  sesuai jam operasional showroom berikut.
                 </p>
               </div>
             </div>

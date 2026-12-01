@@ -295,7 +295,7 @@ export function VehicleFormModal({
               maxLength={200}
               value={name}
               onChange={(e) => setName(e.target.value)}
-              placeholder="Contoh: Toyota Avanza G 1.5 AT 2022"
+              placeholder="Contoh: Hino Ranger FM 260 JD Dump Truck 2023"
               className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none focus:border-amber-600 focus:ring-2 focus:ring-amber-500/20"
             />
           </div>
@@ -333,7 +333,7 @@ export function VehicleFormModal({
               maxLength={100}
               value={brand}
               onChange={(e) => setBrand(e.target.value)}
-              placeholder="Contoh: Toyota / Mitsubishi"
+              placeholder="Contoh: Hino / Mitsubishi Fuso / Isuzu"
               className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none focus:border-amber-600 focus:ring-2 focus:ring-amber-500/20"
             />
           </div>
@@ -352,7 +352,7 @@ export function VehicleFormModal({
               maxLength={100}
               value={model}
               onChange={(e) => setModel(e.target.value)}
-              placeholder="Contoh: Avanza / Colt Diesel"
+              placeholder="Contoh: Ranger FM 260 JD / Canter FE 74 HD"
               className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none focus:border-amber-600 focus:ring-2 focus:ring-amber-500/20"
             />
           </div>
@@ -371,7 +371,7 @@ export function VehicleFormModal({
               maxLength={100}
               value={category}
               onChange={(e) => setCategory(e.target.value)}
-              placeholder="Contoh: SUV, MPV, Pickup, Truk"
+              placeholder="Contoh: Dump Truck, Tronton, Wingbox, Box Logistik"
               className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none focus:border-amber-600 focus:ring-2 focus:ring-amber-500/20"
             />
           </div>
@@ -469,7 +469,7 @@ export function VehicleFormModal({
               maxLength={100}
               value={transmission}
               onChange={(e) => setTransmission(e.target.value)}
-              placeholder="AT / MT / CVT"
+              placeholder="MT 6-Percepatan / AT"
               className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:border-amber-600"
             />
           </div>
@@ -487,7 +487,7 @@ export function VehicleFormModal({
               maxLength={100}
               value={fuelType}
               onChange={(e) => setFuelType(e.target.value)}
-              placeholder="Bensin / Diesel / Hybrid"
+              placeholder="Solar / Diesel Euro 4"
               className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:border-amber-600"
             />
           </div>
@@ -523,7 +523,7 @@ export function VehicleFormModal({
               maxLength={100}
               value={color}
               onChange={(e) => setColor(e.target.value)}
-              placeholder="Contoh: Putih Mutiara"
+              placeholder="Contoh: Hijau Hino / Kuning"
               className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:border-amber-600"
             />
           </div>
@@ -541,7 +541,7 @@ export function VehicleFormModal({
               maxLength={100}
               value={engineCapacity}
               onChange={(e) => setEngineCapacity(e.target.value)}
-              placeholder="Contoh: 1.500 cc / 4.009 cc"
+              placeholder="Contoh: 3.908 cc / 7.684 cc"
               className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:border-amber-600"
             />
           </div>

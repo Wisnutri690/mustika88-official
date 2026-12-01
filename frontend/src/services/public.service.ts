@@ -69,7 +69,7 @@ export async function createPublicWhatsappLead(
 }
 
 export const DEFAULT_SHOWROOM_WA_MESSAGE =
-  'Halo Admin Mustika 88, saya melihat website resmi Mustika 88 dan ingin berkonsultasi mengenai ketersediaan unit truk.';
+  'Halo Mustika 88, kami mengunjungi situs resmi Mustika 88 dan ingin mendiskusikan pengadaan kendaraan komersial serta ketersediaan armada angkutan.';
 
 export function normalizeWhatsappDigits(phone: string): string {
   const digits = phone.replace(/\D/g, '');
@@ -101,13 +101,13 @@ export function buildFallbackWhatsappUrl(
   }
 
   let message =
-    'Halo Mustika 88, saya ingin berkonsultasi mengenai kendaraan di Mustika 88.';
+    'Halo Mustika 88, kami ingin mendiskusikan pengadaan armada angkutan dan ketersediaan kendaraan komersial di Mustika 88.';
   if (vehicleName && marketingName) {
-    message = `Halo Mustika 88, saya tertarik dengan kendaraan ${vehicleName} dan ingin terhubung dengan ${marketingName}. Apakah unit ini masih tersedia?`;
+    message = `Halo Mustika 88, kami meninjau unit ${vehicleName} untuk pengadaan armada dan ingin terhubung dengan konsultan ${marketingName}. Mohon konfirmasi status ketersediaannya.`;
   } else if (vehicleName) {
-    message = `Halo Mustika 88, saya tertarik dengan kendaraan ${vehicleName}. Apakah unit ini masih tersedia?`;
+    message = `Halo Mustika 88, kami meninjau unit ${vehicleName} untuk pengadaan armada. Mohon konfirmasi status ketersediaan dan jadwal inspeksinya.`;
   } else if (marketingName) {
-    message = `Halo Mustika 88, saya ingin berkonsultasi mengenai kendaraan dengan ${marketingName}.`;
+    message = `Halo Mustika 88, kami ingin mendiskusikan spesifikasi armada angkutan bersama konsultan ${marketingName}.`;
   }
 
   return `https://wa.me/${waDigits}?text=${encodeURIComponent(message)}`;

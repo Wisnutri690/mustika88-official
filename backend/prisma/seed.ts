@@ -62,10 +62,10 @@ async function seedWebsiteSetting(): Promise<void> {
       id: 1,
       companyName: 'Mustika 88',
       companyDescription:
-        'Showroom kendaraan terpercaya dengan pilihan unit mobil keluarga, niaga, dan kendaraan komersial berkualitas.',
+        'Pusat pengadaan kendaraan komersial dan armada angkutan siap operasional untuk sektor logistik, distribusi antarkota, konstruksi, serta ekspedisi korporasi.',
       companyLogoUrl: null,
       officialWhatsappNumber: '6280000000000',
-      showroomAddress: 'Alamat showroom belum dikonfigurasi. Silakan perbarui melalui Admin Settings.',
+      showroomAddress: 'Alamat showroom belum dikonfigurasi. Silakan perbarui melalui Pengaturan Website di panel Admin.',
       googleMapsUrl: null,
       googleMapsEmbedUrl: null,
       operatingHours: {
@@ -80,8 +80,9 @@ async function seedWebsiteSetting(): Promise<void> {
       contactPhone: null,
       contactEmail: null,
       websiteConfig: {
-        heroTitle: 'Mustika 88 Integrated Showroom',
-        heroSubtitle: 'Solusi kendaraan keluarga dan niaga terpercaya untuk bisnis serta kebutuhan Anda.',
+        heroTitle: 'Mustika 88 Pusat Kendaraan Komersial & Armada Angkutan',
+        heroSubtitle:
+          'Pengadaan truk dan armada angkutan dengan verifikasi menyeluruh pada struktur sasis, sistem penggerak, karoseri, serta keabsahan dokumen resmi untuk menunjang ketepatan operasional logistik Anda.',
       },
     },
   });

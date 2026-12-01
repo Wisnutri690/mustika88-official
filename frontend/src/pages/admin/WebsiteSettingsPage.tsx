@@ -555,7 +555,7 @@ export function WebsiteSettingsPage() {
                 type="text"
                 value={heroTitle}
                 onChange={(e) => setHeroTitle(e.target.value)}
-                placeholder="Mustika 88 Showroom"
+                placeholder="Mustika 88 Pusat Kendaraan Komersial & Armada Angkutan"
                 className="w-full rounded-sm border border-slate-300 bg-white px-3 py-2 text-xs text-[#0F172A] outline-none focus:border-[#1E3A8A]"
               />
             </div>
@@ -572,6 +572,7 @@ export function WebsiteSettingsPage() {
                 rows={2}
                 value={heroSubtitle}
                 onChange={(e) => setHeroSubtitle(e.target.value)}
+                placeholder="Pengadaan truk dan armada angkutan siap operasional untuk sektor logistik, distribusi, serta konstruksi."
                 className="w-full rounded-sm border border-slate-300 bg-white px-3 py-2 text-xs text-[#0F172A] outline-none focus:border-[#1E3A8A]"
               />
             </div>
