@@ -11,37 +11,54 @@ import { getPublicSettings } from '../services/public.service';
 import type { WhatsappLeadTriggerOptions } from '../types/public';
 import type { WebsiteSettingItem } from '../types/settings';
 
-const EDITORIAL_COMPANY_DESCRIPTION =
-  'Pusat pengadaan kendaraan komersial dan armada angkutan siap operasional untuk sektor logistik, distribusi antarkota, konstruksi, serta ekspedisi korporasi.';
+const DEFAULT_COMPANY_DESCRIPTION =
+  'Showroom jual beli truk dan mobil angkutan siap jalan. Menyediakan unit bak, box, dump truck, engkel, hingga tronton dengan kondisi mesin kering, sasis utuh, dan surat-surat lengkap.';
 
-const EDITORIAL_HERO_TITLE =
-  'Mustika 88 Pusat Kendaraan Komersial & Armada Angkutan';
+const DEFAULT_HERO_TITLE =
+  'Mustika 88 Showroom Truk & Mobil Angkutan';
 
-const EDITORIAL_HERO_SUBTITLE =
-  'Pengadaan truk dan armada angkutan dengan verifikasi menyeluruh pada struktur sasis, sistem penggerak, karoseri, serta keabsahan dokumen resmi untuk menunjang ketepatan operasional logistik Anda.';
+const DEFAULT_HERO_SUBTITLE =
+  'Stok truk siap kerja—mulai dari Engkel, Canter, Dump Truck, Box, sampai Tronton. Sasis lempeng, mesin kering nggak ngobos, surat & KIR jelas. Bebas bawa mekanik sendiri buat cek unit dan tes jalan di lokasi.';
 
-const LEGACY_COMPANY_DESCRIPTIONS = new Set([
-  'showroom kendaraan terpercaya dengan pilihan unit mobil keluarga, niaga, dan kendaraan komersial berkualitas.',
-]);
+function isLegacyDefaultText(val: string, kind: 'desc' | 'title' | 'subtitle'): boolean {
+  const lower = val.trim().toLowerCase();
+  if (!lower) return true;
+  if (
+    lower.includes('niaga') ||
+    lower.includes('armada') ||
+    lower.includes('komersial') ||
+    lower.includes('integrated showroom')
+  ) {
+    if (
+      kind === 'desc' &&
+      (lower.startsWith('showroom kendaraan terpercaya') ||
+        lower.startsWith('pusat pengadaan'))
+    ) {
+      return true;
+    }
+    if (
+      kind === 'title' &&
+      (lower.includes('integrated showroom') ||
+        lower.includes('pusat kendaraan') ||
+        lower.includes('terintegrasi'))
+    ) {
+      return true;
+    }
+    if (
+      kind === 'subtitle' &&
+      (lower.startsWith('solusi kendaraan') ||
+        lower.startsWith('pengadaan truk'))
+    ) {
+      return true;
+    }
+  }
+  return false;
+}
 
-const LEGACY_HERO_TITLES = new Set([
-  'mustika 88 integrated showroom',
-  'mustika 88 showroom kendaraan niaga & truk terintegrasi',
-]);
-
-const LEGACY_HERO_SUBTITLES = new Set([
-  'solusi kendaraan keluarga dan niaga terpercaya untuk bisnis serta kebutuhan anda.',
-]);
-
-function upgradeLegacyEditorialSettings(
+function normalizeShowroomSettings(
   incoming: WebsiteSettingItem
 ): WebsiteSettingItem {
-  const normalizedDesc = incoming.companyDescription?.trim().toLowerCase() ?? '';
-  const shouldUpgradeDesc =
-    !normalizedDesc ||
-    LEGACY_COMPANY_DESCRIPTIONS.has(normalizedDesc) ||
-    normalizedDesc.includes('niaga usaha');
-
+  const rawDesc = incoming.companyDescription ?? '';
   const rawConfig = incoming.websiteConfig ?? {};
   const rawHeroTitle =
     typeof rawConfig.heroTitle === 'string' ? rawConfig.heroTitle.trim() : '';
@@ -50,28 +67,18 @@ function upgradeLegacyEditorialSettings(
       ? rawConfig.heroSubtitle.trim()
       : '';
 
-  const shouldUpgradeHeroTitle =
-    !rawHeroTitle ||
-    LEGACY_HERO_TITLES.has(rawHeroTitle.toLowerCase()) ||
-    /integrated showroom/i.test(rawHeroTitle) ||
-    /niaga\s+usaha/i.test(rawHeroTitle);
-
-  const shouldUpgradeHeroSubtitle =
-    !rawHeroSubtitle ||
-    LEGACY_HERO_SUBTITLES.has(rawHeroSubtitle.toLowerCase()) ||
-    /solusi kendaraan keluarga dan niaga/i.test(rawHeroSubtitle) ||
-    /niaga\s+usaha/i.test(rawHeroSubtitle);
-
   return {
     ...incoming,
-    companyDescription: shouldUpgradeDesc
-      ? EDITORIAL_COMPANY_DESCRIPTION
+    companyDescription: isLegacyDefaultText(rawDesc, 'desc')
+      ? DEFAULT_COMPANY_DESCRIPTION
       : incoming.companyDescription,
     websiteConfig: {
       ...rawConfig,
-      heroTitle: shouldUpgradeHeroTitle ? EDITORIAL_HERO_TITLE : rawHeroTitle,
-      heroSubtitle: shouldUpgradeHeroSubtitle
-        ? EDITORIAL_HERO_SUBTITLE
+      heroTitle: isLegacyDefaultText(rawHeroTitle, 'title')
+        ? DEFAULT_HERO_TITLE
+        : rawHeroTitle,
+      heroSubtitle: isLegacyDefaultText(rawHeroSubtitle, 'subtitle')
+        ? DEFAULT_HERO_SUBTITLE
         : rawHeroSubtitle,
     },
   };
@@ -80,7 +87,7 @@ function upgradeLegacyEditorialSettings(
 const FALLBACK_SETTINGS: WebsiteSettingItem = {
   id: 1,
   companyName: 'Mustika 88',
-  companyDescription: EDITORIAL_COMPANY_DESCRIPTION,
+  companyDescription: DEFAULT_COMPANY_DESCRIPTION,
   companyLogoUrl: null,
   officialWhatsappNumber: '',
   showroomAddress: 'Informasi alamat showroom sedang dimuat.',
@@ -98,8 +105,8 @@ const FALLBACK_SETTINGS: WebsiteSettingItem = {
   contactPhone: null,
   contactEmail: null,
   websiteConfig: {
-    heroTitle: EDITORIAL_HERO_TITLE,
-    heroSubtitle: EDITORIAL_HERO_SUBTITLE,
+    heroTitle: DEFAULT_HERO_TITLE,
+    heroSubtitle: DEFAULT_HERO_SUBTITLE,
   },
   createdAt: '',
   updatedAt: '',
@@ -131,7 +138,7 @@ export function PublicSettingsProvider({ children }: { children: ReactNode }) {
     setErrorMessage(null);
     try {
       const data = await getPublicSettings();
-      setSettings(upgradeLegacyEditorialSettings(data));
+      setSettings(normalizeShowroomSettings(data));
     } catch {
       setErrorMessage('Konfigurasi publik showroom gagal dimuat.');
     } finally {
@@ -144,7 +151,7 @@ export function PublicSettingsProvider({ children }: { children: ReactNode }) {
     getPublicSettings()
       .then((data) => {
         if (active) {
-          setSettings(upgradeLegacyEditorialSettings(data));
+          setSettings(normalizeShowroomSettings(data));
           setErrorMessage(null);
         }
       })

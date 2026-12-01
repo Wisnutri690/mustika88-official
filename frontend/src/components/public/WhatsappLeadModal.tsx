@@ -231,7 +231,7 @@ export function WhatsappLeadModal() {
 
     if (assignmentType === 'MANUAL_SELECTION' && !selectedMarketingId.trim()) {
       setMarketingFieldError(
-        'Silakan pilih salah satu konsultan armada atau gunakan Respons Cepat.',
+        'Silakan pilih salah satu nama marketing atau pakai Pilih Acak (Cepat).',
       );
       return;
     }
@@ -333,10 +333,10 @@ export function WhatsappLeadModal() {
                 id="wa-lead-modal-title"
                 className="truncate font-display text-lg font-bold uppercase tracking-tight text-[#0F172A] sm:text-xl"
               >
-                Konsultasi Pengadaan {settings.companyName}
+                Chat WhatsApp {settings.companyName}
               </h2>
               <p className="truncate font-mono text-[11px] uppercase tracking-wider text-[#1E3A8A]">
-                Jalur Resmi Spesialis Armada Komersial
+                Langsung Nyambung ke Marketing Showroom
               </p>
             </div>
           </div>
@@ -515,10 +515,10 @@ export function WhatsappLeadModal() {
                     />
                     <div className="min-w-0">
                       <div className="text-xs font-bold uppercase tracking-wide text-[#0F172A]">
-                        Respons Cepat
+                        Pilih Acak (Cepat)
                       </div>
                       <div className="mt-0.5 text-[11px] leading-snug text-slate-600">
-                        Sambungkan otomatis ke konsultan armada aktif giliran berikutnya
+                        Langsung disambungkan ke marketing yang sedang standby
                       </div>
                     </div>
                   </button>
@@ -543,10 +543,10 @@ export function WhatsappLeadModal() {
                     />
                     <div className="min-w-0">
                       <div className="text-xs font-bold uppercase tracking-wide text-[#0F172A]">
-                        Pilih Konsultan
+                        Pilih Sendiri
                       </div>
                       <div className="mt-0.5 text-[11px] leading-snug text-slate-600">
-                        Tentukan sendiri spesialis pengadaan armada yang Anda tuju
+                        Pilih sendiri nama marketing yang ingin Anda ajak chat
                       </div>
                     </div>
                   </button>
@@ -582,8 +582,8 @@ export function WhatsappLeadModal() {
                     />
                   ) : marketings.length === 0 ? (
                     <div className="rounded-lg border border-amber-300 bg-amber-50 p-3.5 text-xs text-amber-900">
-                      Saat ini belum ada konsultan yang berstatus aktif. Silakan
-                      gunakan mode <strong>Respons Cepat</strong> atau hubungi
+                      Saat ini belum ada marketing yang berstatus aktif. Silakan
+                      pakai <strong>Pilih Acak (Cepat)</strong> atau hubungi
                       WhatsApp resmi showroom.
                     </div>
                   ) : (
@@ -651,8 +651,8 @@ export function WhatsappLeadModal() {
               )}
 
               <p className="rounded-lg border border-slate-200 bg-[#F8FAFC] px-3 py-2.5 text-[11px] leading-relaxed text-slate-600">
-                Klik <strong>Lanjut ke WhatsApp</strong> untuk membuka percakapan
-                resmi beserta kode referensi pengadaan armada.
+                Klik <strong>Lanjut ke WhatsApp</strong> buat mulai chat tanya
+                kondisi mesin, surat/KIR, atau nego harga unit.
               </p>
 
               {fallbackNotice && (
@@ -695,7 +695,7 @@ export function WhatsappLeadModal() {
                         className="inline-flex items-center gap-1.5 rounded-lg border border-[#EA580C] bg-white px-3.5 py-2 text-xs font-semibold uppercase tracking-wider text-[#EA580C] hover:bg-orange-50"
                       >
                         <Zap className="h-3.5 w-3.5" />
-                        <span>Gunakan Respons Cepat</span>
+                        <span>Pakai Pilih Acak</span>
                       </button>
                     )}
                   </div>

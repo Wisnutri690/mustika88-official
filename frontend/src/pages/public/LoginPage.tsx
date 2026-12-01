@@ -92,7 +92,7 @@ export function LoginPage() {
           <div>
             <h1 className="text-xl font-bold text-slate-900">Admin Login</h1>
             <p className="text-xs font-medium text-slate-500">
-              Mustika 88 — Divisi Kendaraan Komersial
+              Mustika 88 — Showroom Truk &amp; Angkutan
             </p>
           </div>
         </div>

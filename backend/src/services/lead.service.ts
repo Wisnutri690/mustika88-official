@@ -88,11 +88,11 @@ export function buildWhatsappRedirectUrl(
   if (vehicle?.name) {
     const unitLabel = vehicle.year ? `${vehicle.name} (${vehicle.year})` : vehicle.name;
     const priceSegment = vehicle.catalogPrice
-      ? ` dengan harga katalog ${formatRupiahText(vehicle.catalogPrice)}`
+      ? ` dengan harga buka ${formatRupiahText(vehicle.catalogPrice)}`
       : '';
-    message = `Halo Mustika 88, kami ingin mengonfirmasi ketersediaan serta spesifikasi teknis unit ${unitLabel}${priceSegment} untuk pengadaan armada kami. [Ref: ${leadCode}]`;
+    message = `Halo Mustika 88, mau tanya unit ${unitLabel}${priceSegment}. Apakah unitnya masih ready? Boleh info kondisi mesin, sasis, dan surat/KIR-nya? [Ref: ${leadCode}]`;
   } else {
-    message = `Halo Mustika 88, kami ingin mendiskusikan pengadaan kendaraan komersial dan ketersediaan armada angkutan di Mustika 88. [Ref: ${leadCode}]`;
+    message = `Halo Mustika 88, mau tanya info stok truk yang sedang ready di garasi Mustika 88. [Ref: ${leadCode}]`;
   }
 
   return `https://wa.me/${waDigits}?text=${encodeURIComponent(message)}`;

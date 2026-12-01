@@ -276,8 +276,8 @@ export function PublicVehicleDetailPage() {
       <BlueprintBackdrop
         variant="heavy"
         position="left"
-        tag="MUSTIKA 88 // INSPEKSI TEKNIS"
-        watermarkText="COMMERCIAL FLEET"
+        tag="MUSTIKA 88 // CEK FISIK UNIT"
+        watermarkText="HEAVY DUTY TRUCKS"
       />
 
       <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -427,11 +427,11 @@ export function PublicVehicleDetailPage() {
                     <div className="flex aspect-video flex-col items-center justify-center rounded-lg border border-dashed border-slate-300 bg-[#F8FAFC] p-6 text-center">
                       <PlayCircle className="h-10 w-10 text-slate-400" />
                       <p className="mt-2 text-sm font-bold text-[#0F172A]">
-                        Dokumentasi Video Belum Tersedia
+                        Belum Ada Video untuk Unit Ini
                       </p>
                       <p className="mt-1 text-xs text-slate-500">
-                        Minta rekaman video mesin hidup dan inspeksi keliling sasis
-                        langsung melalui konsultan WhatsApp kami.
+                        Mau dengar suara mesin hidup atau lihat kolong sasis?
+                        Chat marketing kami biar langsung dikirimkan videonya lewat WhatsApp.
                       </p>
                     </div>
                   ) : (
@@ -496,14 +496,14 @@ export function PublicVehicleDetailPage() {
                 </div>
                 <div className="border-b border-slate-900/10 bg-[#F8FAFC] px-5 py-4">
                   <div className="font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-[#EA580C] tabular-nums">
-                    01 / SPESIFIKASI TEKNIS
+                    01 / SPEK MESIN &amp; KAROSERI
                   </div>
                   <h2 className="mt-1.5 text-[#0F172A]">
                     <span className="block font-sans text-base font-normal tracking-normal text-slate-600 sm:text-xl">
-                      Parameter penggerak, sasis, &amp; konfigurasi karoseri —
+                      Rincian mesin, transmisi, &amp; bodi unit —
                     </span>
                     <span className="font-editorial mt-1 block text-3xl font-extrabold sm:text-5xl">
-                      Data Teknis{' '}
+                      Spesifikasi{' '}
                       <span className="font-black text-[#1E3A8A]">Unit</span>
                     </span>
                   </h2>
@@ -557,15 +557,15 @@ export function PublicVehicleDetailPage() {
             <RevealOnScroll>
               <section className="overflow-hidden rounded-xl border border-slate-900/15 border-t-[3px] border-t-[#1E3A8A] bg-white p-5 shadow-sm transition-all duration-200 hover:shadow-md sm:p-6">
                 <div className="font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-[#EA580C] tabular-nums">
-                  02 / RINGKASAN INSPEKSI
+                  02 / KONDISI FISIK &amp; SURAT
                 </div>
                 <h2 className="mt-1.5 text-[#0F172A]">
                   <span className="block font-sans text-base font-normal tracking-normal text-slate-600 sm:text-xl">
-                    Evaluasi fisik &amp; kelengkapan dokumen kendaraan —
+                    Catatan mesin, sasis, &amp; kelengkapan pajak/KIR —
                   </span>
                   <span className="font-editorial mt-1 block text-3xl font-extrabold sm:text-5xl">
-                    Kesiapan{' '}
-                    <span className="font-black text-[#EA580C]">Operasional</span>
+                    Kondisi{' '}
+                    <span className="font-black text-[#EA580C]">Unit</span>
                   </span>
                 </h2>
                 {vehicle.description?.trim() ? (
@@ -574,10 +574,10 @@ export function PublicVehicleDetailPage() {
                   </p>
                 ) : (
                   <p className="mt-4 border-t border-slate-900/10 pt-4 font-sans text-sm font-normal leading-relaxed text-slate-500">
-                    Unit {vehicle.name} siap menjalani inspeksi fisik menyeluruh di
-                    showroom {settings.companyName}. Hubungi konsultan armada kami
-                    untuk memverifikasi riwayat pemakaian, keabsahan BPKB/STNK, masa
-                    berlaku uji KIR, serta negosiasi harga pengadaan.
+                    Unit {vehicle.name} posisi ready di garasi {settings.companyName}.
+                    Silakan chat marketing kami buat tanya detail kondisi mesin,
+                    sasis, pajak &amp; buku KIR, atau langsung janjian cek fisik
+                    di lokasi.
                   </p>
                 )}
               </section>
@@ -618,23 +618,22 @@ export function PublicVehicleDetailPage() {
 
                   <div className="mt-5 rounded-xl border border-slate-900/10 border-l-4 border-l-[#EA580C] bg-[#F8FAFC] p-4">
                     <div className="font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-[#1E3A8A]">
-                      Harga Katalog Terbuka
+                      Harga Buka Showroom
                     </div>
                     <div className="mt-1 font-mono text-2xl font-semibold tabular-nums tracking-tight text-[#0F172A] sm:text-3xl">
                       {formatRupiah(vehicle.catalogPrice)}
                     </div>
                     <p className="mt-1 text-[11px] text-slate-600">
-                      Negosiasi harga pengadaan, jadwal inspeksi mekanik, dan
-                      verifikasi dokumen ditangani langsung oleh konsultan resmi{' '}
-                      {settings.companyName}.
+                      Masih bisa nego langsung sambil cek kondisi mesin &amp;
+                      surat bersama marketing resmi {settings.companyName}.
                     </p>
                   </div>
 
                   {vehicle.status === 'BOOKING' && (
                     <div className="mt-4 rounded-xl border border-amber-300 border-l-4 border-l-amber-600 bg-amber-50 px-4 py-3 text-xs leading-relaxed text-amber-950">
-                      Unit ini sedang dalam pengikatan tanda jadi (<strong>BOOKING</strong>).
-                      Hubungi konsultan kami untuk memantau status ketersediaan atau
-                      mendapatkan rekomendasi armada setara yang siap jalan.
+                      Unit ini berstatus <strong>BOOKING</strong> (sudah masuk
+                      tanda jadi). Chat marketing kami buat info lanjutannya atau
+                      dicarikan stok truk sejenis yang siap jalan.
                     </div>
                   )}
 
@@ -654,7 +653,7 @@ export function PublicVehicleDetailPage() {
                       className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[#15803D] px-5 py-3.5 text-xs font-bold uppercase tracking-wider text-white transition-colors hover:bg-[#166534]"
                     >
                       <MessageCircle className="h-4 w-4" />
-                      <span>Konsultasi Pengadaan via WhatsApp</span>
+                      <span>Tanya &amp; Nego via WhatsApp</span>
                     </button>
 
                     <Link
@@ -725,7 +724,7 @@ export function PublicVehicleDetailPage() {
             className="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-[#15803D] px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-white hover:bg-[#166534]"
           >
             <MessageCircle className="h-4 w-4" />
-            <span>Konsultasi Unit</span>
+            <span>Tanya Unit</span>
           </button>
         </div>
       </div>

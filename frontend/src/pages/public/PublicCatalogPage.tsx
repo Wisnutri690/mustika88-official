@@ -264,13 +264,13 @@ export function PublicCatalogPage() {
       <BlueprintBackdrop
         variant="cargo"
         position="right"
-        tag="MUSTIKA 88 // KATALOG INVENTORI"
-        watermarkText="COMMERCIAL FLEET"
+        tag="MUSTIKA 88 // KATALOG STOK"
+        watermarkText="HEAVY DUTY TRUCKS"
       />
       <BlueprintBackdrop
         variant="heavy"
         position="left"
-        tag="MUSTIKA 88 // UNIT TERSEDIA"
+        tag="MUSTIKA 88 // UNIT READY"
         watermarkText="MUSTIKA 88"
       />
 
@@ -279,23 +279,23 @@ export function PublicCatalogPage() {
           <div className="grid grid-cols-1 gap-5 border-b border-slate-900/15 pb-6 lg:grid-cols-12 lg:items-end">
             <div className="min-w-0 lg:col-span-7">
               <div className="font-mono text-xs font-medium uppercase tracking-[0.18em] text-[#EA580C] tabular-nums">
-                01 / INVENTORI KENDARAAN KOMERSIAL
+                01 / DAFTAR STOK GARASI
               </div>
               <h1 className="mt-2 text-[#0F172A]">
                 <span className="block font-sans text-base font-normal tracking-normal text-slate-600 sm:text-xl">
-                  Ketersediaan aktual armada angkutan &amp; kendaraan komersial —
+                  Stok truk &amp; mobil angkutan yang ready di garasi —
                 </span>
                 <span className="mt-1 block font-display text-3xl font-extrabold leading-[0.98] tracking-[-0.03em] sm:text-5xl">
                   Katalog{' '}
-                  <span className="font-black text-[#1E3A8A]">Armada</span>
+                  <span className="font-black text-[#1E3A8A]">Unit</span>
                 </span>
               </h1>
             </div>
 
             <div className="flex flex-col items-start gap-3.5 lg:col-span-5 lg:items-end lg:text-right">
               <p className="max-w-md font-sans text-sm font-normal leading-relaxed text-slate-600">
-                Saring armada angkutan berdasarkan tipe karoseri, tahun produksi,
-                kondisi fisik, serta rentang anggaran pengadaan bisnis Anda.
+                Filter stok berdasarkan jenis bak/karoseri, tahun, kondisi baru
+                atau bekas, dan urutkan harga sesuai bujet Anda.
               </p>
               <button
                 type="button"
@@ -303,7 +303,7 @@ export function PublicCatalogPage() {
                 className="inline-flex shrink-0 items-center justify-center gap-2 rounded-lg bg-[#15803D] px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-white shadow-sm transition-colors hover:bg-[#166534]"
               >
                 <MessageCircle className="h-4 w-4" />
-                <span>Konsultasi Spesifikasi Armada</span>
+                <span>Bantu Carikan Unit</span>
               </button>
             </div>
           </div>
@@ -330,8 +330,8 @@ export function PublicCatalogPage() {
                   type="search"
                   value={searchInput}
                   onChange={(event) => setSearchInput(event.target.value)}
-                  placeholder="Cari merek truk, seri sasis, tipe karoseri, atau tahun..."
-                  aria-label="Cari kendaraan komersial"
+                  placeholder="Cari merek truk, Canter, Dutro, Dump, Box, atau tahun..."
+                  aria-label="Cari unit truk"
                   className="w-full rounded-lg border border-slate-900/15 bg-[#F8FAFC] py-2.5 pl-10 pr-4 text-sm text-[#0F172A] placeholder:text-slate-400 focus:border-[#1E3A8A] focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#1E3A8A]"
                 />
               </form>
@@ -563,20 +563,20 @@ export function PublicCatalogPage() {
         <div className="mt-5">
           {loading ? (
             <LoadingState
-              message="Memuat inventori kendaraan komersial..."
+              message="Memuat daftar stok unit..."
               variant="card"
             />
           ) : errorMessage ? (
             <ErrorAlert
-              title="Gagal Memuat Katalog Armada"
+              title="Gagal Memuat Katalog"
               message={errorMessage}
               onRetry={() => void fetchCatalog()}
             />
           ) : items.length === 0 ? (
             <RevealOnScroll>
               <EmptyState
-                title="Tidak Ada Armada dengan Kriteria Tersebut"
-                description="Sesuaikan kata kunci pencarian atau atur ulang filter kategori, kondisi, maupun status ketersediaan."
+                title="Unit yang Dicari Belum Ketemu"
+                description="Coba ganti kata kunci pencarian atau reset filter. Kalau sedang cari spek truk tertentu, chat marketing kami siapa tahu baru masuk garasi."
                 action={
                   activeFilterCount > 0 ? (
                     <button
@@ -596,7 +596,7 @@ export function PublicCatalogPage() {
                       className="inline-flex items-center gap-1.5 rounded-lg bg-[#15803D] px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-white hover:bg-[#166534]"
                     >
                       <MessageCircle className="h-3.5 w-3.5" />
-                      <span>Konsultasi Pengadaan Khusus</span>
+                      <span>Tanyakan Stok Lain</span>
                     </button>
                   )
                 }

@@ -62,7 +62,7 @@ async function seedWebsiteSetting(): Promise<void> {
       id: 1,
       companyName: 'Mustika 88',
       companyDescription:
-        'Pusat pengadaan kendaraan komersial dan armada angkutan siap operasional untuk sektor logistik, distribusi antarkota, konstruksi, serta ekspedisi korporasi.',
+        'Showroom jual beli truk dan mobil angkutan siap jalan. Menyediakan unit bak, box, dump truck, engkel, hingga tronton dengan kondisi mesin kering, sasis utuh, dan surat-surat lengkap.',
       companyLogoUrl: null,
       officialWhatsappNumber: '6280000000000',
       showroomAddress: 'Alamat showroom belum dikonfigurasi. Silakan perbarui melalui Pengaturan Website di panel Admin.',
@@ -80,9 +80,9 @@ async function seedWebsiteSetting(): Promise<void> {
       contactPhone: null,
       contactEmail: null,
       websiteConfig: {
-        heroTitle: 'Mustika 88 Pusat Kendaraan Komersial & Armada Angkutan',
+        heroTitle: 'Mustika 88 Showroom Truk & Mobil Angkutan',
         heroSubtitle:
-          'Pengadaan truk dan armada angkutan dengan verifikasi menyeluruh pada struktur sasis, sistem penggerak, karoseri, serta keabsahan dokumen resmi untuk menunjang ketepatan operasional logistik Anda.',
+          'Stok truk siap kerja—mulai dari Engkel, Canter, Dump Truck, Box, sampai Tronton. Sasis lempeng, mesin kering nggak ngobos, surat & KIR jelas. Bebas bawa mekanik sendiri buat cek unit dan tes jalan di lokasi.',
       },
     },
   });

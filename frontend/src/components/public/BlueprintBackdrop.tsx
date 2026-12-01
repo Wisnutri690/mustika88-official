@@ -43,7 +43,7 @@ export function HeroTruckBackdrop() {
       <div className="absolute right-8 top-0 h-full w-2 -skew-x-12 bg-[#EA580C]/15 sm:right-24 sm:w-3" />
 
       <div className="font-editorial absolute bottom-3 left-4 text-3xl font-bold uppercase text-[#1E3A8A]/[0.045] sm:left-8 sm:text-5xl lg:text-6xl">
-        COMMERCIAL FLEET
+        HEAVY DUTY TRUCKS
       </div>
     </div>
   );
@@ -52,7 +52,7 @@ export function HeroTruckBackdrop() {
 export function BlueprintBackdrop({
   variant = 'cargo',
   position = 'right',
-  tag = 'MUSTIKA 88 // FLEET SHOWROOM',
+  tag = 'MUSTIKA 88 // SHOWROOM TRUK',
   watermarkText = 'MUSTIKA 88',
   density = 'standard',
 }: BlueprintBackdropProps) {
