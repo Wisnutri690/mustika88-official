@@ -18,7 +18,14 @@ const DEFAULT_HERO_TITLE =
   'Mustika 88 Showroom Truk & Mobil Angkutan';
 
 const DEFAULT_HERO_SUBTITLE =
-  'Stok truk siap kerja—mulai dari Engkel, Canter, Dump Truck, Box, sampai Tronton. Sasis lempeng, mesin kering nggak ngobos, surat & KIR jelas. Bebas bawa mekanik sendiri buat cek unit dan tes jalan di lokasi.';
+  'Stok truk siap kerja—mulai dari Engkel, Canter, Dump Truck, Box, sampai Tronton. Chasis lurus, mesin kering nggak ngobos, surat & KIR jelas. Bebas bawa mekanik sendiri buat cek unit dan tes jalan di lokasi.';
+
+function replaceLegacySasisLempeng(val: string): string {
+  return val
+    .replace(/Sasis Lempeng/g, 'Chasis Lurus')
+    .replace(/Sasis lempeng/g, 'Chasis lurus')
+    .replace(/sasis lempeng/g, 'chasis lurus');
+}
 
 function isLegacyDefaultText(val: string, kind: 'desc' | 'title' | 'subtitle'): boolean {
   const lower = val.trim().toLowerCase();
@@ -69,17 +76,21 @@ function normalizeShowroomSettings(
 
   return {
     ...incoming,
-    companyDescription: isLegacyDefaultText(rawDesc, 'desc')
-      ? DEFAULT_COMPANY_DESCRIPTION
-      : incoming.companyDescription,
+    companyDescription: replaceLegacySasisLempeng(
+      isLegacyDefaultText(rawDesc, 'desc')
+        ? DEFAULT_COMPANY_DESCRIPTION
+        : incoming.companyDescription
+    ),
     websiteConfig: {
       ...rawConfig,
       heroTitle: isLegacyDefaultText(rawHeroTitle, 'title')
         ? DEFAULT_HERO_TITLE
         : rawHeroTitle,
-      heroSubtitle: isLegacyDefaultText(rawHeroSubtitle, 'subtitle')
-        ? DEFAULT_HERO_SUBTITLE
-        : rawHeroSubtitle,
+      heroSubtitle: replaceLegacySasisLempeng(
+        isLegacyDefaultText(rawHeroSubtitle, 'subtitle')
+          ? DEFAULT_HERO_SUBTITLE
+          : rawHeroSubtitle
+      ),
     },
   };
 }

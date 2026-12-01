@@ -82,7 +82,7 @@ async function seedWebsiteSetting(): Promise<void> {
       websiteConfig: {
         heroTitle: 'Mustika 88 Showroom Truk & Mobil Angkutan',
         heroSubtitle:
-          'Stok truk siap kerja—mulai dari Engkel, Canter, Dump Truck, Box, sampai Tronton. Sasis lempeng, mesin kering nggak ngobos, surat & KIR jelas. Bebas bawa mekanik sendiri buat cek unit dan tes jalan di lokasi.',
+          'Stok truk siap kerja—mulai dari Engkel, Canter, Dump Truck, Box, sampai Tronton. Chasis lurus, mesin kering nggak ngobos, surat & KIR jelas. Bebas bawa mekanik sendiri buat cek unit dan tes jalan di lokasi.',
       },
     },
   });

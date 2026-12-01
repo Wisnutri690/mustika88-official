@@ -58,7 +58,7 @@ const OPERATING_DAY_ENTRIES: Array<{ key: string; label: string }> = [
 const SHOWROOM_STANDARDS = [
   {
     code: '01',
-    title: 'Mesin Kering & Sasis Lempeng',
+    title: 'Mesin Kering & Chasis Lurus',
     description:
       'Tiap unit dicek kompresi mesin (nggak ngobos), persneling halus, gardan aman, dan sasis utuh bebas sambungan atau keropos.',
   },
@@ -472,7 +472,7 @@ export function HomePage() {
 
               <div className="flex flex-col items-start gap-4 lg:col-span-5 lg:items-end lg:text-right">
                 <p className="max-w-md font-sans text-sm font-normal leading-relaxed text-slate-600">
-                  Mesin sehat, sasis lempeng, kaki-kaki aman, dan surat lengkap.
+                  Mesin sehat, chasis lurus, kaki-kaki aman, dan surat lengkap.
                   Pilih unitnya lalu tanya detailnya langsung ke marketing kami.
                 </p>
                 <Link

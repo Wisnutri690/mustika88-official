@@ -93,7 +93,12 @@ export function WebsiteSettingsPage() {
     const config = settings.websiteConfig ?? {};
     setHeroTitle(typeof config.heroTitle === 'string' ? config.heroTitle : '');
     setHeroSubtitle(
-      typeof config.heroSubtitle === 'string' ? config.heroSubtitle : '',
+      typeof config.heroSubtitle === 'string'
+        ? config.heroSubtitle
+            .replace(/Sasis Lempeng/g, 'Chasis Lurus')
+            .replace(/Sasis lempeng/g, 'Chasis lurus')
+            .replace(/sasis lempeng/g, 'chasis lurus')
+        : '',
     );
     const existingSocial = config.socialLinks ?? {};
     setSocialLinks({
@@ -572,7 +577,7 @@ export function WebsiteSettingsPage() {
                 rows={2}
                 value={heroSubtitle}
                 onChange={(e) => setHeroSubtitle(e.target.value)}
-                placeholder="Stok truk siap kerja—Engkel, Canter, Dump Truck, Box, sampai Tronton. Sasis lempeng, mesin kering, surat & KIR jelas."
+                placeholder="Stok truk siap kerja—Engkel, Canter, Dump Truck, Box, sampai Tronton. Chasis lurus, mesin kering, surat & KIR jelas."
                 className="w-full rounded-sm border border-slate-300 bg-white px-3 py-2 text-xs text-[#0F172A] outline-none focus:border-[#1E3A8A]"
               />
             </div>
