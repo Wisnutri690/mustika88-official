@@ -305,7 +305,7 @@ export function VehicleLightboxModal({
         tabIndex={-1}
         aria-label="Tutup galeri"
         onClick={onClose}
-        className="fixed inset-0 cursor-default border-0 bg-[#0F172A]/80 p-0"
+        className="fixed inset-0 cursor-default border-0 bg-[#0A0A0A]/85 p-0"
       />
 
       <div
@@ -313,14 +313,14 @@ export function VehicleLightboxModal({
         role="dialog"
         aria-modal="true"
         aria-label={`Galeri foto ${vehicleName}`}
-        className="relative z-10 inline-flex h-auto max-h-[90vh] w-auto min-w-[260px] max-w-[95vw] flex-col overflow-hidden rounded-xl border border-white/15 bg-[#0F172A] text-white shadow-2xl"
+        className="relative z-10 inline-flex h-auto max-h-[90vh] w-auto min-w-[260px] max-w-[95vw] flex-col overflow-hidden rounded-none border border-[#3F3F46] bg-[#0A0A0A] text-white"
       >
-        <div className="flex h-12 w-0 min-w-full shrink-0 items-center justify-between gap-2 border-b border-white/10 bg-[#0F172A] px-2.5 sm:px-4">
+        <div className="flex h-12 w-0 min-w-full shrink-0 items-center justify-between gap-2 border-b border-[#262626] bg-[#0A0A0A] px-2.5 sm:px-4">
           <div className="flex min-w-0 items-center gap-2.5">
-            <span className="shrink-0 rounded-sm bg-white/10 px-2 py-0.5 font-mono text-xs font-bold tabular-nums text-white">
+            <span className="shrink-0 rounded-none border border-[#3F3F46] bg-[#141414] px-2 py-0.5 font-mono text-xs font-bold tabular-nums text-white">
               {safeIndex + 1} / {photos.length}
             </span>
-            <span className="hidden truncate text-xs font-semibold text-slate-200 md:inline">
+            <span className="hidden truncate font-mono text-xs font-semibold uppercase tracking-wider text-[#D4D4D8] md:inline">
               {vehicleName}
             </span>
           </div>
@@ -331,12 +331,12 @@ export function VehicleLightboxModal({
               onClick={() => updateZoom(zoom - ZOOM_STEP)}
               disabled={zoom <= MIN_ZOOM}
               aria-label="Perkecil"
-              className="inline-flex h-7 w-7 items-center justify-center rounded-sm border border-white/15 bg-white/10 text-white transition-colors duration-150 hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EA580C] disabled:opacity-40 motion-reduce:transition-none sm:h-8 sm:w-8"
+              className="inline-flex h-7 w-7 items-center justify-center rounded-none border border-[#3F3F46] bg-[#141414] text-white transition-colors duration-150 hover:bg-[#1E3A8A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EA580C] disabled:opacity-40 motion-reduce:transition-none sm:h-8 sm:w-8"
             >
               <ZoomOut className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
             </button>
 
-            <span className="min-w-[42px] text-center font-mono text-[11px] font-semibold tabular-nums text-slate-200 sm:min-w-[46px] sm:text-xs">
+            <span className="min-w-[42px] text-center font-mono text-[11px] font-semibold tabular-nums text-[#D4D4D8] sm:min-w-[46px] sm:text-xs">
               {Math.round(zoom * 100)}%
             </span>
 
@@ -345,7 +345,7 @@ export function VehicleLightboxModal({
               onClick={() => updateZoom(zoom + ZOOM_STEP)}
               disabled={zoom >= MAX_ZOOM}
               aria-label="Perbesar"
-              className="inline-flex h-7 w-7 items-center justify-center rounded-sm border border-white/15 bg-white/10 text-white transition-colors duration-150 hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EA580C] disabled:opacity-40 motion-reduce:transition-none sm:h-8 sm:w-8"
+              className="inline-flex h-7 w-7 items-center justify-center rounded-none border border-[#3F3F46] bg-[#141414] text-white transition-colors duration-150 hover:bg-[#1E3A8A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EA580C] disabled:opacity-40 motion-reduce:transition-none sm:h-8 sm:w-8"
             >
               <ZoomIn className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
             </button>
@@ -355,7 +355,7 @@ export function VehicleLightboxModal({
               onClick={resetZoom}
               disabled={zoom === 1 && offset.x === 0 && offset.y === 0}
               aria-label="Reset zoom"
-              className="inline-flex h-7 items-center gap-1 rounded-sm border border-white/15 bg-white/10 px-2 text-xs font-semibold text-white transition-colors duration-150 hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EA580C] disabled:opacity-40 motion-reduce:transition-none sm:h-8 sm:px-2.5"
+              className="inline-flex h-7 items-center gap-1 rounded-none border border-[#3F3F46] bg-[#141414] px-2 font-mono text-xs font-semibold text-white transition-colors duration-150 hover:bg-[#1E3A8A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EA580C] disabled:opacity-40 motion-reduce:transition-none sm:h-8 sm:px-2.5"
             >
               <RotateCcw className="h-3.5 w-3.5" />
               <span className="hidden sm:inline">100%</span>
@@ -366,7 +366,7 @@ export function VehicleLightboxModal({
               type="button"
               onClick={onClose}
               aria-label="Tutup galeri"
-              className="ml-1 inline-flex h-7 w-7 items-center justify-center rounded-sm bg-[#EA580C] text-white transition-colors duration-150 hover:bg-[#C2410C] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white motion-reduce:transition-none sm:ml-1.5 sm:h-8 sm:w-8"
+              className="ml-1 inline-flex h-7 w-7 items-center justify-center rounded-none bg-[#EA580C] text-white transition-colors duration-150 hover:bg-[#C2410C] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white motion-reduce:transition-none sm:ml-1.5 sm:h-8 sm:w-8"
             >
               <X className="h-4 w-4" />
             </button>
@@ -381,7 +381,7 @@ export function VehicleLightboxModal({
           onPointerUp={handlePointerUp}
           onPointerCancel={releaseGesture}
           onDoubleClick={() => updateZoom(zoom > 1 ? 1 : 2)}
-          className={`relative flex items-center justify-center overflow-hidden bg-[#0F172A] touch-none ${
+          className={`relative flex items-center justify-center overflow-hidden bg-[#0A0A0A] touch-none ${
             zoom > 1
               ? isDragging
                 ? 'cursor-grabbing'
@@ -411,7 +411,7 @@ export function VehicleLightboxModal({
               maxHeight: stageMaxHeight,
               transform: `translate3d(${offset.x}px, ${offset.y}px, 0) scale(${zoom})`,
             }}
-            className={`animate-gallery-photo block h-auto w-auto max-w-[95vw] object-contain ${
+            className={`animate-gallery-photo block h-auto w-auto max-w-[95vw] rounded-none object-contain ${
               isDragging
                 ? 'transition-none'
                 : 'transition-transform duration-150 ease-out motion-reduce:transition-none'
@@ -427,7 +427,7 @@ export function VehicleLightboxModal({
                   handlePrev();
                 }}
                 aria-label="Foto sebelumnya"
-                className="absolute left-2 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-lg border border-white/20 bg-[#0F172A]/85 text-white shadow-md transition-colors duration-150 hover:bg-[#1E3A8A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EA580C] motion-reduce:transition-none sm:left-3 sm:h-10 sm:w-10"
+                className="absolute left-2 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-none border border-[#3F3F46] bg-[#0A0A0A]/90 text-white transition-colors duration-150 hover:bg-[#1E3A8A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EA580C] motion-reduce:transition-none sm:left-3 sm:h-10 sm:w-10"
               >
                 <ChevronLeft className="h-5 w-5" />
               </button>
@@ -439,7 +439,7 @@ export function VehicleLightboxModal({
                   handleNext();
                 }}
                 aria-label="Foto berikutnya"
-                className="absolute right-2 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-lg border border-white/20 bg-[#0F172A]/85 text-white shadow-md transition-colors duration-150 hover:bg-[#1E3A8A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EA580C] motion-reduce:transition-none sm:right-3 sm:h-10 sm:w-10"
+                className="absolute right-2 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-none border border-[#3F3F46] bg-[#0A0A0A]/90 text-white transition-colors duration-150 hover:bg-[#1E3A8A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EA580C] motion-reduce:transition-none sm:right-3 sm:h-10 sm:w-10"
               >
                 <ChevronRight className="h-5 w-5" />
               </button>
@@ -448,7 +448,7 @@ export function VehicleLightboxModal({
         </div>
 
         {photos.length > 1 && (
-          <div className="flex h-[68px] w-0 min-w-full shrink-0 items-center border-t border-white/10 bg-[#0F172A] px-3">
+          <div className="flex h-[68px] w-0 min-w-full shrink-0 items-center border-t border-[#262626] bg-[#0A0A0A] px-3">
             <div className="w-full overflow-x-auto scrollbar-none">
               <div className="mx-auto flex w-max items-center gap-2 py-1">
                 {photos.map((photo, idx) => {
@@ -461,10 +461,10 @@ export function VehicleLightboxModal({
                       onClick={() => onIndexChange(idx)}
                       aria-label={`Pilih foto ${idx + 1}`}
                       aria-pressed={isActive}
-                      className={`aspect-[4/3] h-11 w-auto shrink-0 overflow-hidden rounded-md border-2 bg-slate-800 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EA580C] motion-reduce:transition-none sm:h-12 ${
+                      className={`aspect-[4/3] h-11 w-auto shrink-0 overflow-hidden rounded-none border-2 bg-[#141414] transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EA580C] motion-reduce:transition-none sm:h-12 ${
                         isActive
-                          ? 'border-[#EA580C] opacity-100 ring-1 ring-[#EA580C]'
-                          : 'border-white/20 opacity-65 hover:border-white/70 hover:opacity-100'
+                          ? 'border-[#EA580C] opacity-100'
+                          : 'border-[#3F3F46] opacity-65 hover:border-white hover:opacity-100'
                       }`}
                     >
                       <img
@@ -474,7 +474,7 @@ export function VehicleLightboxModal({
                         onLoad={(event) =>
                           handleImageDimensionLoad(photo.id, event.currentTarget)
                         }
-                        className="h-full w-full object-cover"
+                        className="h-full w-full rounded-none object-cover"
                       />
                     </button>
                   );
