@@ -74,8 +74,38 @@ export function PublicVehicleDetailPage() {
   const [selectedImageIndex, setSelectedImageIndex] = useState(0);
   const [selectedVideoIndex, setSelectedVideoIndex] = useState(0);
   const [lightboxOpen, setLightboxOpen] = useState(false);
+  const [photoDimensions, setPhotoDimensions] = useState<
+    Record<string, { width: number; height: number }>
+  >({});
+  const [failedPhotoIds, setFailedPhotoIds] = useState<Record<string, boolean>>(
+    {},
+  );
 
   const requestIdRef = useRef(0);
+
+  const handlePhotoDimensionLoad = useCallback(
+    (photoId: string, imgElement: HTMLImageElement) => {
+      const { naturalWidth, naturalHeight } = imgElement;
+      if (!naturalWidth || !naturalHeight) {
+        return;
+      }
+      setPhotoDimensions((prev) => {
+        const existing = prev[photoId];
+        if (
+          existing &&
+          existing.width === naturalWidth &&
+          existing.height === naturalHeight
+        ) {
+          return prev;
+        }
+        return {
+          ...prev,
+          [photoId]: { width: naturalWidth, height: naturalHeight },
+        };
+      });
+    },
+    [],
+  );
 
   const fetchVehicle = useCallback(async () => {
     if (!idOrSlug.trim()) {
@@ -98,6 +128,8 @@ export function PublicVehicleDetailPage() {
       setSelectedImageIndex(0);
       setSelectedVideoIndex(0);
       setActiveMediaTab('photos');
+      setPhotoDimensions({});
+      setFailedPhotoIds({});
     } catch (error) {
       if (requestId !== requestIdRef.current) {
         return;
@@ -174,6 +206,12 @@ export function PublicVehicleDetailPage() {
   }, [vehicle]);
 
   const activePhoto = photoItems[selectedImageIndex] ?? photoItems[0] ?? null;
+  const activePhotoDim = activePhoto
+    ? photoDimensions[activePhoto.id]
+    : undefined;
+  const activePhotoFailed = activePhoto
+    ? Boolean(failedPhotoIds[activePhoto.id])
+    : false;
   const activeVideo = videoItems[selectedVideoIndex] ?? videoItems[0] ?? null;
   const activeVideoEmbedUrl = activeVideo
     ? extractSafeVideoEmbedUrl(activeVideo.url)
@@ -353,46 +391,56 @@ export function PublicVehicleDetailPage() {
 
               {activeMediaTab === 'photos' ? (
                 <div className="p-4 sm:p-5">
-                  <div
-                    role={activePhoto ? 'button' : undefined}
-                    tabIndex={activePhoto ? 0 : undefined}
-                    onClick={() => {
-                      if (activePhoto) {
-                        setLightboxOpen(true);
+                  {activePhoto && !activePhotoFailed ? (
+                    <button
+                      type="button"
+                      onClick={() => setLightboxOpen(true)}
+                      aria-label={`Perbesar foto ${vehicle.name}`}
+                      style={
+                        activePhotoDim
+                          ? {
+                              width: `min(100%, calc(75vh * ${activePhotoDim.width} / ${activePhotoDim.height}))`,
+                            }
+                          : undefined
                       }
-                    }}
-                    onKeyDown={(event) => {
-                      if (activePhoto && (event.key === 'Enter' || event.key === ' ')) {
-                        event.preventDefault();
-                        setLightboxOpen(true);
-                      }
-                    }}
-                    aria-label={activePhoto ? `Perbesar foto ${vehicle.name}` : undefined}
-                    className={`group relative h-[300px] overflow-hidden rounded-lg border border-slate-900/10 bg-slate-900 sm:h-[400px] lg:h-[440px] ${
-                      activePhoto ? 'cursor-zoom-in' : ''
-                    }`}
-                  >
-                    {activePhoto ? (
-                      <>
-                        <img
-                          src={activePhoto.url}
-                          alt={vehicle.name}
-                          className="h-full w-full object-contain"
-                        />
-                        <div className="pointer-events-none absolute bottom-3 right-3 inline-flex items-center gap-1.5 rounded-full bg-black/70 px-3 py-1.5 font-mono text-[11px] font-semibold text-white opacity-85 backdrop-blur-sm transition-opacity group-hover:opacity-100">
-                          <ZoomIn className="h-3.5 w-3.5" />
-                          <span>Klik untuk perbesar</span>
-                        </div>
-                      </>
-                    ) : (
-                      <div className="flex h-full w-full flex-col items-center justify-center gap-2 text-slate-400">
-                        <CarFront className="h-12 w-12" />
-                        <span className="font-mono text-xs uppercase text-slate-400">
-                          Foto unit belum tersedia
-                        </span>
-                      </div>
-                    )}
-                  </div>
+                      className="group relative mx-auto block h-auto w-full cursor-zoom-in overflow-hidden rounded-lg border border-slate-900/10 bg-[#F8FAFC] p-0 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1E3A8A] focus-visible:ring-offset-2"
+                    >
+                      <img
+                        key={activePhoto.id}
+                        ref={(node) => {
+                          if (node && node.complete && node.naturalWidth > 0) {
+                            handlePhotoDimensionLoad(activePhoto.id, node);
+                          }
+                        }}
+                        src={activePhoto.url}
+                        alt={`${vehicle.name} - foto ${selectedImageIndex + 1}`}
+                        onLoad={(event) =>
+                          handlePhotoDimensionLoad(
+                            activePhoto.id,
+                            event.currentTarget,
+                          )
+                        }
+                        onError={() =>
+                          setFailedPhotoIds((prev) => ({
+                            ...prev,
+                            [activePhoto.id]: true,
+                          }))
+                        }
+                        className="animate-gallery-photo mx-auto block h-auto max-h-[75vh] w-full object-contain"
+                      />
+                      <span className="pointer-events-none absolute bottom-3 right-3 inline-flex items-center gap-1.5 rounded-md border border-white/15 bg-[#0F172A]/85 px-2.5 py-1.5 font-mono text-[11px] font-semibold text-white opacity-90 shadow-sm transition-opacity duration-150 group-hover:opacity-100 motion-reduce:transition-none">
+                        <ZoomIn className="h-3.5 w-3.5" />
+                        <span>Klik untuk perbesar</span>
+                      </span>
+                    </button>
+                  ) : (
+                    <div className="flex min-h-[240px] w-full flex-col items-center justify-center gap-2 rounded-lg border border-dashed border-slate-300 bg-[#F8FAFC] p-6 text-slate-600">
+                      <CarFront className="h-12 w-12 text-slate-400" />
+                      <span className="font-mono text-xs uppercase text-slate-600">
+                        Foto unit belum tersedia
+                      </span>
+                    </div>
+                  )}
 
                   {photoItems.length > 1 && (
                     <div className="mt-3 grid grid-cols-4 gap-2 sm:grid-cols-6">
@@ -404,15 +452,22 @@ export function PublicVehicleDetailPage() {
                             type="button"
                             onClick={() => setSelectedImageIndex(index)}
                             aria-label={`Lihat foto ${index + 1}`}
-                            className={`aspect-[4/3] overflow-hidden rounded-lg border-2 transition-all ${
+                            aria-pressed={selected}
+                            className={`aspect-[4/3] overflow-hidden rounded-lg border-2 bg-[#F1F5F9] transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1E3A8A] focus-visible:ring-offset-1 motion-reduce:transition-none ${
                               selected
-                                ? 'border-[#EA580C]'
-                                : 'border-slate-900/10 opacity-75 hover:border-[#1E3A8A] hover:opacity-100'
+                                ? 'border-[#EA580C] ring-1 ring-[#EA580C]/40'
+                                : 'border-slate-900/10 opacity-80 hover:border-[#1E3A8A] hover:opacity-100'
                             }`}
                           >
                             <img
                               src={photo.url}
                               alt={`${vehicle.name} foto ${index + 1}`}
+                              onLoad={(event) =>
+                                handlePhotoDimensionLoad(
+                                  photo.id,
+                                  event.currentTarget,
+                                )
+                              }
                               className="h-full w-full object-cover"
                             />
                           </button>
@@ -573,7 +628,7 @@ export function PublicVehicleDetailPage() {
                     {vehicle.description}
                   </p>
                 ) : (
-                  <p className="mt-4 border-t border-slate-900/10 pt-4 font-sans text-sm font-normal leading-relaxed text-slate-500">
+                  <p className="mt-4 border-t border-slate-900/10 pt-4 font-sans text-sm font-normal leading-relaxed text-slate-600">
                     Unit {vehicle.name} posisi ready di garasi {settings.companyName}.
                     Silakan chat marketing kami buat tanya detail kondisi mesin,
                     sasis, pajak &amp; buku KIR, atau langsung janjian cek fisik
@@ -733,6 +788,7 @@ export function PublicVehicleDetailPage() {
         photos={photoItems}
         currentIndex={selectedImageIndex}
         vehicleName={vehicle.name}
+        photoDimensions={photoDimensions}
         onClose={() => setLightboxOpen(false)}
         onIndexChange={setSelectedImageIndex}
       />

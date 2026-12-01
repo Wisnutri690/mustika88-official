@@ -76,3 +76,22 @@
 .scrollbar-none::-webkit-scrollbar {
   display: none;
 }
+
+@keyframes gallery-photo-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.animate-gallery-photo {
+  animation: gallery-photo-fade 180ms ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-gallery-photo {
+    animation: none;
+  }
+}
