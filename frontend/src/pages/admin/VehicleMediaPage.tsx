@@ -482,23 +482,23 @@ export function VehicleMediaPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <h1 className="font-display text-3xl font-extrabold uppercase tracking-tight text-[#0F172A]">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <h1 className="font-display text-2xl font-extrabold uppercase tracking-tight text-[#0F172A] sm:text-3xl">
           Foto &amp; Video Unit
         </h1>
 
         <Link
           to="/admin/vehicles"
-          className="inline-flex items-center gap-2 rounded-sm border border-[#1E3A8A] bg-white px-4 py-2 text-xs font-bold uppercase tracking-wider text-[#1E3A8A] hover:bg-[#1E3A8A] hover:text-white"
+          className="inline-flex items-center justify-center gap-2 self-start rounded-sm border border-[#1E3A8A] bg-white px-4 py-2 text-xs font-bold uppercase tracking-wider text-[#1E3A8A] hover:bg-[#1E3A8A] hover:text-white sm:self-auto"
         >
           <ArrowLeft className="h-4 w-4" />
           Daftar Unit
         </Link>
       </div>
 
-      <div className="grid grid-cols-12 items-start gap-6">
-        <div className="col-span-4 rounded-md border border-[#E2E8F0] bg-white">
-          <div className="border-b border-[#E2E8F0] p-4 space-y-2.5">
+      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
+        <div className="min-w-0 rounded-md border border-[#E2E8F0] bg-white lg:col-span-4">
+          <div className="space-y-2.5 border-b border-[#E2E8F0] p-4">
             <div className="font-display text-base font-bold uppercase text-[#1E3A8A]">
               Pilih Unit
             </div>
@@ -521,7 +521,7 @@ export function VehicleMediaPage() {
                 onChange={(e) =>
                   setStatusFilter(e.target.value as VehicleStatus | '')
                 }
-                className="flex-1 rounded-sm border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-[#0F172A] outline-none focus:border-[#1E3A8A]"
+                className="min-w-0 flex-1 rounded-sm border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-[#0F172A] outline-none focus:border-[#1E3A8A]"
               >
                 <option value="">Semua Status</option>
                 <option value="AVAILABLE">AVAILABLE</option>
@@ -530,7 +530,7 @@ export function VehicleMediaPage() {
                 <option value="SOLD">SOLD</option>
               </select>
 
-              <label className="flex cursor-pointer items-center gap-1.5 text-xs font-medium text-[#334155]">
+              <label className="flex shrink-0 cursor-pointer items-center gap-1.5 text-xs font-medium text-[#334155]">
                 <input
                   type="checkbox"
                   checked={includeArchived}
@@ -542,7 +542,7 @@ export function VehicleMediaPage() {
             </div>
           </div>
 
-          <div className="max-h-[680px] divide-y divide-[#E2E8F0] overflow-y-auto">
+          <div className="max-h-[300px] divide-y divide-[#E2E8F0] overflow-y-auto lg:max-h-[680px]">
             {listLoading && (
               <div className="p-4">
                 <LoadingState variant="inline" message="Memuat daftar unit..." />
@@ -613,11 +613,11 @@ export function VehicleMediaPage() {
           </div>
         </div>
 
-        <div className="col-span-8 space-y-6">
+        <div className="min-w-0 space-y-6 lg:col-span-8">
           {!selectedVehicleId && (
             <EmptyState
               icon={<ImageIcon className="h-6 w-6" />}
-              title="Pilih unit dari daftar sebelah kiri"
+              title="Pilih unit dari daftar unit terlebih dahulu"
             />
           )}
 
@@ -635,10 +635,10 @@ export function VehicleMediaPage() {
 
           {selectedVehicle && !detailLoading && (
             <>
-              <div className="flex items-center justify-between rounded-md border border-[#E2E8F0] bg-white px-6 py-4">
-                <div>
-                  <div className="flex items-center gap-2.5">
-                    <h2 className="font-display text-xl font-bold uppercase text-[#0F172A]">
+              <div className="flex flex-col gap-2 rounded-md border border-[#E2E8F0] bg-white px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+                <div className="min-w-0">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <h2 className="font-display text-lg font-bold uppercase text-[#0F172A] sm:text-xl">
                       {selectedVehicle.name}
                     </h2>
                     <StatusBadge status={selectedVehicle.status} size="md" sharp />
@@ -651,7 +651,7 @@ export function VehicleMediaPage() {
               </div>
 
               {actionSuccess && (
-                <div className="flex items-center justify-between rounded-sm border border-emerald-300 border-l-4 border-l-[#15803D] bg-emerald-50 px-4 py-3 text-xs font-medium text-emerald-950">
+                <div className="flex flex-wrap items-center justify-between gap-2 rounded-sm border border-emerald-300 border-l-4 border-l-[#15803D] bg-emerald-50 px-4 py-3 text-xs font-medium text-emerald-950">
                   <div className="flex items-center gap-2">
                     <CheckCircle2 className="h-4 w-4 shrink-0 text-[#15803D]" />
                     <span>{actionSuccess}</span>
@@ -677,8 +677,8 @@ export function VehicleMediaPage() {
                 />
               )}
 
-              <div className="rounded-md border border-[#E2E8F0] bg-white p-6">
-                <div className="flex items-center justify-between">
+              <div className="rounded-md border border-[#E2E8F0] bg-white p-4 sm:p-6">
+                <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                   <div>
                     <h3 className="font-display text-lg font-bold uppercase text-[#1E3A8A]">
                       Unggah Foto Unit
@@ -689,7 +689,7 @@ export function VehicleMediaPage() {
                   </div>
 
                   <label
-                    className={`inline-flex cursor-pointer items-center gap-2 rounded-sm border px-4 py-2 text-xs font-bold uppercase tracking-wider ${
+                    className={`inline-flex cursor-pointer items-center justify-center gap-2 self-start rounded-sm border px-4 py-2 text-xs font-bold uppercase tracking-wider sm:self-auto ${
                       isArchived || uploading
                         ? 'cursor-not-allowed border-slate-200 bg-slate-100 text-slate-400'
                         : 'border-[#1E3A8A] bg-white text-[#1E3A8A] hover:bg-[#1E3A8A] hover:text-white'
@@ -711,7 +711,7 @@ export function VehicleMediaPage() {
 
                 {pendingUploads.length > 0 && (
                   <div className="mt-4 space-y-4 rounded-sm border border-[#E2E8F0] bg-[#F8FAFC] p-4">
-                    <div className="grid grid-cols-5 gap-3">
+                    <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-5">
                       {pendingUploads.map((item) => (
                         <div
                           key={item.id}
@@ -734,7 +734,7 @@ export function VehicleMediaPage() {
                       ))}
                     </div>
 
-                    <div className="flex items-center justify-end gap-2">
+                    <div className="flex flex-wrap items-center justify-end gap-2">
                       <button
                         type="button"
                         onClick={clearPendingUploads}
@@ -764,7 +764,7 @@ export function VehicleMediaPage() {
               </div>
 
               {hasOrderChanges && (
-                <div className="flex items-center justify-between rounded-sm border border-orange-300 border-l-4 border-l-[#EA580C] bg-orange-50 px-5 py-3.5">
+                <div className="flex flex-col gap-3 rounded-sm border border-orange-300 border-l-4 border-l-[#EA580C] bg-orange-50 px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between sm:px-5">
                   <div className="text-xs font-semibold text-[#0F172A]">
                     Urutan foto/video diubah. Simpan perubahan urutan?
                   </div>
@@ -794,7 +794,7 @@ export function VehicleMediaPage() {
                 </div>
               )}
 
-              <div className="rounded-md border border-[#E2E8F0] bg-white p-6">
+              <div className="rounded-md border border-[#E2E8F0] bg-white p-4 sm:p-6">
                 <h3 className="font-display text-lg font-bold uppercase text-[#1E3A8A]">
                   Galeri Foto ({orderedImages.length})
                 </h3>
@@ -807,7 +807,7 @@ export function VehicleMediaPage() {
                     />
                   </div>
                 ) : (
-                  <div className="mt-4 grid grid-cols-3 gap-4">
+                  <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
                     {orderedImages.map((img, index) => {
                       const isSettingPrimary = settingPrimaryId === img.id;
                       return (
@@ -906,7 +906,7 @@ export function VehicleMediaPage() {
                 )}
               </div>
 
-              <div className="rounded-md border border-[#E2E8F0] bg-white p-6">
+              <div className="rounded-md border border-[#E2E8F0] bg-white p-4 sm:p-6">
                 <h3 className="font-display text-lg font-bold uppercase text-[#1E3A8A]">
                   Video Unit ({orderedVideos.length})
                 </h3>
@@ -945,10 +945,10 @@ export function VehicleMediaPage() {
                       return (
                         <div
                           key={vid.id}
-                          className="flex items-center justify-between gap-3 px-4 py-3"
+                          className="flex flex-col gap-2.5 px-4 py-3 sm:flex-row sm:items-center sm:justify-between"
                         >
                           <div className="flex min-w-0 flex-1 items-center gap-3">
-                            <span className="rounded-sm bg-[#F8FAFC] px-2 py-0.5 font-mono text-[11px] font-bold text-[#1E3A8A]">
+                            <span className="shrink-0 rounded-sm bg-[#F8FAFC] px-2 py-0.5 font-mono text-[11px] font-bold text-[#1E3A8A]">
                               V#{idx + 1}
                             </span>
 
@@ -957,7 +957,7 @@ export function VehicleMediaPage() {
                                 type="url"
                                 value={editingVideoUrl}
                                 onChange={(e) => setEditingVideoUrl(e.target.value)}
-                                className="flex-1 rounded-sm border border-[#1E3A8A] bg-white px-3 py-1.5 text-xs text-[#0F172A] outline-none"
+                                className="min-w-0 flex-1 rounded-sm border border-[#1E3A8A] bg-white px-3 py-1.5 text-xs text-[#0F172A] outline-none"
                               />
                             ) : (
                               <a
@@ -972,7 +972,7 @@ export function VehicleMediaPage() {
                             )}
                           </div>
 
-                          <div className="flex shrink-0 items-center gap-1.5">
+                          <div className="flex shrink-0 items-center justify-end gap-1.5">
                             {isEditing ? (
                               <>
                                 <button

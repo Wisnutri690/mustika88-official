@@ -240,7 +240,7 @@ export function MarketingManagementPage() {
       key: 'phone',
       header: 'Nomor WA',
       render: (row) => (
-        <span className="font-mono text-xs font-semibold tabular-nums text-[#0F172A]">
+        <span className="whitespace-nowrap font-mono text-xs font-semibold tabular-nums text-[#0F172A]">
           {row.phone || '-'}
         </span>
       ),
@@ -251,7 +251,7 @@ export function MarketingManagementPage() {
       render: (row) => {
         const isUpdating = statusUpdatingId === row.id;
         return (
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 whitespace-nowrap">
             <StatusBadge status={row.status} sharp />
             {!row.isActive && (
               <StatusBadge status="OFFLINE" label="Nonaktif" sharp />
@@ -281,7 +281,7 @@ export function MarketingManagementPage() {
       header: 'Aksi',
       align: 'right',
       render: (row) => (
-        <div className="flex items-center justify-end gap-2">
+        <div className="flex items-center justify-end gap-2 whitespace-nowrap">
           <button
             type="button"
             onClick={() =>
@@ -336,12 +336,12 @@ export function MarketingManagementPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <h1 className="font-display text-3xl font-extrabold uppercase tracking-tight text-[#0F172A]">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <h1 className="font-display text-2xl font-extrabold uppercase tracking-tight text-[#0F172A] sm:text-3xl">
           Tim Marketing
         </h1>
 
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
           <button
             type="button"
             onClick={() => void fetchMarketings()}

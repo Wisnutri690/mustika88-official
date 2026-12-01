@@ -163,8 +163,8 @@ export function MarketingFormModal({
           />
         )}
 
-        <div className="grid grid-cols-12 gap-4">
-          <div className="col-span-8">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-12">
+          <div className="md:col-span-8">
             <label
               htmlFor="marketing-name"
               className="mb-1.5 block text-xs font-semibold text-[#334155]"
@@ -184,7 +184,7 @@ export function MarketingFormModal({
             />
           </div>
 
-          <div className="col-span-4">
+          <div className="md:col-span-4">
             <label
               htmlFor="marketing-sort-order"
               className="mb-1.5 block text-xs font-semibold text-[#334155]"
@@ -204,8 +204,8 @@ export function MarketingFormModal({
           </div>
         </div>
 
-        <div className="grid grid-cols-12 gap-4">
-          <div className="col-span-6">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+          <div>
             <label
               htmlFor="marketing-phone"
               className="mb-1.5 block text-xs font-semibold text-[#334155]"
@@ -223,7 +223,7 @@ export function MarketingFormModal({
             />
           </div>
 
-          <div className="col-span-6">
+          <div>
             <label
               htmlFor="marketing-status"
               className="mb-1.5 block text-xs font-semibold text-[#334155]"

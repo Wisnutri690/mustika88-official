@@ -65,9 +65,9 @@ export function DataTable<T>({
   }
 
   return (
-    <div className="overflow-hidden rounded-md border border-[#E2E8F0] bg-white">
-      <div className="overflow-x-auto">
-        <table className="w-full border-collapse text-left">
+    <div className="w-full overflow-hidden rounded-md border border-[#E2E8F0] bg-white">
+      <div className="w-full overflow-x-auto">
+        <table className="w-full min-w-max border-collapse text-left">
           <thead>
             <tr className="border-b border-[#E2E8F0] bg-[#F8FAFC]">
               {columns.map((col) => (

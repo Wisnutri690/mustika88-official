@@ -279,8 +279,8 @@ export function VehicleFormModal({
           />
         )}
 
-        <div className="grid grid-cols-12 gap-4">
-          <div className="col-span-8">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-12">
+          <div className="md:col-span-2 lg:col-span-8">
             <label
               htmlFor="vehicle-name"
               className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-700"
@@ -300,7 +300,7 @@ export function VehicleFormModal({
             />
           </div>
 
-          <div className="col-span-4">
+          <div className="lg:col-span-4">
             <label
               htmlFor="vehicle-year"
               className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-700"
@@ -319,7 +319,7 @@ export function VehicleFormModal({
             />
           </div>
 
-          <div className="col-span-4">
+          <div className="lg:col-span-4">
             <label
               htmlFor="vehicle-brand"
               className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-700"
@@ -338,7 +338,7 @@ export function VehicleFormModal({
             />
           </div>
 
-          <div className="col-span-4">
+          <div className="lg:col-span-4">
             <label
               htmlFor="vehicle-model"
               className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-700"
@@ -357,7 +357,7 @@ export function VehicleFormModal({
             />
           </div>
 
-          <div className="col-span-4">
+          <div className="lg:col-span-4">
             <label
               htmlFor="vehicle-category"
               className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-700"
@@ -376,7 +376,7 @@ export function VehicleFormModal({
             />
           </div>
 
-          <div className="col-span-4">
+          <div className="lg:col-span-4">
             <label
               htmlFor="vehicle-condition"
               className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-700"
@@ -394,7 +394,7 @@ export function VehicleFormModal({
             </select>
           </div>
 
-          <div className="col-span-4">
+          <div className="lg:col-span-4">
             <RupiahInput
               id="vehicle-catalog-price"
               label="Catalog Price (Harga Website)"
@@ -407,7 +407,7 @@ export function VehicleFormModal({
           </div>
 
           {mode === 'create' ? (
-            <div className="col-span-4">
+            <div className="lg:col-span-4">
               <label
                 htmlFor="vehicle-status"
                 className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-700"
@@ -428,7 +428,7 @@ export function VehicleFormModal({
               </select>
             </div>
           ) : (
-            <div className="col-span-4">
+            <div className="lg:col-span-4">
               <div className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-700">
                 Status Saat Ini
               </div>
@@ -455,8 +455,8 @@ export function VehicleFormModal({
           </label>
         </div>
 
-        <div className="grid grid-cols-12 gap-4">
-          <div className="col-span-3">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-12">
+          <div className="lg:col-span-3">
             <label
               htmlFor="vehicle-transmission"
               className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-700"
@@ -474,7 +474,7 @@ export function VehicleFormModal({
             />
           </div>
 
-          <div className="col-span-3">
+          <div className="lg:col-span-3">
             <label
               htmlFor="vehicle-fuel"
               className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-700"
@@ -492,7 +492,7 @@ export function VehicleFormModal({
             />
           </div>
 
-          <div className="col-span-3">
+          <div className="lg:col-span-3">
             <label
               htmlFor="vehicle-mileage"
               className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-700"
@@ -510,7 +510,7 @@ export function VehicleFormModal({
             />
           </div>
 
-          <div className="col-span-3">
+          <div className="lg:col-span-3">
             <label
               htmlFor="vehicle-color"
               className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-700"
@@ -528,7 +528,7 @@ export function VehicleFormModal({
             />
           </div>
 
-          <div className="col-span-4">
+          <div className="md:col-span-2 lg:col-span-4">
             <label
               htmlFor="vehicle-engine"
               className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-700"
@@ -546,7 +546,7 @@ export function VehicleFormModal({
             />
           </div>
 
-          <div className="col-span-8">
+          <div className="md:col-span-2 lg:col-span-8">
             <label
               htmlFor="vehicle-description"
               className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-700"
@@ -566,7 +566,7 @@ export function VehicleFormModal({
         </div>
 
         <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-4">
-          <div className="flex items-center justify-between">
+          <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <div className="text-xs font-bold uppercase tracking-wide text-slate-700">
                 Spesifikasi Tambahan (Opsional)
@@ -578,7 +578,7 @@ export function VehicleFormModal({
             <button
               type="button"
               onClick={handleAddSpecRow}
-              className="inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100"
+              className="inline-flex items-center gap-1 self-start rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100 sm:self-auto"
             >
               <Plus className="h-3.5 w-3.5" />
               Tambah Atribut
@@ -588,7 +588,10 @@ export function VehicleFormModal({
           {specEntries.length > 0 && (
             <div className="mt-3 space-y-2">
               {specEntries.map((entry, idx) => (
-                <div key={idx} className="flex items-center gap-2">
+                <div
+                  key={idx}
+                  className="flex flex-col gap-2 sm:flex-row sm:items-center"
+                >
                   <input
                     type="text"
                     value={entry.key}
@@ -596,25 +599,27 @@ export function VehicleFormModal({
                       handleChangeSpecRow(idx, 'key', e.target.value)
                     }
                     placeholder="Nama atribut (mis. Pajak Berlaku)"
-                    className="w-5/12 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs text-slate-900 outline-none focus:border-amber-600"
+                    className="w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs text-slate-900 outline-none focus:border-amber-600 sm:w-5/12"
                   />
-                  <input
-                    type="text"
-                    value={entry.value}
-                    onChange={(e) =>
-                      handleChangeSpecRow(idx, 'value', e.target.value)
-                    }
-                    placeholder="Nilai (mis. Agustus 2027)"
-                    className="flex-1 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs text-slate-900 outline-none focus:border-amber-600"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => handleRemoveSpecRow(idx)}
-                    aria-label="Hapus atribut"
-                    className="rounded-lg p-1.5 text-slate-400 hover:bg-rose-50 hover:text-rose-600"
-                  >
-                    <Trash2 className="h-4 w-4" />
-                  </button>
+                  <div className="flex flex-1 items-center gap-2">
+                    <input
+                      type="text"
+                      value={entry.value}
+                      onChange={(e) =>
+                        handleChangeSpecRow(idx, 'value', e.target.value)
+                      }
+                      placeholder="Nilai (mis. Agustus 2027)"
+                      className="min-w-0 flex-1 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs text-slate-900 outline-none focus:border-amber-600"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => handleRemoveSpecRow(idx)}
+                      aria-label="Hapus atribut"
+                      className="shrink-0 rounded-lg p-1.5 text-slate-400 hover:bg-rose-50 hover:text-rose-600"
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </button>
+                  </div>
                 </div>
               ))}
             </div>

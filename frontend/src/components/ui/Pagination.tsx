@@ -34,14 +34,14 @@ export function Pagination({
   const pageNumbers = buildPageNumbers(page, totalPages);
 
   return (
-    <div className="flex items-center justify-between rounded-md border border-[#E2E8F0] bg-white px-4 py-3 font-mono text-xs tabular-nums text-slate-600">
-      <div>
+    <div className="flex flex-col gap-3 rounded-md border border-[#E2E8F0] bg-white px-4 py-3 font-mono text-xs tabular-nums text-slate-600 sm:flex-row sm:items-center sm:justify-between">
+      <div className="text-center sm:text-left">
         Menampilkan <span className="font-bold text-[#0F172A]">{startItem}</span>–
         <span className="font-bold text-[#0F172A]">{endItem}</span> dari{' '}
         <span className="font-bold text-[#0F172A]">{total}</span> {itemLabel}
       </div>
 
-      <div className="flex items-center gap-1.5">
+      <div className="flex flex-wrap items-center justify-center gap-1.5">
         <button
           type="button"
           onClick={() => onPageChange(page - 1)}
@@ -49,7 +49,7 @@ export function Pagination({
           className="inline-flex items-center gap-1 rounded-sm border border-slate-300 bg-white px-2.5 py-1.5 font-sans font-semibold text-[#334155] hover:border-[#1E3A8A] hover:text-[#1E3A8A] disabled:cursor-not-allowed disabled:opacity-45"
         >
           <ChevronLeft className="h-3.5 w-3.5" />
-          Sebelumnya
+          <span className="hidden sm:inline">Sebelumnya</span>
         </button>
 
         {pageNumbers.map((num) => (
@@ -73,7 +73,7 @@ export function Pagination({
           disabled={page >= totalPages}
           className="inline-flex items-center gap-1 rounded-sm border border-slate-300 bg-white px-2.5 py-1.5 font-sans font-semibold text-[#334155] hover:border-[#1E3A8A] hover:text-[#1E3A8A] disabled:cursor-not-allowed disabled:opacity-45"
         >
-          Berikutnya
+          <span className="hidden sm:inline">Berikutnya</span>
           <ChevronRight className="h-3.5 w-3.5" />
         </button>
       </div>

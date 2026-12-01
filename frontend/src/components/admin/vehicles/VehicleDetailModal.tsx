@@ -134,7 +134,7 @@ export function VehicleDetailModal({
 
       {!loading && detail && (
         <div className="space-y-6">
-          <div className="flex items-center justify-between rounded-md border border-[#E2E8F0] border-l-4 border-l-[#EA580C] bg-[#F8FAFC] px-5 py-4">
+          <div className="flex flex-col gap-3 rounded-md border border-[#E2E8F0] border-l-4 border-l-[#EA580C] bg-[#F8FAFC] px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-5">
             <div className="flex flex-wrap items-center gap-2">
               <StatusBadge status={detail.status} size="md" sharp />
               <StatusBadge status={detail.condition} size="md" sharp />
@@ -149,7 +149,7 @@ export function VehicleDetailModal({
               </span>
             </div>
 
-            <div className="text-right">
+            <div className="sm:text-right">
               <div className="font-mono text-[10px] font-semibold uppercase tracking-wider text-slate-500">
                 Harga Katalog
               </div>
@@ -159,8 +159,8 @@ export function VehicleDetailModal({
             </div>
           </div>
 
-          <dl className="grid grid-cols-3 divide-x divide-y divide-[#E2E8F0] rounded-md border border-[#E2E8F0] bg-white text-sm">
-            <div className="p-4">
+          <dl className="grid grid-cols-1 gap-px overflow-hidden rounded-md border border-[#E2E8F0] bg-[#E2E8F0] text-sm sm:grid-cols-2 md:grid-cols-3">
+            <div className="bg-white p-4">
               <dt className="font-mono text-[10px] uppercase tracking-wider text-slate-500">
                 Merek &amp; Model
               </dt>
@@ -168,7 +168,7 @@ export function VehicleDetailModal({
                 {detail.brand} {detail.model}
               </dd>
             </div>
-            <div className="p-4">
+            <div className="bg-white p-4">
               <dt className="font-mono text-[10px] uppercase tracking-wider text-slate-500">
                 Tahun
               </dt>
@@ -176,7 +176,7 @@ export function VehicleDetailModal({
                 {detail.year}
               </dd>
             </div>
-            <div className="p-4">
+            <div className="bg-white p-4">
               <dt className="font-mono text-[10px] uppercase tracking-wider text-slate-500">
                 Transaksi Penjualan
               </dt>
@@ -184,7 +184,7 @@ export function VehicleDetailModal({
                 {detail.salesCount} transaksi
               </dd>
             </div>
-            <div className="p-4">
+            <div className="bg-white p-4">
               <dt className="font-mono text-[10px] uppercase tracking-wider text-slate-500">
                 Transmisi
               </dt>
@@ -192,7 +192,7 @@ export function VehicleDetailModal({
                 {detail.transmission || '-'}
               </dd>
             </div>
-            <div className="p-4">
+            <div className="bg-white p-4">
               <dt className="font-mono text-[10px] uppercase tracking-wider text-slate-500">
                 Bahan Bakar
               </dt>
@@ -200,7 +200,7 @@ export function VehicleDetailModal({
                 {detail.fuelType || '-'}
               </dd>
             </div>
-            <div className="p-4">
+            <div className="bg-white p-4">
               <dt className="font-mono text-[10px] uppercase tracking-wider text-slate-500">
                 Kilometer
               </dt>
@@ -210,7 +210,7 @@ export function VehicleDetailModal({
                   : '-'}
               </dd>
             </div>
-            <div className="p-4">
+            <div className="bg-white p-4">
               <dt className="font-mono text-[10px] uppercase tracking-wider text-slate-500">
                 Warna
               </dt>
@@ -218,7 +218,7 @@ export function VehicleDetailModal({
                 {detail.color || '-'}
               </dd>
             </div>
-            <div className="p-4">
+            <div className="bg-white p-4">
               <dt className="font-mono text-[10px] uppercase tracking-wider text-slate-500">
                 Kapasitas Mesin
               </dt>
@@ -226,7 +226,7 @@ export function VehicleDetailModal({
                 {detail.engineCapacity || '-'}
               </dd>
             </div>
-            <div className="p-4">
+            <div className="bg-white p-4 sm:col-span-2 md:col-span-1">
               <dt className="font-mono text-[10px] uppercase tracking-wider text-slate-500">
                 Diperbarui
               </dt>
@@ -256,7 +256,7 @@ export function VehicleDetailModal({
                 {specEntries.map(([k, v]) => (
                   <div
                     key={k}
-                    className="flex items-center justify-between px-3 py-2 text-xs odd:bg-[#F8FAFC]"
+                    className="flex flex-col gap-1 px-3 py-2 text-xs odd:bg-[#F8FAFC] sm:flex-row sm:items-center sm:justify-between"
                   >
                     <span className="font-medium text-slate-600">{k}</span>
                     <span className="font-mono font-semibold text-[#0F172A]">
@@ -281,7 +281,7 @@ export function VehicleDetailModal({
             ) : (
               <div className="mt-3 space-y-4">
                 {images.length > 0 && (
-                  <div className="grid grid-cols-4 gap-3">
+                  <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
                     {images.map((img) => (
                       <div
                         key={img.id}

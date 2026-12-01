@@ -234,12 +234,12 @@ export function WebsiteSettingsPage() {
 
   return (
     <form onSubmit={(e) => void handleSubmit(e)} className="space-y-6">
-      <div className="flex items-center justify-between">
-        <h1 className="font-display text-3xl font-extrabold uppercase tracking-tight text-[#0F172A]">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <h1 className="font-display text-2xl font-extrabold uppercase tracking-tight text-[#0F172A] sm:text-3xl">
           Pengaturan Website
         </h1>
 
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
           <button
             type="button"
             onClick={() => void fetchSettings()}
@@ -288,15 +288,15 @@ export function WebsiteSettingsPage() {
         />
       )}
 
-      <div className="grid grid-cols-12 items-start gap-6">
-        <div className="col-span-7 space-y-6">
-          <section className="rounded-md border border-[#E2E8F0] bg-white p-6 space-y-4">
+      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
+        <div className="min-w-0 space-y-6 lg:col-span-7">
+          <section className="space-y-4 rounded-md border border-[#E2E8F0] bg-white p-4 sm:p-6">
             <h2 className="border-b border-[#E2E8F0] pb-3 font-display text-lg font-bold uppercase tracking-tight text-[#1E3A8A]">
               Info Showroom
             </h2>
 
-            <div className="grid grid-cols-12 gap-4">
-              <div className="col-span-6">
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+              <div>
                 <label
                   htmlFor="setting-company-name"
                   className="mb-1.5 block text-xs font-semibold text-[#334155]"
@@ -315,7 +315,7 @@ export function WebsiteSettingsPage() {
                 />
               </div>
 
-              <div className="col-span-6">
+              <div>
                 <label
                   htmlFor="setting-logo-url"
                   className="mb-1.5 block text-xs font-semibold text-[#334155]"
@@ -337,7 +337,7 @@ export function WebsiteSettingsPage() {
                     value={companyLogoUrl}
                     onChange={(e) => setCompanyLogoUrl(e.target.value)}
                     placeholder="https://..."
-                    className="flex-1 rounded-sm border border-slate-300 bg-white px-3 py-2 text-sm text-[#0F172A] outline-none focus:border-[#1E3A8A]"
+                    className="min-w-0 flex-1 rounded-sm border border-slate-300 bg-white px-3 py-2 text-sm text-[#0F172A] outline-none focus:border-[#1E3A8A]"
                   />
                 </div>
               </div>
@@ -381,7 +381,7 @@ export function WebsiteSettingsPage() {
               />
             </div>
 
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
               <div>
                 <label
                   htmlFor="setting-maps-url"
@@ -397,7 +397,7 @@ export function WebsiteSettingsPage() {
                     value={googleMapsUrl}
                     onChange={(e) => setGoogleMapsUrl(e.target.value)}
                     placeholder="https://maps.google.com/..."
-                    className="flex-1 rounded-sm border border-slate-300 bg-white px-3 py-2 text-xs text-[#0F172A] outline-none focus:border-[#1E3A8A]"
+                    className="min-w-0 flex-1 rounded-sm border border-slate-300 bg-white px-3 py-2 text-xs text-[#0F172A] outline-none focus:border-[#1E3A8A]"
                   />
                   {googleMapsUrl.trim().startsWith('http') && (
                     <a
@@ -433,7 +433,7 @@ export function WebsiteSettingsPage() {
             </div>
           </section>
 
-          <section className="rounded-md border border-[#E2E8F0] bg-white p-6 space-y-4">
+          <section className="space-y-4 rounded-md border border-[#E2E8F0] bg-white p-4 sm:p-6">
             <h2 className="border-b border-[#E2E8F0] pb-3 font-display text-lg font-bold uppercase tracking-tight text-[#1E3A8A]">
               Kontak &amp; WA Resmi
             </h2>
@@ -462,7 +462,7 @@ export function WebsiteSettingsPage() {
               </p>
             </div>
 
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
               <div>
                 <label
                   htmlFor="setting-contact-phone"
@@ -502,8 +502,8 @@ export function WebsiteSettingsPage() {
           </section>
         </div>
 
-        <div className="col-span-5 space-y-6">
-          <section className="rounded-md border border-[#E2E8F0] bg-white p-6">
+        <div className="min-w-0 space-y-6 lg:col-span-5">
+          <section className="rounded-md border border-[#E2E8F0] bg-white p-4 sm:p-6">
             <h2 className="border-b border-[#E2E8F0] pb-3 font-display text-lg font-bold uppercase tracking-tight text-[#1E3A8A]">
               Jam Operasional
             </h2>
@@ -512,11 +512,11 @@ export function WebsiteSettingsPage() {
               {DAY_FIELDS.map((day) => (
                 <div
                   key={day.key}
-                  className="grid grid-cols-12 items-center gap-3 py-2.5"
+                  className="grid grid-cols-1 gap-1.5 py-2.5 sm:grid-cols-12 sm:items-center sm:gap-3"
                 >
                   <label
                     htmlFor={`hours-${String(day.key)}`}
-                    className="col-span-4 text-xs font-semibold text-[#334155]"
+                    className="text-xs font-semibold text-[#334155] sm:col-span-4"
                   >
                     {day.label}
                   </label>
@@ -531,14 +531,14 @@ export function WebsiteSettingsPage() {
                       }))
                     }
                     placeholder="08:30 - 17:00"
-                    className="col-span-8 rounded-sm border border-slate-300 bg-white px-3 py-1.5 font-mono text-xs tabular-nums text-[#0F172A] outline-none focus:border-[#1E3A8A]"
+                    className="rounded-sm border border-slate-300 bg-white px-3 py-1.5 font-mono text-xs tabular-nums text-[#0F172A] outline-none focus:border-[#1E3A8A] sm:col-span-8"
                   />
                 </div>
               ))}
             </div>
           </section>
 
-          <section className="rounded-md border border-[#E2E8F0] bg-white p-6 space-y-4">
+          <section className="space-y-4 rounded-md border border-[#E2E8F0] bg-white p-4 sm:p-6">
             <h2 className="border-b border-[#E2E8F0] pb-3 font-display text-lg font-bold uppercase tracking-tight text-[#1E3A8A]">
               Beranda &amp; Media Sosial
             </h2>
@@ -577,7 +577,7 @@ export function WebsiteSettingsPage() {
               />
             </div>
 
-            <div className="grid grid-cols-2 gap-3 border-t border-[#E2E8F0] pt-4">
+            <div className="grid grid-cols-1 gap-3 border-t border-[#E2E8F0] pt-4 md:grid-cols-2">
               <div>
                 <label
                   htmlFor="social-instagram"
@@ -668,6 +668,21 @@ export function WebsiteSettingsPage() {
             </div>
           </section>
         </div>
+      </div>
+
+      <div className="flex justify-end border-t border-[#E2E8F0] pt-4 lg:hidden">
+        <button
+          type="submit"
+          disabled={saving}
+          className="inline-flex w-full items-center justify-center gap-2 rounded-sm bg-[#EA580C] px-5 py-2.5 text-xs font-bold uppercase tracking-wider text-white hover:bg-[#C2410C] disabled:opacity-60 sm:w-auto"
+        >
+          {saving ? (
+            <Loader2 className="h-4 w-4 animate-spin" />
+          ) : (
+            <Save className="h-4 w-4" />
+          )}
+          {saving ? 'Menyimpan...' : 'Simpan Pengaturan'}
+        </button>
       </div>
     </form>
   );

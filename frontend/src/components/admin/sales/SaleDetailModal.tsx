@@ -69,7 +69,7 @@ export function SaleDetailModal({ saleId, onClose }: SaleDetailModalProps) {
 
       {!loading && sale && (
         <div className="space-y-5">
-          <div className="grid grid-cols-3 divide-x divide-[#E2E8F0] rounded-md border border-[#E2E8F0] bg-[#F8FAFC]">
+          <div className="grid grid-cols-1 divide-y divide-[#E2E8F0] rounded-md border border-[#E2E8F0] bg-[#F8FAFC] sm:grid-cols-3 sm:divide-x sm:divide-y-0">
             <div className="p-4">
               <div className="font-mono text-[10px] font-semibold uppercase tracking-wider text-slate-500">
                 Harga Katalog
@@ -99,29 +99,29 @@ export function SaleDetailModal({ saleId, onClose }: SaleDetailModalProps) {
           </div>
 
           <dl className="divide-y divide-[#E2E8F0] rounded-sm border border-[#E2E8F0] text-xs">
-            <div className="flex justify-between px-4 py-3 odd:bg-[#F8FAFC]">
+            <div className="flex flex-col gap-1 px-4 py-3 odd:bg-[#F8FAFC] sm:flex-row sm:items-center sm:justify-between">
               <dt className="font-semibold text-slate-500">Unit</dt>
               <dd className="font-bold text-[#0F172A]">
                 {sale.vehicleNameSnapshot} ({sale.vehicleYearSnapshot})
               </dd>
             </div>
-            <div className="flex justify-between px-4 py-3 odd:bg-[#F8FAFC]">
+            <div className="flex flex-col gap-1 px-4 py-3 odd:bg-[#F8FAFC] sm:flex-row sm:items-center sm:justify-between">
               <dt className="font-semibold text-slate-500">Marketing</dt>
               <dd className="font-semibold text-[#0F172A]">
                 {sale.marketingNameSnapshot}
               </dd>
             </div>
-            <div className="flex justify-between px-4 py-3 odd:bg-[#F8FAFC]">
+            <div className="flex flex-col gap-1 px-4 py-3 odd:bg-[#F8FAFC] sm:flex-row sm:items-center sm:justify-between">
               <dt className="font-semibold text-slate-500">Pembeli</dt>
               <dd className="text-[#334155]">{sale.buyerName || '-'}</dd>
             </div>
-            <div className="flex justify-between px-4 py-3 odd:bg-[#F8FAFC]">
+            <div className="flex flex-col gap-1 px-4 py-3 odd:bg-[#F8FAFC] sm:flex-row sm:items-center sm:justify-between">
               <dt className="font-semibold text-slate-500">Metode Pembayaran</dt>
               <dd className="text-[#334155]">{sale.paymentMethod || '-'}</dd>
             </div>
-            <div className="flex items-center justify-between px-4 py-3 odd:bg-[#F8FAFC]">
+            <div className="flex flex-col gap-1.5 px-4 py-3 odd:bg-[#F8FAFC] sm:flex-row sm:items-center sm:justify-between">
               <dt className="font-semibold text-slate-500">Status &amp; Waktu</dt>
-              <dd className="flex items-center gap-2 font-mono tabular-nums text-[#334155]">
+              <dd className="flex flex-wrap items-center gap-2 font-mono tabular-nums text-[#334155]">
                 <StatusBadge status={sale.status} sharp />
                 <span>{formatDateTimeWib(sale.createdAt)}</span>
               </dd>

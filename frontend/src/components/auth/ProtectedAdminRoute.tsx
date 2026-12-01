@@ -8,12 +8,12 @@ export function ProtectedAdminRoute() {
 
   if (isBootstrapping) {
     return (
-      <div className="flex min-h-screen min-w-[1240px] items-center justify-center bg-slate-100">
-        <div className="flex items-center gap-3 rounded-xl border border-slate-200 bg-white px-6 py-4 shadow-sm">
-          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-slate-900 text-amber-400">
+      <div className="flex min-h-screen w-full items-center justify-center bg-slate-100 p-4">
+        <div className="flex max-w-md items-center gap-3 rounded-xl border border-slate-200 bg-white px-5 py-4 shadow-sm">
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-slate-900 text-amber-400">
             <ShieldCheck className="h-5 w-5 animate-pulse" />
           </div>
-          <div>
+          <div className="min-w-0">
             <div className="text-sm font-semibold text-slate-900">
               Memverifikasi Sesi Admin...
             </div>

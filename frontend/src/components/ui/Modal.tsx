@@ -56,18 +56,18 @@ export function Modal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#0F172A]/60 p-6"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#0F172A]/60 p-2.5 sm:p-6"
       role="dialog"
       aria-modal="true"
       onClick={closeOnBackdrop ? onClose : undefined}
     >
       <div
-        className={`flex max-h-[90vh] w-full flex-col overflow-hidden rounded-lg border border-slate-300 border-t-4 border-t-[#1E3A8A] bg-white shadow-xl ${MAX_WIDTH_MAP[maxWidth]}`}
+        className={`flex max-h-[90vh] w-[95vw] flex-col overflow-y-auto rounded-lg border border-slate-300 border-t-4 border-t-[#1E3A8A] bg-white shadow-xl sm:w-full ${MAX_WIDTH_MAP[maxWidth]}`}
         onClick={(event) => event.stopPropagation()}
       >
-        <div className="flex items-start justify-between border-b border-[#E2E8F0] bg-[#F8FAFC] px-6 py-4">
-          <div>
-            <h2 className="font-display text-xl font-bold uppercase tracking-tight text-[#0F172A]">
+        <div className="flex shrink-0 items-start justify-between gap-3 border-b border-[#E2E8F0] bg-[#F8FAFC] px-4 py-3.5 sm:px-6 sm:py-4">
+          <div className="min-w-0">
+            <h2 className="font-display text-lg font-bold uppercase tracking-tight text-[#0F172A] sm:text-xl">
               {title}
             </h2>
             {subtitle && (
@@ -78,16 +78,18 @@ export function Modal({
             type="button"
             onClick={onClose}
             aria-label="Tutup modal"
-            className="rounded-sm border border-slate-200 bg-white p-1.5 text-slate-500 hover:border-slate-300 hover:text-[#0F172A]"
+            className="shrink-0 rounded-sm border border-slate-200 bg-white p-1.5 text-slate-500 hover:border-slate-300 hover:text-[#0F172A]"
           >
             <X className="h-4 w-4" />
           </button>
         </div>
 
-        <div className="flex-1 overflow-y-auto px-6 py-5">{children}</div>
+        <div className="min-h-0 flex-1 overflow-y-auto px-4 py-4 sm:px-6 sm:py-5">
+          {children}
+        </div>
 
         {footer && (
-          <div className="flex items-center justify-end gap-3 border-t border-[#E2E8F0] bg-[#F8FAFC] px-6 py-4">
+          <div className="flex shrink-0 flex-wrap items-center justify-end gap-2 border-t border-[#E2E8F0] bg-[#F8FAFC] px-4 py-3.5 sm:gap-3 sm:px-6 sm:py-4">
             {footer}
           </div>
         )}

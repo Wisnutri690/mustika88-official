@@ -185,7 +185,7 @@ export function NotificationsLogPage() {
       key: 'leadCode',
       header: 'Kode Ref',
       render: (row) => (
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 whitespace-nowrap">
           {!row.isRead && (
             <span
               className="h-2 w-2 shrink-0 bg-[#EA580C]"
@@ -211,7 +211,7 @@ export function NotificationsLogPage() {
       key: 'marketing',
       header: 'Marketing',
       render: (row) => (
-        <span className="text-xs font-medium text-[#334155]">
+        <span className="whitespace-nowrap text-xs font-medium text-[#334155]">
           {row.marketingNameSnapshot || '-'}
         </span>
       ),
@@ -220,7 +220,9 @@ export function NotificationsLogPage() {
       key: 'status',
       header: 'Status',
       render: (row) => (
-        <StatusBadge status={row.isRead ? 'READ' : 'UNREAD'} sharp />
+        <div className="whitespace-nowrap">
+          <StatusBadge status={row.isRead ? 'READ' : 'UNREAD'} sharp />
+        </div>
       ),
     },
     {
@@ -230,7 +232,7 @@ export function NotificationsLogPage() {
       render: (row) => {
         const isMarking = markingId === row.id;
         return (
-          <div className="flex items-center justify-end gap-1.5">
+          <div className="flex items-center justify-end gap-1.5 whitespace-nowrap">
             <button
               type="button"
               onClick={() => setDetailLead(row)}
@@ -271,9 +273,9 @@ export function NotificationsLogPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          <h1 className="font-display text-3xl font-extrabold uppercase tracking-tight text-[#0F172A]">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-wrap items-center gap-3">
+          <h1 className="font-display text-2xl font-extrabold uppercase tracking-tight text-[#0F172A] sm:text-3xl">
             Notifikasi Lead
           </h1>
           <span
@@ -292,15 +294,15 @@ export function NotificationsLogPage() {
           type="button"
           onClick={() => void fetchNotifications()}
           disabled={loading}
-          className="inline-flex items-center gap-2 rounded-sm border border-[#1E3A8A] bg-white px-4 py-2 text-xs font-bold uppercase tracking-wider text-[#1E3A8A] hover:bg-[#1E3A8A] hover:text-white disabled:opacity-60"
+          className="inline-flex items-center gap-2 self-start rounded-sm border border-[#1E3A8A] bg-white px-4 py-2 text-xs font-bold uppercase tracking-wider text-[#1E3A8A] hover:bg-[#1E3A8A] hover:text-white disabled:opacity-60 sm:self-auto"
         >
           <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
           Muat Ulang
         </button>
       </div>
 
-      <div className="flex items-end gap-3 rounded-md border border-[#E2E8F0] bg-white p-4">
-        <div className="w-40">
+      <div className="grid grid-cols-1 gap-3 rounded-md border border-[#E2E8F0] bg-white p-4 sm:grid-cols-2 lg:flex lg:items-end">
+        <div className="w-full lg:w-40">
           <label
             htmlFor="notif-start-date"
             className="mb-1 block text-xs font-semibold text-[#334155]"
@@ -319,7 +321,7 @@ export function NotificationsLogPage() {
           />
         </div>
 
-        <div className="w-40">
+        <div className="w-full lg:w-40">
           <label
             htmlFor="notif-end-date"
             className="mb-1 block text-xs font-semibold text-[#334155]"
@@ -338,7 +340,7 @@ export function NotificationsLogPage() {
           />
         </div>
 
-        <div className="flex-1">
+        <div className="min-w-0 lg:flex-1">
           <label
             htmlFor="notif-marketing-filter"
             className="mb-1 block text-xs font-semibold text-[#334155]"
@@ -363,7 +365,7 @@ export function NotificationsLogPage() {
           </select>
         </div>
 
-        <div className="w-44">
+        <div className="w-full lg:w-44">
           <label
             htmlFor="notif-read-filter"
             className="mb-1 block text-xs font-semibold text-[#334155]"
@@ -389,7 +391,7 @@ export function NotificationsLogPage() {
           <button
             type="button"
             onClick={handleResetFilters}
-            className="inline-flex h-[34px] items-center gap-1.5 rounded-sm border border-slate-300 bg-white px-3 text-xs font-semibold text-[#334155] hover:border-[#1E3A8A]"
+            className="inline-flex h-[34px] w-full items-center justify-center gap-1.5 rounded-sm border border-slate-300 bg-white px-3 text-xs font-semibold text-[#334155] hover:border-[#1E3A8A] sm:col-span-2 lg:w-auto"
           >
             <RotateCcw className="h-3.5 w-3.5" />
             Reset
@@ -455,45 +457,45 @@ export function NotificationsLogPage() {
       >
         {detailLead && (
           <dl className="divide-y divide-[#E2E8F0] rounded-sm border border-[#E2E8F0] text-xs">
-            <div className="flex justify-between px-4 py-3 odd:bg-[#F8FAFC]">
+            <div className="flex flex-col gap-1 px-4 py-3 odd:bg-[#F8FAFC] sm:flex-row sm:items-center sm:justify-between">
               <dt className="font-semibold text-slate-500">Kode Referensi</dt>
               <dd className="font-mono font-bold tabular-nums text-[#0F172A]">
                 {detailLead.leadCode}
               </dd>
             </div>
-            <div className="flex justify-between px-4 py-3 odd:bg-[#F8FAFC]">
+            <div className="flex flex-col gap-1 px-4 py-3 odd:bg-[#F8FAFC] sm:flex-row sm:items-center sm:justify-between">
               <dt className="font-semibold text-slate-500">Waktu Masuk</dt>
               <dd className="font-mono tabular-nums text-[#0F172A]">
                 {formatDateTimeWib(detailLead.createdAt)}
               </dd>
             </div>
-            <div className="flex justify-between px-4 py-3 odd:bg-[#F8FAFC]">
+            <div className="flex flex-col gap-1 px-4 py-3 odd:bg-[#F8FAFC] sm:flex-row sm:items-center sm:justify-between">
               <dt className="font-semibold text-slate-500">Unit</dt>
               <dd className="font-semibold text-[#0F172A]">
                 {detailLead.vehicleNameSnapshot || 'Konsultasi Umum'}
               </dd>
             </div>
-            <div className="flex justify-between px-4 py-3 odd:bg-[#F8FAFC]">
+            <div className="flex flex-col gap-1 px-4 py-3 odd:bg-[#F8FAFC] sm:flex-row sm:items-center sm:justify-between">
               <dt className="font-semibold text-slate-500">Marketing Ditugaskan</dt>
               <dd className="font-semibold text-[#0F172A]">
                 {detailLead.marketingNameSnapshot || '-'}
               </dd>
             </div>
-            <div className="flex justify-between px-4 py-3 odd:bg-[#F8FAFC]">
+            <div className="flex flex-col gap-1 px-4 py-3 odd:bg-[#F8FAFC] sm:flex-row sm:items-center sm:justify-between">
               <dt className="font-semibold text-slate-500">Kontak Customer</dt>
               <dd className="font-mono text-[#334155]">
                 {formatCustomerContact(detailLead.customerPhone)}
               </dd>
             </div>
-            <div className="flex justify-between px-4 py-3 odd:bg-[#F8FAFC]">
+            <div className="flex flex-col gap-1 px-4 py-3 odd:bg-[#F8FAFC] sm:flex-row sm:items-center sm:justify-between">
               <dt className="font-semibold text-slate-500">Metode &amp; Sumber</dt>
               <dd className="font-mono text-[#334155]">
                 {detailLead.assignmentType} • {detailLead.leadSource}
               </dd>
             </div>
-            <div className="flex items-center justify-between px-4 py-3 odd:bg-[#F8FAFC]">
+            <div className="flex flex-col gap-1.5 px-4 py-3 odd:bg-[#F8FAFC] sm:flex-row sm:items-center sm:justify-between">
               <dt className="font-semibold text-slate-500">Status</dt>
-              <dd className="flex items-center gap-2">
+              <dd className="flex flex-wrap items-center gap-2">
                 <StatusBadge status={detailLead.isRead ? 'READ' : 'UNREAD'} sharp />
                 <StatusBadge status={detailLead.notificationStatus} sharp />
               </dd>

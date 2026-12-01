@@ -58,7 +58,9 @@ const RECENT_LEADS_COLUMNS: DataTableColumn<LeadNotificationItem>[] = [
     header: 'Status',
     align: 'right',
     render: (row) => (
-      <StatusBadge status={row.isRead ? 'READ' : 'UNREAD'} sharp />
+      <div className="whitespace-nowrap">
+        <StatusBadge status={row.isRead ? 'READ' : 'UNREAD'} sharp />
+      </div>
     ),
   },
   {
@@ -102,7 +104,11 @@ const RECENT_VEHICLES_COLUMNS: DataTableColumn<VehicleItem>[] = [
     key: 'status',
     header: 'Status',
     align: 'right',
-    render: (row) => <StatusBadge status={row.status} sharp />,
+    render: (row) => (
+      <div className="whitespace-nowrap">
+        <StatusBadge status={row.status} sharp />
+      </div>
+    ),
   },
 ];
 
@@ -190,13 +196,13 @@ export function DashboardOverviewPage() {
   const recentVehicles = overview.recentVehicles ?? [];
 
   return (
-    <div className="space-y-8">
-      <div className="flex items-center justify-between">
-        <h1 className="font-display text-3xl font-extrabold uppercase tracking-tight text-[#0F172A]">
+    <div className="space-y-6 sm:space-y-8">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <h1 className="font-display text-2xl font-extrabold uppercase tracking-tight text-[#0F172A] sm:text-3xl">
           Dashboard Showroom
         </h1>
 
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
           <button
             type="button"
             onClick={() => void loadDashboard(true)}
@@ -226,53 +232,53 @@ export function DashboardOverviewPage() {
         />
       )}
 
-      <div className="grid grid-cols-4 divide-x divide-[#E2E8F0] rounded-md border border-[#E2E8F0] bg-white">
-        <div className="p-6">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="rounded-md border border-[#E2E8F0] bg-white p-5 sm:p-6">
           <div className="font-mono text-[11px] font-semibold uppercase tracking-wider text-slate-500">
             Unit Tersedia
           </div>
-          <div className="mt-2 font-display text-4xl font-extrabold tabular-nums text-[#1E3A8A]">
+          <div className="mt-2 font-display text-3xl font-extrabold tabular-nums text-[#1E3A8A] sm:text-4xl">
             {kpis.availableStock}
           </div>
         </div>
 
-        <div className="p-6">
+        <div className="rounded-md border border-[#E2E8F0] bg-white p-5 sm:p-6">
           <div className="font-mono text-[11px] font-semibold uppercase tracking-wider text-slate-500">
             Unit Terjual
           </div>
-          <div className="mt-2 font-display text-4xl font-extrabold tabular-nums text-[#0F172A]">
+          <div className="mt-2 font-display text-3xl font-extrabold tabular-nums text-[#0F172A] sm:text-4xl">
             {kpis.vehiclesSoldThisMonth}
           </div>
         </div>
 
-        <div className="p-6">
+        <div className="rounded-md border border-[#E2E8F0] bg-white p-5 sm:p-6">
           <div className="font-mono text-[11px] font-semibold uppercase tracking-wider text-slate-500">
             Lead Masuk
           </div>
-          <div className="mt-2 font-display text-4xl font-extrabold tabular-nums text-[#15803D]">
+          <div className="mt-2 font-display text-3xl font-extrabold tabular-nums text-[#15803D] sm:text-4xl">
             {kpis.incomingWhatsappLeads}
           </div>
         </div>
 
-        <div className="p-6">
+        <div className="rounded-md border border-[#E2E8F0] bg-white p-5 sm:p-6">
           <div className="font-mono text-[11px] font-semibold uppercase tracking-wider text-slate-500">
             Marketing Aktif
           </div>
-          <div className="mt-2 font-display text-4xl font-extrabold tabular-nums text-[#EA580C]">
+          <div className="mt-2 font-display text-3xl font-extrabold tabular-nums text-[#EA580C] sm:text-4xl">
             {activeMarketingCount}
           </div>
         </div>
       </div>
 
-      <div className="grid grid-cols-12 gap-6">
-        <section className="col-span-6 space-y-3">
-          <div className="flex items-center justify-between">
-            <h2 className="font-display text-xl font-bold uppercase tracking-tight text-[#0F172A]">
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
+        <section className="min-w-0 space-y-3">
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="font-display text-lg font-bold uppercase tracking-tight text-[#0F172A] sm:text-xl">
               Lead Terbaru
             </h2>
             <Link
               to="/admin/notifications"
-              className="inline-flex items-center gap-1 font-mono text-xs font-bold uppercase tracking-wider text-[#1E3A8A] hover:text-[#EA580C]"
+              className="inline-flex shrink-0 items-center gap-1 font-mono text-xs font-bold uppercase tracking-wider text-[#1E3A8A] hover:text-[#EA580C]"
             >
               Semua Lead
               <ArrowRight className="h-3.5 w-3.5" />
@@ -288,14 +294,14 @@ export function DashboardOverviewPage() {
           />
         </section>
 
-        <section className="col-span-6 space-y-3">
-          <div className="flex items-center justify-between">
-            <h2 className="font-display text-xl font-bold uppercase tracking-tight text-[#0F172A]">
+        <section className="min-w-0 space-y-3">
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="font-display text-lg font-bold uppercase tracking-tight text-[#0F172A] sm:text-xl">
               Unit Terbaru
             </h2>
             <Link
               to="/admin/vehicles"
-              className="inline-flex items-center gap-1 font-mono text-xs font-bold uppercase tracking-wider text-[#1E3A8A] hover:text-[#EA580C]"
+              className="inline-flex shrink-0 items-center gap-1 font-mono text-xs font-bold uppercase tracking-wider text-[#1E3A8A] hover:text-[#EA580C]"
             >
               Semua Unit
               <ArrowRight className="h-3.5 w-3.5" />

@@ -429,8 +429,8 @@ export function VehicleFormPage() {
 
   return (
     <form onSubmit={(e) => void handleSubmit(e)} className="space-y-6">
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-4">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-wrap items-center gap-3 sm:gap-4">
           <Link
             to="/admin/vehicles"
             className="inline-flex items-center gap-1.5 rounded-sm border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-[#334155] hover:border-[#1E3A8A] hover:text-[#1E3A8A]"
@@ -438,7 +438,7 @@ export function VehicleFormPage() {
             <ArrowLeft className="h-4 w-4" />
             Kembali
           </Link>
-          <h1 className="font-display text-3xl font-extrabold uppercase tracking-tight text-[#0F172A]">
+          <h1 className="font-display text-2xl font-extrabold uppercase tracking-tight text-[#0F172A] sm:text-3xl">
             {isEditMode ? 'Edit Unit Kendaraan' : 'Tambah Unit Baru'}
           </h1>
         </div>
@@ -446,7 +446,7 @@ export function VehicleFormPage() {
         <button
           type="submit"
           disabled={submitting}
-          className="inline-flex items-center gap-2 rounded-sm bg-[#EA580C] px-5 py-2.5 text-xs font-bold uppercase tracking-wider text-white hover:bg-[#C2410C] disabled:cursor-not-allowed disabled:opacity-60"
+          className="inline-flex items-center justify-center gap-2 self-start rounded-sm bg-[#EA580C] px-5 py-2.5 text-xs font-bold uppercase tracking-wider text-white hover:bg-[#C2410C] disabled:cursor-not-allowed disabled:opacity-60 sm:self-auto"
         >
           {submitting ? (
             <Loader2 className="h-4 w-4 animate-spin" />
@@ -465,13 +465,13 @@ export function VehicleFormPage() {
         />
       )}
 
-      <section className="rounded-md border border-[#E2E8F0] bg-white p-6">
+      <section className="rounded-md border border-[#E2E8F0] bg-white p-4 sm:p-6">
         <h2 className="border-b border-[#E2E8F0] pb-3 font-display text-lg font-bold uppercase tracking-tight text-[#1E3A8A]">
           1. Info Utama
         </h2>
 
-        <div className="mt-5 grid grid-cols-12 gap-5">
-          <div className="col-span-8">
+        <div className="mt-5 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-12 lg:gap-5">
+          <div className="md:col-span-2 lg:col-span-8">
             <label
               htmlFor="vehicle-name"
               className="mb-1.5 block text-xs font-semibold text-[#334155]"
@@ -491,7 +491,7 @@ export function VehicleFormPage() {
             />
           </div>
 
-          <div className="col-span-4">
+          <div className="lg:col-span-4">
             <label
               htmlFor="vehicle-year"
               className="mb-1.5 block text-xs font-semibold text-[#334155]"
@@ -510,7 +510,7 @@ export function VehicleFormPage() {
             />
           </div>
 
-          <div className="col-span-4">
+          <div className="lg:col-span-4">
             <label
               htmlFor="vehicle-brand"
               className="mb-1.5 block text-xs font-semibold text-[#334155]"
@@ -529,7 +529,7 @@ export function VehicleFormPage() {
             />
           </div>
 
-          <div className="col-span-4">
+          <div className="lg:col-span-4">
             <label
               htmlFor="vehicle-model"
               className="mb-1.5 block text-xs font-semibold text-[#334155]"
@@ -548,7 +548,7 @@ export function VehicleFormPage() {
             />
           </div>
 
-          <div className="col-span-4">
+          <div className="lg:col-span-4">
             <label
               htmlFor="vehicle-category"
               className="mb-1.5 block text-xs font-semibold text-[#334155]"
@@ -567,7 +567,7 @@ export function VehicleFormPage() {
             />
           </div>
 
-          <div className="col-span-4">
+          <div className="lg:col-span-4">
             <label
               htmlFor="vehicle-condition"
               className="mb-1.5 block text-xs font-semibold text-[#334155]"
@@ -587,13 +587,13 @@ export function VehicleFormPage() {
         </div>
       </section>
 
-      <section className="rounded-md border border-[#E2E8F0] bg-white p-6">
+      <section className="rounded-md border border-[#E2E8F0] bg-white p-4 sm:p-6">
         <h2 className="border-b border-[#E2E8F0] pb-3 font-display text-lg font-bold uppercase tracking-tight text-[#1E3A8A]">
           2. Harga &amp; Status
         </h2>
 
-        <div className="mt-5 grid grid-cols-12 items-start gap-5">
-          <div className="col-span-6">
+        <div className="mt-5 grid grid-cols-1 items-start gap-4 md:grid-cols-2 lg:gap-5">
+          <div>
             <RupiahInput
               id="vehicle-catalog-price"
               label="Harga Katalog (Tampil di Website)"
@@ -604,7 +604,7 @@ export function VehicleFormPage() {
             />
           </div>
 
-          <div className="col-span-6">
+          <div>
             <label
               htmlFor="vehicle-status"
               className="mb-1.5 block text-xs font-semibold text-[#334155]"
@@ -632,7 +632,7 @@ export function VehicleFormPage() {
             )}
           </div>
 
-          <div className="col-span-12">
+          <div className="md:col-span-2">
             <label
               htmlFor="vehicle-featured"
               className="inline-flex cursor-pointer items-center gap-2.5 text-sm font-medium text-[#0F172A]"
@@ -642,7 +642,7 @@ export function VehicleFormPage() {
                 type="checkbox"
                 checked={isFeatured}
                 onChange={(e) => setIsFeatured(e.target.checked)}
-                className="h-4 w-4 rounded-sm border-slate-300 text-[#EA580C] focus:ring-[#EA580C]"
+                className="h-4 w-4 shrink-0 rounded-sm border-slate-300 text-[#EA580C] focus:ring-[#EA580C]"
               />
               <span>Tampilkan sebagai Unit Unggulan di Halaman Depan</span>
             </label>
@@ -650,8 +650,8 @@ export function VehicleFormPage() {
         </div>
       </section>
 
-      <section className="rounded-md border border-[#E2E8F0] bg-white p-6 space-y-5">
-        <div className="flex items-center justify-between border-b border-[#E2E8F0] pb-3">
+      <section className="space-y-5 rounded-md border border-[#E2E8F0] bg-white p-4 sm:p-6">
+        <div className="flex flex-col gap-2 border-b border-[#E2E8F0] pb-3 sm:flex-row sm:items-center sm:justify-between">
           <h2 className="font-display text-lg font-bold uppercase tracking-tight text-[#1E3A8A]">
             3. Foto &amp; Video
           </h2>
@@ -674,7 +674,7 @@ export function VehicleFormPage() {
             <div className="mb-2 text-xs font-semibold text-slate-500">
               Foto Terpasang ({existingPhotos.length})
             </div>
-            <div className="grid grid-cols-6 gap-3">
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 md:grid-cols-6">
               {existingPhotos.map((img) => (
                 <div
                   key={img.id}
@@ -699,9 +699,13 @@ export function VehicleFormPage() {
         )}
 
         <div>
-          <label className="inline-flex cursor-pointer items-center gap-2 rounded-sm border border-[#1E3A8A] bg-white px-4 py-2 text-xs font-bold uppercase tracking-wider text-[#1E3A8A] hover:bg-[#1E3A8A] hover:text-white">
-            <Upload className="h-4 w-4" />
-            <span>{isEditMode ? 'Tambah Foto Baru' : 'Pilih Foto Unit (Format JPG/PNG/WebP, maksimal 4 MB per foto)'}</span>
+          <label className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-sm border border-[#1E3A8A] bg-white px-4 py-2.5 text-center text-xs font-bold uppercase tracking-wider text-[#1E3A8A] hover:bg-[#1E3A8A] hover:text-white sm:w-auto">
+            <Upload className="h-4 w-4 shrink-0" />
+            <span>
+              {isEditMode
+                ? 'Tambah Foto Baru'
+                : 'Pilih Foto Unit (JPG/PNG/WebP, maks. 4 MB)'}
+            </span>
             <input
               ref={fileInputRef}
               type="file"
@@ -713,7 +717,7 @@ export function VehicleFormPage() {
           </label>
 
           {queuedPhotos.length > 0 && (
-            <div className="mt-4 grid grid-cols-5 gap-3">
+            <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-5">
               {queuedPhotos.map((item) => (
                 <div
                   key={item.id}
@@ -738,12 +742,12 @@ export function VehicleFormPage() {
           )}
         </div>
 
-        <div className="border-t border-[#E2E8F0] pt-4 space-y-2.5">
+        <div className="space-y-2.5 border-t border-[#E2E8F0] pt-4">
           {isEditMode && existingVideos.length > 0 && (
             <div className="space-y-1 text-xs text-slate-600">
               <p className="font-semibold text-[#334155]">Video Tersimpan:</p>
               {existingVideos.map((vid) => (
-                <div key={vid.id} className="flex items-center gap-2 font-mono">
+                <div key={vid.id} className="flex min-w-0 items-center gap-2 font-mono">
                   <Video className="h-3.5 w-3.5 shrink-0 text-[#1E3A8A]" />
                   <span className="truncate">{vid.url}</span>
                 </div>
@@ -765,13 +769,13 @@ export function VehicleFormPage() {
           type="button"
           onClick={() => setOptionalOpen((prev) => !prev)}
           aria-expanded={optionalOpen}
-          className="flex w-full items-center justify-between px-6 py-4 text-left hover:bg-[#F8FAFC]"
+          className="flex w-full items-center justify-between gap-2 px-4 py-4 text-left hover:bg-[#F8FAFC] sm:px-6"
         >
-          <div className="flex items-center gap-2.5">
+          <div className="flex flex-wrap items-center gap-2">
             {optionalOpen ? (
-              <ChevronDown className="h-4 w-4 text-[#1E3A8A]" />
+              <ChevronDown className="h-4 w-4 shrink-0 text-[#1E3A8A]" />
             ) : (
-              <ChevronRight className="h-4 w-4 text-[#1E3A8A]" />
+              <ChevronRight className="h-4 w-4 shrink-0 text-[#1E3A8A]" />
             )}
             <span className="font-display text-base font-bold uppercase tracking-tight text-[#0F172A]">
               Spesifikasi Tambahan (Opsional)
@@ -782,15 +786,15 @@ export function VehicleFormPage() {
               </span>
             )}
           </div>
-          <span className="text-xs font-medium text-slate-500">
-            {optionalOpen ? 'Tutup' : 'Buka Detail Teknis'}
+          <span className="shrink-0 text-xs font-medium text-slate-500">
+            {optionalOpen ? 'Tutup' : 'Buka Detail'}
           </span>
         </button>
 
         {optionalOpen && (
-          <div className="space-y-5 border-t border-[#E2E8F0] p-6">
-            <div className="grid grid-cols-12 gap-4">
-              <div className="col-span-3">
+          <div className="space-y-5 border-t border-[#E2E8F0] p-4 sm:p-6">
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-12">
+              <div className="lg:col-span-3">
                 <label
                   htmlFor="vehicle-transmission"
                   className="mb-1.5 block text-xs font-semibold text-[#334155]"
@@ -808,7 +812,7 @@ export function VehicleFormPage() {
                 />
               </div>
 
-              <div className="col-span-3">
+              <div className="lg:col-span-3">
                 <label
                   htmlFor="vehicle-fuel"
                   className="mb-1.5 block text-xs font-semibold text-[#334155]"
@@ -826,7 +830,7 @@ export function VehicleFormPage() {
                 />
               </div>
 
-              <div className="col-span-3">
+              <div className="lg:col-span-3">
                 <label
                   htmlFor="vehicle-mileage"
                   className="mb-1.5 block text-xs font-semibold text-[#334155]"
@@ -844,7 +848,7 @@ export function VehicleFormPage() {
                 />
               </div>
 
-              <div className="col-span-3">
+              <div className="lg:col-span-3">
                 <label
                   htmlFor="vehicle-color"
                   className="mb-1.5 block text-xs font-semibold text-[#334155]"
@@ -862,7 +866,7 @@ export function VehicleFormPage() {
                 />
               </div>
 
-              <div className="col-span-4">
+              <div className="lg:col-span-4">
                 <label
                   htmlFor="vehicle-engine"
                   className="mb-1.5 block text-xs font-semibold text-[#334155]"
@@ -880,7 +884,7 @@ export function VehicleFormPage() {
                 />
               </div>
 
-              <div className="col-span-8">
+              <div className="md:col-span-2 lg:col-span-8">
                 <label
                   htmlFor="vehicle-description"
                   className="mb-1.5 block text-xs font-semibold text-[#334155]"
@@ -900,7 +904,7 @@ export function VehicleFormPage() {
             </div>
 
             <div className="border-t border-[#E2E8F0] pt-4">
-              <div className="flex items-center justify-between">
+              <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="text-xs font-semibold text-[#334155]">
                   Atribut Ekstra (Key / Value)
                 </span>
@@ -917,9 +921,12 @@ export function VehicleFormPage() {
               </div>
 
               {specEntries.length > 0 && (
-                <div className="mt-3 space-y-2">
+                <div className="mt-3 space-y-2.5">
                   {specEntries.map((entry, idx) => (
-                    <div key={idx} className="flex items-center gap-2">
+                    <div
+                      key={idx}
+                      className="flex flex-col gap-2 rounded-sm border border-[#E2E8F0] bg-[#F8FAFC] p-2.5 sm:flex-row sm:items-center sm:border-0 sm:bg-transparent sm:p-0"
+                    >
                       <input
                         type="text"
                         value={entry.key}
@@ -931,31 +938,33 @@ export function VehicleFormPage() {
                           )
                         }
                         placeholder="Nama atribut (mis. Panjang Bak)"
-                        className="w-5/12 rounded-sm border border-slate-300 bg-white px-3 py-1.5 text-xs text-[#0F172A] outline-none focus:border-[#1E3A8A]"
+                        className="w-full rounded-sm border border-slate-300 bg-white px-3 py-1.5 text-xs text-[#0F172A] outline-none focus:border-[#1E3A8A] sm:w-5/12"
                       />
-                      <input
-                        type="text"
-                        value={entry.value}
-                        onChange={(e) =>
-                          setSpecEntries((prev) =>
-                            prev.map((r, i) =>
-                              i === idx ? { ...r, value: e.target.value } : r,
-                            ),
-                          )
-                        }
-                        placeholder="Nilai (mis. 4,2 meter)"
-                        className="flex-1 rounded-sm border border-slate-300 bg-white px-3 py-1.5 text-xs text-[#0F172A] outline-none focus:border-[#1E3A8A]"
-                      />
-                      <button
-                        type="button"
-                        onClick={() =>
-                          setSpecEntries((prev) => prev.filter((_, i) => i !== idx))
-                        }
-                        aria-label="Hapus atribut"
-                        className="rounded-sm p-1.5 text-slate-400 hover:text-rose-600"
-                      >
-                        <Trash2 className="h-4 w-4" />
-                      </button>
+                      <div className="flex flex-1 items-center gap-2">
+                        <input
+                          type="text"
+                          value={entry.value}
+                          onChange={(e) =>
+                            setSpecEntries((prev) =>
+                              prev.map((r, i) =>
+                                i === idx ? { ...r, value: e.target.value } : r,
+                              ),
+                            )
+                          }
+                          placeholder="Nilai (mis. 4,2 meter)"
+                          className="min-w-0 flex-1 rounded-sm border border-slate-300 bg-white px-3 py-1.5 text-xs text-[#0F172A] outline-none focus:border-[#1E3A8A]"
+                        />
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setSpecEntries((prev) => prev.filter((_, i) => i !== idx))
+                          }
+                          aria-label="Hapus atribut"
+                          className="shrink-0 rounded-sm p-1.5 text-slate-400 hover:text-rose-600"
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </button>
+                      </div>
                     </div>
                   ))}
                 </div>
@@ -965,17 +974,17 @@ export function VehicleFormPage() {
         )}
       </section>
 
-      <div className="flex items-center justify-end gap-3 border-t border-[#E2E8F0] pt-5">
+      <div className="flex flex-col-reverse gap-2.5 border-t border-[#E2E8F0] pt-5 sm:flex-row sm:items-center sm:justify-end sm:gap-3">
         <Link
           to="/admin/vehicles"
-          className="rounded-sm border border-slate-300 bg-white px-4 py-2.5 text-xs font-semibold uppercase tracking-wider text-[#334155] hover:bg-slate-50"
+          className="inline-flex items-center justify-center rounded-sm border border-slate-300 bg-white px-4 py-2.5 text-xs font-semibold uppercase tracking-wider text-[#334155] hover:bg-slate-50"
         >
           Batal
         </Link>
         <button
           type="submit"
           disabled={submitting}
-          className="inline-flex items-center gap-2 rounded-sm bg-[#EA580C] px-6 py-2.5 text-xs font-bold uppercase tracking-wider text-white hover:bg-[#C2410C] disabled:opacity-60"
+          className="inline-flex items-center justify-center gap-2 rounded-sm bg-[#EA580C] px-6 py-2.5 text-xs font-bold uppercase tracking-wider text-white hover:bg-[#C2410C] disabled:opacity-60"
         >
           {submitting && <Loader2 className="h-4 w-4 animate-spin" />}
           {submitting ? 'Menyimpan...' : 'Simpan Unit'}

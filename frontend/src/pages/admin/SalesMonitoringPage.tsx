@@ -195,7 +195,7 @@ export function SalesMonitoringPage() {
       key: 'marketing',
       header: 'Marketing',
       render: (row) => (
-        <span className="font-medium text-[#334155]">
+        <span className="whitespace-nowrap font-medium text-[#334155]">
           {row.marketingNameSnapshot}
         </span>
       ),
@@ -245,7 +245,7 @@ export function SalesMonitoringPage() {
       header: 'Aksi',
       align: 'right',
       render: (row) => (
-        <div className="flex items-center justify-end gap-2">
+        <div className="flex items-center justify-end gap-2 whitespace-nowrap">
           <button
             type="button"
             onClick={(e) => {
@@ -280,8 +280,8 @@ export function SalesMonitoringPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <h1 className="font-display text-3xl font-extrabold uppercase tracking-tight text-[#0F172A]">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <h1 className="font-display text-2xl font-extrabold uppercase tracking-tight text-[#0F172A] sm:text-3xl">
           Riwayat Penjualan
         </h1>
 
@@ -289,15 +289,15 @@ export function SalesMonitoringPage() {
           type="button"
           onClick={() => void fetchSales()}
           disabled={loading}
-          className="inline-flex items-center gap-2 rounded-sm border border-[#1E3A8A] bg-white px-4 py-2 text-xs font-bold uppercase tracking-wider text-[#1E3A8A] hover:bg-[#1E3A8A] hover:text-white disabled:opacity-60"
+          className="inline-flex items-center gap-2 self-start rounded-sm border border-[#1E3A8A] bg-white px-4 py-2 text-xs font-bold uppercase tracking-wider text-[#1E3A8A] hover:bg-[#1E3A8A] hover:text-white disabled:opacity-60 sm:self-auto"
         >
           <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
           Muat Ulang
         </button>
       </div>
 
-      <div className="grid grid-cols-4 divide-x divide-[#E2E8F0] rounded-md border border-[#E2E8F0] bg-white">
-        <div className="p-5">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="rounded-md border border-[#E2E8F0] bg-white p-5">
           <div className="font-mono text-[11px] font-semibold uppercase tracking-wider text-slate-500">
             Unit Terjual
           </div>
@@ -306,7 +306,7 @@ export function SalesMonitoringPage() {
           </div>
         </div>
 
-        <div className="p-5">
+        <div className="rounded-md border border-[#E2E8F0] bg-white p-5">
           <div className="font-mono text-[11px] font-semibold uppercase tracking-wider text-slate-500">
             Total Penjualan Aktual
           </div>
@@ -315,7 +315,7 @@ export function SalesMonitoringPage() {
           </div>
         </div>
 
-        <div className="p-5">
+        <div className="rounded-md border border-[#E2E8F0] bg-white p-5">
           <div className="font-mono text-[11px] font-semibold uppercase tracking-wider text-slate-500">
             Total Harga Katalog
           </div>
@@ -324,7 +324,7 @@ export function SalesMonitoringPage() {
           </div>
         </div>
 
-        <div className="p-5">
+        <div className="rounded-md border border-[#E2E8F0] bg-white p-5">
           <div className="font-mono text-[11px] font-semibold uppercase tracking-wider text-slate-500">
             Total Selisih Negosiasi
           </div>
@@ -334,8 +334,8 @@ export function SalesMonitoringPage() {
         </div>
       </div>
 
-      <div className="flex items-end gap-3 rounded-md border border-[#E2E8F0] bg-white p-4">
-        <div className="w-40">
+      <div className="grid grid-cols-1 gap-3 rounded-md border border-[#E2E8F0] bg-white p-4 sm:grid-cols-2 lg:flex lg:items-end">
+        <div className="w-full lg:w-40">
           <label
             htmlFor="sales-start-date"
             className="mb-1 block text-xs font-semibold text-[#334155]"
@@ -354,7 +354,7 @@ export function SalesMonitoringPage() {
           />
         </div>
 
-        <div className="w-40">
+        <div className="w-full lg:w-40">
           <label
             htmlFor="sales-end-date"
             className="mb-1 block text-xs font-semibold text-[#334155]"
@@ -373,7 +373,7 @@ export function SalesMonitoringPage() {
           />
         </div>
 
-        <div className="flex-1">
+        <div className="min-w-0 lg:flex-1">
           <label
             htmlFor="sales-marketing-filter"
             className="mb-1 block text-xs font-semibold text-[#334155]"
@@ -398,7 +398,7 @@ export function SalesMonitoringPage() {
           </select>
         </div>
 
-        <div className="flex-1">
+        <div className="min-w-0 lg:flex-1">
           <label
             htmlFor="sales-vehicle-filter"
             className="mb-1 block text-xs font-semibold text-[#334155]"
@@ -427,7 +427,7 @@ export function SalesMonitoringPage() {
           <button
             type="button"
             onClick={handleResetFilters}
-            className="inline-flex h-[34px] items-center gap-1 rounded-sm border border-slate-300 bg-white px-3 text-xs font-semibold text-[#334155] hover:border-[#1E3A8A]"
+            className="inline-flex h-[34px] w-full items-center justify-center gap-1 rounded-sm border border-slate-300 bg-white px-3 text-xs font-semibold text-[#334155] hover:border-[#1E3A8A] sm:col-span-2 lg:w-auto"
           >
             <RotateCcw className="h-3.5 w-3.5" />
             Reset

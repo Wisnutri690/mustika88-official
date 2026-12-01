@@ -186,14 +186,14 @@ export function MarkAsSoldModal({
             />
           )}
 
-          <div className="flex items-center justify-between rounded-md border border-[#E2E8F0] border-l-4 border-l-[#1E3A8A] bg-[#F8FAFC] px-4 py-3.5">
-            <div className="flex items-center gap-2">
+          <div className="flex flex-col gap-2 rounded-md border border-[#E2E8F0] border-l-4 border-l-[#1E3A8A] bg-[#F8FAFC] px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex flex-wrap items-center gap-2">
               <span className="text-sm font-bold text-[#0F172A]">
                 {vehicle.name}
               </span>
               <StatusBadge status={vehicle.status} sharp />
             </div>
-            <div className="text-right">
+            <div className="sm:text-right">
               <div className="font-mono text-[10px] font-semibold uppercase tracking-wider text-slate-500">
                 Harga Katalog
               </div>
@@ -203,7 +203,7 @@ export function MarkAsSoldModal({
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             <RupiahInput
               id="actual-selling-price"
               label="Harga Terjual Aktual"
@@ -254,7 +254,7 @@ export function MarkAsSoldModal({
             )}
           </div>
 
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             <div>
               <label
                 htmlFor="buyer-name"
