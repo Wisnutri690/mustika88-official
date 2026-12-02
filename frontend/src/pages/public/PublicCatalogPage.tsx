@@ -50,7 +50,7 @@ function parseConditionParam(value: string | null): VehicleCondition | '' {
 }
 
 function parseStatusParam(value: string | null): PublicVehicleStatus | '' {
-  if (value === 'AVAILABLE' || value === 'BOOKING') {
+  if (value === 'AVAILABLE' || value === 'BOOKING' || value === 'SOLD') {
     return value;
   }
   return '';
@@ -445,9 +445,10 @@ export function PublicCatalogPage() {
                   }
                   className="w-full rounded-lg border border-slate-900/15 bg-white px-3 py-2 text-xs font-medium text-[#0F172A] focus:border-[#1E3A8A] focus:outline-none"
                 >
-                  <option value="">Tersedia &amp; Booking</option>
+                  <option value="">Semua Status (Ready di Atas)</option>
                   <option value="AVAILABLE">Available (Tersedia)</option>
                   <option value="BOOKING">Booking</option>
+                  <option value="SOLD">Terjual (Portofolio)</option>
                 </select>
               </div>
 

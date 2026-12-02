@@ -483,11 +483,17 @@ export async function deleteOrArchiveVehicle(
 }
 
 export async function listPublicVehicles(query: PublicVehicleQuery) {
-  const allowedStatuses = query.status ? [query.status] : (['AVAILABLE', 'BOOKING'] as const);
+  const allowedStatuses: Array<'AVAILABLE' | 'BOOKING' | 'SOLD'> = query.featured
+    ? query.status && query.status !== 'AVAILABLE'
+      ? []
+      : ['AVAILABLE']
+    : query.status
+      ? [query.status]
+      : ['AVAILABLE', 'BOOKING', 'SOLD'];
 
   const where: Prisma.VehicleWhereInput = {
     isArchived: false,
-    status: { in: [...allowedStatuses] },
+    status: { in: allowedStatuses },
     ...(query.category ? { category: { equals: query.category, mode: 'insensitive' } } : {}),
     ...(query.condition ? { condition: query.condition } : {}),
     ...(query.featured !== undefined ? { isFeatured: query.featured } : {}),
@@ -505,10 +511,17 @@ export async function listPublicVehicles(query: PublicVehicleQuery) {
 
   const skip = (query.page - 1) * query.limit;
 
+  // VehicleStatus enum order: DRAFT < AVAILABLE < BOOKING < SOLD.
+  // Sorting by status ASC ensures AVAILABLE always appears first and SOLD drops to the bottom.
+  const publicOrderBy: Prisma.VehicleOrderByWithRelationInput[] = [
+    { status: 'asc' },
+    ...resolveOrderBy(query.sort),
+  ];
+
   const [items, total] = await Promise.all([
     prisma.vehicle.findMany({
       where,
-      orderBy: resolveOrderBy(query.sort),
+      orderBy: publicOrderBy,
       skip,
       take: query.limit,
       select: VEHICLE_LIST_SELECT,
@@ -533,7 +546,7 @@ export async function getPublicVehicleByIdOrSlug(idOrSlug: string): Promise<Seri
   const vehicle = await prisma.vehicle.findFirst({
     where: {
       isArchived: false,
-      status: { in: ['AVAILABLE', 'BOOKING'] },
+      status: { in: ['AVAILABLE', 'BOOKING', 'SOLD'] },
       OR: isUuid ? [{ id: idOrSlug }, { slug: idOrSlug }] : [{ slug: idOrSlug }],
     },
     include: {

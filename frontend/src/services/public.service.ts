@@ -93,7 +93,8 @@ export function buildShowroomAdminWhatsappUrl(
 export function buildFallbackWhatsappUrl(
   officialWhatsappNumber: string,
   vehicleName?: string | null,
-  marketingName?: string | null
+  marketingName?: string | null,
+  vehicleStatus?: string | null
 ): string {
   const waDigits = normalizeWhatsappDigits(officialWhatsappNumber);
   if (!waDigits) {
@@ -102,7 +103,11 @@ export function buildFallbackWhatsappUrl(
 
   let message =
     'Halo Mustika 88, mau tanya info stok truk yang sedang ready di showroom.';
-  if (vehicleName && marketingName) {
+  if (vehicleName && vehicleStatus === 'SOLD') {
+    message = marketingName
+      ? `Halo Mustika 88, saya lihat unit ${vehicleName} di website sudah terjual. Mau tanya sama marketing ${marketingName}, apakah ada stok unit serupa/sejenis yang sedang ready di garasi?`
+      : `Halo Mustika 88, saya lihat unit ${vehicleName} di website sudah terjual. Apakah ada stok unit serupa/sejenis yang sedang ready di garasi?`;
+  } else if (vehicleName && marketingName) {
     message = `Halo Mustika 88, mau tanya unit ${vehicleName} sama marketing ${marketingName}. Apakah unitnya masih ready?`;
   } else if (vehicleName) {
     message = `Halo Mustika 88, mau tanya unit ${vehicleName}. Apakah masih ready dan bisa dicek langsung?`;

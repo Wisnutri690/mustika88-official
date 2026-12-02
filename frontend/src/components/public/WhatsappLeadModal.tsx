@@ -297,6 +297,8 @@ export function WhatsappLeadModal() {
     }
   };
 
+  const isSoldVehicle = whatsappTrigger.vehicleStatus === 'SOLD';
+
   const fallbackDirectUrl = fallbackNotice
     ? buildFallbackWhatsappUrl(
         fallbackNotice.officialWhatsappNumber,
@@ -304,6 +306,7 @@ export function WhatsappLeadModal() {
         assignmentType === 'MANUAL_SELECTION'
           ? selectedMarketingName
           : undefined,
+        whatsappTrigger.vehicleStatus,
       )
     : '#';
 
@@ -354,13 +357,21 @@ export function WhatsappLeadModal() {
 
         <div className="min-h-0 flex-1 space-y-4 overflow-y-auto p-5">
           {whatsappTrigger.vehicleId && whatsappTrigger.vehicleName && (
-            <div className="flex items-center gap-3.5 rounded-xl border border-slate-200/80 border-l-4 border-l-[#EA580C] bg-[#F8FAFC] p-3">
+            <div
+              className={`flex items-center gap-3.5 rounded-xl border border-l-4 p-3 ${
+                isSoldVehicle
+                  ? 'border-slate-200/80 border-l-slate-500 bg-slate-100/80'
+                  : 'border-slate-200/80 border-l-[#EA580C] bg-[#F8FAFC]'
+              }`}
+            >
               <div className="h-14 w-20 shrink-0 overflow-hidden rounded-lg border border-slate-200 bg-slate-100">
                 {whatsappTrigger.vehicleImageUrl ? (
                   <img
                     src={whatsappTrigger.vehicleImageUrl}
                     alt={whatsappTrigger.vehicleName}
-                    className="h-full w-full object-cover"
+                    className={`h-full w-full object-cover ${
+                      isSoldVehicle ? 'grayscale opacity-75' : ''
+                    }`}
                   />
                 ) : (
                   <div className="flex h-full w-full items-center justify-center text-slate-400">
@@ -371,11 +382,12 @@ export function WhatsappLeadModal() {
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-1.5">
                   <span className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#1E3A8A]">
-                    Unit Dipilih
+                    {isSoldVehicle ? 'Cari Unit Serupa' : 'Unit Dipilih'}
                   </span>
                   {whatsappTrigger.vehicleStatus && (
                     <StatusBadge
                       status={whatsappTrigger.vehicleStatus}
+                      label={isSoldVehicle ? 'TERJUAL' : undefined}
                       rounded="md"
                     />
                   )}
@@ -384,7 +396,13 @@ export function WhatsappLeadModal() {
                   {whatsappTrigger.vehicleName}
                 </div>
                 {whatsappTrigger.vehicleCatalogPrice && (
-                  <div className="mt-0.5 font-mono text-xs font-semibold tabular-nums text-[#0F172A]">
+                  <div
+                    className={`mt-0.5 font-mono text-xs font-semibold tabular-nums ${
+                      isSoldVehicle
+                        ? 'text-slate-500 line-through decoration-slate-400/70'
+                        : 'text-[#0F172A]'
+                    }`}
+                  >
                     {formatRupiah(whatsappTrigger.vehicleCatalogPrice)}
                   </div>
                 )}
@@ -651,8 +669,18 @@ export function WhatsappLeadModal() {
               )}
 
               <p className="rounded-lg border border-slate-200 bg-[#F8FAFC] px-3 py-2.5 text-[11px] leading-relaxed text-slate-600">
-                Klik <strong>Lanjut ke WhatsApp</strong> buat mulai chat tanya
-                kondisi mesin, surat/KIR, atau nego harga unit.
+                {isSoldVehicle ? (
+                  <>
+                    Klik <strong>Lanjut ke WhatsApp</strong> buat tanya
+                    ketersediaan stok unit serupa/sejenis yang sedang ready di
+                    garasi.
+                  </>
+                ) : (
+                  <>
+                    Klik <strong>Lanjut ke WhatsApp</strong> buat mulai chat tanya
+                    kondisi mesin, surat/KIR, atau nego harga unit.
+                  </>
+                )}
               </p>
 
               {fallbackNotice && (

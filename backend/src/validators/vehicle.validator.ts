@@ -115,7 +115,7 @@ export const publicVehicleQuerySchema = z.object({
   search: z.string().trim().max(100).optional(),
   category: z.string().trim().max(100).optional(),
   condition: vehicleConditionSchema.optional(),
-  status: z.enum(['AVAILABLE', 'BOOKING']).optional(),
+  status: z.enum(['AVAILABLE', 'BOOKING', 'SOLD']).optional(),
   featured: optionalBooleanQuery,
   sort: z.enum(['newest', 'price_asc', 'price_desc']).default('newest'),
   page: z.coerce.number().int().min(1).default(1),

@@ -279,6 +279,18 @@ export function PublicVehicleDetailPage() {
 
   const primaryUnitImageUrl =
     photoItems[0]?.url ?? vehicle.primaryImageUrl ?? null;
+  const isSold = vehicle.status === 'SOLD';
+
+  const handleOpenWhatsapp = () => {
+    openWhatsappLead({
+      vehicleId: vehicle.id,
+      vehicleName: vehicle.name,
+      vehicleCatalogPrice: vehicle.catalogPrice,
+      vehicleStatus: vehicle.status,
+      vehicleImageUrl: primaryUnitImageUrl,
+      leadSource: 'WEBSITE_DETAIL',
+    });
+  };
 
   const coreSpecs = [
     { label: 'Merek', value: vehicle.brand, numeric: false },
@@ -335,6 +347,31 @@ export function PublicVehicleDetailPage() {
             {vehicle.name}
           </span>
         </nav>
+
+        {isSold && (
+          <div
+            role="status"
+            className="mb-6 flex flex-col gap-3 rounded-lg border border-slate-300 border-l-4 border-l-[#0F172A] bg-white px-4 py-3.5 shadow-sm sm:flex-row sm:items-center sm:justify-between sm:px-5"
+          >
+            <div className="flex flex-wrap items-center gap-2.5">
+              <span className="rounded-sm bg-[#0F172A] px-2.5 py-1 font-mono text-xs font-bold uppercase tracking-[0.16em] text-white">
+                UNIT SUDAH TERJUAL
+              </span>
+              <p className="text-xs font-medium text-slate-600 sm:text-sm">
+                Halaman ini ditampilkan sebagai portofolio unit yang telah laku di{' '}
+                {settings.companyName}.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={handleOpenWhatsapp}
+              className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-lg bg-[#15803D] px-3.5 py-2 text-xs font-bold uppercase tracking-wider text-white transition-colors hover:bg-[#166534]"
+            >
+              <MessageCircle className="h-3.5 w-3.5" />
+              <span>Tanya Unit Serupa via WhatsApp</span>
+            </button>
+          </div>
+        )}
 
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
           <div className="min-w-0 space-y-6 lg:col-span-7">
@@ -426,15 +463,27 @@ export function PublicVehicleDetailPage() {
                             [activePhoto.id]: true,
                           }))
                         }
-                        className="animate-gallery-photo mx-auto block h-auto max-h-[75vh] w-full object-contain"
+                        className={`animate-gallery-photo mx-auto block h-auto max-h-[75vh] w-full object-contain ${
+                          isSold ? 'grayscale opacity-85' : ''
+                        }`}
                       />
+                      {isSold && (
+                        <span className="pointer-events-none absolute left-3 top-3 rounded-sm border border-white/85 bg-[#0F172A]/90 px-3 py-1.5 font-display text-xs font-black uppercase tracking-[0.18em] text-white shadow-md sm:text-sm">
+                          UNIT SUDAH TERJUAL
+                        </span>
+                      )}
                       <span className="pointer-events-none absolute bottom-3 right-3 inline-flex items-center gap-1.5 rounded-md border border-white/15 bg-[#0F172A]/85 px-2.5 py-1.5 font-mono text-[11px] font-semibold text-white opacity-90 shadow-sm transition-opacity duration-150 group-hover:opacity-100 motion-reduce:transition-none">
                         <ZoomIn className="h-3.5 w-3.5" />
                         <span>Klik untuk perbesar</span>
                       </span>
                     </button>
                   ) : (
-                    <div className="flex min-h-[240px] w-full flex-col items-center justify-center gap-2 rounded-lg border border-dashed border-slate-300 bg-[#F8FAFC] p-6 text-slate-600">
+                    <div className="relative flex min-h-[240px] w-full flex-col items-center justify-center gap-2 rounded-lg border border-dashed border-slate-300 bg-[#F8FAFC] p-6 text-slate-600">
+                      {isSold && (
+                        <span className="rounded-sm bg-[#0F172A] px-3 py-1 font-display text-xs font-black uppercase tracking-[0.18em] text-white">
+                          UNIT SUDAH TERJUAL
+                        </span>
+                      )}
                       <CarFront className="h-12 w-12 text-slate-400" />
                       <span className="font-mono text-xs uppercase text-slate-600">
                         Foto unit belum tersedia
@@ -468,7 +517,9 @@ export function PublicVehicleDetailPage() {
                                   event.currentTarget,
                                 )
                               }
-                              className="h-full w-full object-cover"
+                              className={`h-full w-full object-cover ${
+                                isSold ? 'grayscale opacity-75' : ''
+                              }`}
                             />
                           </button>
                         );
@@ -627,6 +678,13 @@ export function PublicVehicleDetailPage() {
                   <p className="mt-4 border-t border-slate-900/10 pt-4 whitespace-pre-line font-sans text-sm font-normal leading-relaxed text-slate-600">
                     {vehicle.description}
                   </p>
+                ) : isSold ? (
+                  <p className="mt-4 border-t border-slate-900/10 pt-4 font-sans text-sm font-normal leading-relaxed text-slate-600">
+                    Unit {vehicle.name} telah terjual melalui garasi{' '}
+                    {settings.companyName}. Sedang mencari unit truk dengan
+                    spesifikasi atau karoseri serupa? Silakan hubungi tim
+                    marketing kami untuk cek stok sejenis yang sedang ready.
+                  </p>
                 ) : (
                   <p className="mt-4 border-t border-slate-900/10 pt-4 font-sans text-sm font-normal leading-relaxed text-slate-600">
                     Unit {vehicle.name} posisi ready di garasi {settings.companyName}.
@@ -649,14 +707,19 @@ export function PublicVehicleDetailPage() {
               <RevealOnScroll initialVisible delayMs={80}>
                 <div className="p-5 sm:p-6">
                   <div className="flex flex-wrap items-center gap-2 border-b border-slate-900/10 pb-4">
-                    <StatusBadge status={vehicle.status} size="md" rounded="md" />
+                    <StatusBadge
+                      status={vehicle.status}
+                      label={isSold ? 'UNIT SUDAH TERJUAL' : undefined}
+                      size="md"
+                      rounded="md"
+                    />
                     <StatusBadge
                       status={vehicle.condition}
                       label={vehicle.condition === 'NEW' ? 'Unit Baru' : 'Unit Bekas'}
                       size="md"
                       rounded="md"
                     />
-                    {vehicle.isFeatured && (
+                    {vehicle.isFeatured && !isSold && (
                       <span className="rounded-md bg-[#EA580C] px-2.5 py-1 font-mono text-[11px] font-semibold uppercase tracking-wider text-white">
                         UNGGULAN
                       </span>
@@ -671,18 +734,46 @@ export function PublicVehicleDetailPage() {
                     {vehicle.name}
                   </h1>
 
-                  <div className="mt-5 rounded-xl border border-slate-900/10 border-l-4 border-l-[#EA580C] bg-[#F8FAFC] p-4">
-                    <div className="font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-[#1E3A8A]">
-                      Harga Buka Showroom
+                  <div
+                    className={`mt-5 rounded-xl border border-l-4 p-4 ${
+                      isSold
+                        ? 'border-slate-200 border-l-slate-500 bg-slate-100/80'
+                        : 'border-slate-900/10 border-l-[#EA580C] bg-[#F8FAFC]'
+                    }`}
+                  >
+                    <div
+                      className={`font-mono text-[10px] font-semibold uppercase tracking-[0.18em] ${
+                        isSold ? 'text-slate-500' : 'text-[#1E3A8A]'
+                      }`}
+                    >
+                      {isSold ? 'Harga Katalog Terakhir' : 'Harga Buka Showroom'}
                     </div>
-                    <div className="mt-1 font-mono text-2xl font-semibold tabular-nums tracking-tight text-[#0F172A] sm:text-3xl">
+                    <div
+                      className={`mt-1 font-mono text-2xl font-semibold tabular-nums tracking-tight sm:text-3xl ${
+                        isSold
+                          ? 'text-slate-500 line-through decoration-slate-400/70'
+                          : 'text-[#0F172A]'
+                      }`}
+                    >
                       {formatRupiah(vehicle.catalogPrice)}
                     </div>
                     <p className="mt-1 text-[11px] text-slate-600">
-                      Masih bisa nego langsung sambil cek kondisi mesin &amp;
-                      surat bersama marketing resmi {settings.companyName}.
+                      {isSold
+                        ? `Unit ini sudah terjual. Tanyakan ketersediaan stok truk sejenis ke marketing resmi ${settings.companyName}.`
+                        : `Masih bisa nego langsung sambil cek kondisi mesin & surat bersama marketing resmi ${settings.companyName}.`}
                     </p>
                   </div>
+
+                  {isSold && (
+                    <div className="mt-4 rounded-xl border border-slate-300 border-l-4 border-l-[#0F172A] bg-slate-100 px-4 py-3 text-xs leading-relaxed text-slate-700">
+                      <strong className="font-bold uppercase tracking-wide text-[#0F172A]">
+                        UNIT SUDAH TERJUAL
+                      </strong>{' '}
+                      — Butuh unit serupa ({vehicle.brand} {vehicle.model} /{' '}
+                      {vehicle.category})? Klik tombol WhatsApp di bawah untuk
+                      dibantu carikan stok sejenis yang siap jalan.
+                    </div>
+                  )}
 
                   {vehicle.status === 'BOOKING' && (
                     <div className="mt-4 rounded-xl border border-amber-300 border-l-4 border-l-amber-600 bg-amber-50 px-4 py-3 text-xs leading-relaxed text-amber-950">
@@ -695,20 +786,15 @@ export function PublicVehicleDetailPage() {
                   <div className="mt-5 space-y-2.5">
                     <button
                       type="button"
-                      onClick={() =>
-                        openWhatsappLead({
-                          vehicleId: vehicle.id,
-                          vehicleName: vehicle.name,
-                          vehicleCatalogPrice: vehicle.catalogPrice,
-                          vehicleStatus: vehicle.status,
-                          vehicleImageUrl: primaryUnitImageUrl,
-                          leadSource: 'WEBSITE_DETAIL',
-                        })
-                      }
+                      onClick={handleOpenWhatsapp}
                       className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[#15803D] px-5 py-3.5 text-xs font-bold uppercase tracking-wider text-white transition-colors hover:bg-[#166534]"
                     >
-                      <MessageCircle className="h-4 w-4" />
-                      <span>Tanya &amp; Nego via WhatsApp</span>
+                      <MessageCircle className="h-4 w-4 shrink-0" />
+                      <span>
+                        {isSold
+                          ? 'Tanya Unit Serupa via WhatsApp'
+                          : 'Tanya & Nego via WhatsApp'}
+                      </span>
                     </button>
 
                     <Link
@@ -760,26 +846,25 @@ export function PublicVehicleDetailPage() {
             <div className="font-editorial truncate text-xs font-bold text-slate-600">
               {vehicle.name}
             </div>
-            <div className="truncate font-mono text-sm font-semibold tabular-nums text-[#0F172A]">
-              {formatRupiah(vehicle.catalogPrice)}
-            </div>
+            {isSold ? (
+              <div className="font-mono text-xs font-bold uppercase tracking-wider text-slate-500">
+                UNIT SUDAH TERJUAL
+              </div>
+            ) : (
+              <div className="truncate font-mono text-sm font-semibold tabular-nums text-[#0F172A]">
+                {formatRupiah(vehicle.catalogPrice)}
+              </div>
+            )}
           </div>
           <button
             type="button"
-            onClick={() =>
-              openWhatsappLead({
-                vehicleId: vehicle.id,
-                vehicleName: vehicle.name,
-                vehicleCatalogPrice: vehicle.catalogPrice,
-                vehicleStatus: vehicle.status,
-                vehicleImageUrl: primaryUnitImageUrl,
-                leadSource: 'WEBSITE_DETAIL',
-              })
-            }
-            className="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-[#15803D] px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-white hover:bg-[#166534]"
+            onClick={handleOpenWhatsapp}
+            className="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-[#15803D] px-3.5 py-2.5 text-[11px] font-bold uppercase tracking-wider text-white hover:bg-[#166534] sm:px-4 sm:text-xs"
           >
-            <MessageCircle className="h-4 w-4" />
-            <span>Tanya Unit</span>
+            <MessageCircle className="h-4 w-4 shrink-0" />
+            <span>
+              {isSold ? 'Tanya Unit Serupa via WhatsApp' : 'Tanya Unit'}
+            </span>
           </button>
         </div>
       </div>

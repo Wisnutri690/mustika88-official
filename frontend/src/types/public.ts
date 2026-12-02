@@ -2,7 +2,7 @@ import type { PaginationMeta } from './api';
 import type { VehicleMediaItem } from './media';
 import type { VehicleCondition } from './vehicle';
 
-export type PublicVehicleStatus = 'AVAILABLE' | 'BOOKING';
+export type PublicVehicleStatus = 'AVAILABLE' | 'BOOKING' | 'SOLD';
 export type PublicVehicleSortOption = 'newest' | 'price_asc' | 'price_desc';
 
 export interface PublicVehicleItem {

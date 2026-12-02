@@ -67,6 +67,7 @@ export interface WhatsappVehicleDetails {
   name?: string | null;
   year?: number | null;
   catalogPrice?: string | null;
+  status?: string | null;
 }
 
 function formatRupiahText(value: string): string {
@@ -87,10 +88,14 @@ export function buildWhatsappRedirectUrl(
   let message: string;
   if (vehicle?.name) {
     const unitLabel = vehicle.year ? `${vehicle.name} (${vehicle.year})` : vehicle.name;
-    const priceSegment = vehicle.catalogPrice
-      ? ` dengan harga buka ${formatRupiahText(vehicle.catalogPrice)}`
-      : '';
-    message = `Halo Mustika 88, mau tanya unit ${unitLabel}${priceSegment}. Apakah unitnya masih ready? Boleh info kondisi mesin, sasis, dan surat/KIR-nya? [Ref: ${leadCode}]`;
+    if (vehicle.status === 'SOLD') {
+      message = `Halo Mustika 88, saya lihat unit ${unitLabel} di website sudah terjual. Apakah ada stok unit serupa/sejenis yang sedang ready di garasi? [Ref: ${leadCode}]`;
+    } else {
+      const priceSegment = vehicle.catalogPrice
+        ? ` dengan harga buka ${formatRupiahText(vehicle.catalogPrice)}`
+        : '';
+      message = `Halo Mustika 88, mau tanya unit ${unitLabel}${priceSegment}. Apakah unitnya masih ready? Boleh info kondisi mesin, sasis, dan surat/KIR-nya? [Ref: ${leadCode}]`;
+    }
   } else {
     message = `Halo Mustika 88, mau tanya info stok truk yang sedang ready di garasi Mustika 88. [Ref: ${leadCode}]`;
   }
@@ -115,11 +120,12 @@ function isIdempotencyKeyP2002(err: unknown): boolean {
 function serializePublicLead(
   lead: LeadNotification & {
     marketing?: InternalMarketingWithPhone | null;
-    vehicle?: { year: number; catalogPrice: { toString(): string } } | null;
+    vehicle?: { year: number; catalogPrice: { toString(): string }; status?: string } | null;
   },
   officialWhatsappNumber: string,
   overrideCatalogPrice?: string | null,
-  overrideVehicleYear?: number | null
+  overrideVehicleYear?: number | null,
+  overrideVehicleStatus?: string | null
 ): PublicWhatsappLeadResponse {
   const vehicleCatalogPrice =
     overrideCatalogPrice !== undefined
@@ -132,6 +138,11 @@ function serializePublicLead(
     overrideVehicleYear !== undefined
       ? overrideVehicleYear
       : (lead.vehicle?.year ?? null);
+
+  const vehicleStatus =
+    overrideVehicleStatus !== undefined
+      ? overrideVehicleStatus
+      : (lead.vehicle?.status ?? null);
 
   const assignedMarketing: PublicMarketingSummary | null = lead.marketing
     ? {
@@ -172,6 +183,7 @@ function serializePublicLead(
             name: lead.vehicleNameSnapshot,
             year: vehicleYear,
             catalogPrice: vehicleCatalogPrice,
+            status: vehicleStatus,
           }
         : null
     ),
@@ -200,6 +212,7 @@ async function fetchExistingLeadByIdempotencyKey(
           select: {
             year: true,
             catalogPrice: true,
+            status: true,
           },
         },
       },
@@ -263,6 +276,7 @@ export async function createPublicWhatsappLead(
       let vehicleNameSnapshot: string | null = null;
       let vehicleYear: number | null = null;
       let vehicleCatalogPrice: string | null = null;
+      let vehicleStatus: string | null = null;
 
       if (input.vehicleId) {
         const vehicle = await tx.vehicle.findUnique({
@@ -281,9 +295,13 @@ export async function createPublicWhatsappLead(
           throw new AppError('Kendaraan tidak ditemukan', 404, 'VEHICLE_NOT_FOUND');
         }
 
-        if (vehicle.status !== 'AVAILABLE' && vehicle.status !== 'BOOKING') {
+        if (
+          vehicle.status !== 'AVAILABLE' &&
+          vehicle.status !== 'BOOKING' &&
+          vehicle.status !== 'SOLD'
+        ) {
           throw new AppError(
-            'Kendaraan ini sudah terjual atau belum dipublikasikan',
+            'Kendaraan ini belum dipublikasikan',
             409,
             'VEHICLE_NOT_AVAILABLE'
           );
@@ -292,6 +310,7 @@ export async function createPublicWhatsappLead(
         vehicleNameSnapshot = vehicle.name;
         vehicleYear = vehicle.year;
         vehicleCatalogPrice = formatDecimalToString(vehicle.catalogPrice);
+        vehicleStatus = vehicle.status;
       }
 
       let selectedMarketing: InternalMarketingWithPhone;
@@ -447,7 +466,8 @@ export async function createPublicWhatsappLead(
         },
         setting.officialWhatsappNumber,
         vehicleCatalogPrice,
-        vehicleYear
+        vehicleYear,
+        vehicleStatus
       );
     });
 

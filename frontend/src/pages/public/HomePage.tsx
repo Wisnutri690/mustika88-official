@@ -180,7 +180,7 @@ export function HomePage() {
     setMarketingsError(null);
 
     const [featuredRes, newestRes, marketingsRes] = await Promise.allSettled([
-      listPublicVehicles({ featured: true, limit: 6 }),
+      listPublicVehicles({ featured: true, status: 'AVAILABLE', limit: 6 }),
       listPublicVehicles({ sort: 'newest', limit: 50 }),
       listPublicMarketings(),
     ]);
@@ -190,8 +190,11 @@ export function HomePage() {
     }
 
     if (featuredRes.status === 'fulfilled') {
-      if (featuredRes.value.items.length > 0) {
-        setFeaturedVehicles(featuredRes.value.items);
+      const readyFeatured = featuredRes.value.items.filter(
+        (item) => item.status === 'AVAILABLE',
+      );
+      if (readyFeatured.length > 0) {
+        setFeaturedVehicles(readyFeatured);
         setIsFeaturedFallback(false);
       } else if (newestRes.status === 'fulfilled') {
         setFeaturedVehicles(newestRes.value.items.slice(0, 6));
@@ -237,6 +240,13 @@ export function HomePage() {
       element.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
   }, [location.hash, vehiclesLoading, marketingsLoading]);
+
+  const readyVehicleCount = useMemo(
+    () =>
+      catalogVehiclesForCategories.filter((v) => v.status === 'AVAILABLE')
+        .length,
+    [catalogVehiclesForCategories],
+  );
 
   const categories = useMemo<CategorySummary[]>(() => {
     const counts = new Map<string, number>();
@@ -388,9 +398,13 @@ export function HomePage() {
                       <strong className="font-semibold text-[#0F172A]">
                         AVAILABLE
                       </strong>{' '}
-                      (ready) &amp;{' '}
+                      (ready),{' '}
                       <strong className="font-semibold text-[#0F172A]">
                         BOOKING
+                      </strong>
+                      , &amp; arsip{' '}
+                      <strong className="font-semibold text-[#0F172A]">
+                        TERJUAL
                       </strong>
                       .
                     </span>
@@ -411,9 +425,7 @@ export function HomePage() {
                       Stok Unit Ready
                     </div>
                     <div className="mt-1 font-mono text-2xl font-semibold tabular-nums text-[#1E3A8A]">
-                      {catalogVehiclesForCategories.length > 0
-                        ? `${catalogVehiclesForCategories.length}+`
-                        : 'Siap'}
+                      {readyVehicleCount > 0 ? `${readyVehicleCount}+` : 'Siap'}
                     </div>
                   </div>
                   <div className="p-4">
