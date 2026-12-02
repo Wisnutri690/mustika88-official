@@ -446,7 +446,7 @@ export function WhatsappLeadModal() {
                       <img
                         src={successResult.lead.assignedMarketing.photoUrl}
                         alt={successResult.lead.assignedMarketing.name}
-                        className="h-11 w-11 shrink-0 rounded-lg border border-slate-200 object-cover"
+                        className="h-11 w-11 shrink-0 rounded-lg border border-slate-200 object-cover object-top"
                       />
                     ) : (
                       <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-[#1E3A8A] font-display text-sm font-bold text-white">
@@ -605,7 +605,7 @@ export function WhatsappLeadModal() {
                       WhatsApp resmi showroom.
                     </div>
                   ) : (
-                    <div className="max-h-56 divide-y divide-slate-200 overflow-y-auto rounded-lg border border-slate-200 bg-white">
+                    <div className="max-h-[60vh] divide-y divide-slate-200 overflow-y-auto rounded-lg border border-slate-200 bg-white">
                       {marketings.map((marketing) => {
                         const isSelected = selectedMarketingId === marketing.id;
                         return (
@@ -619,7 +619,7 @@ export function WhatsappLeadModal() {
                               setFallbackNotice(null);
                             }}
                             aria-pressed={isSelected}
-                            className={`flex w-full items-center gap-3 border-l-4 p-2.5 text-left transition-colors ${
+                            className={`flex w-full items-center gap-3 border-l-4 p-3 text-left sm:gap-4 transition-colors ${
                               isSelected
                                 ? 'border-l-[#EA580C] bg-blue-50/60'
                                 : 'border-l-transparent bg-white hover:bg-[#F8FAFC]'
@@ -629,10 +629,10 @@ export function WhatsappLeadModal() {
                               <img
                                 src={marketing.photoUrl}
                                 alt={marketing.name}
-                                className="h-10 w-10 shrink-0 rounded-lg border border-slate-200 object-cover"
+                                className="h-16 w-16 shrink-0 rounded-lg border border-slate-300 object-cover object-top sm:h-20 sm:w-20"
                               />
                             ) : (
-                              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#1E3A8A] font-display text-sm font-bold text-white">
+                              <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-lg bg-[#1E3A8A] font-display text-lg sm:h-20 sm:w-20 sm:text-xl font-bold text-white">
                                 {getInitials(marketing.name)}
                               </div>
                             )}

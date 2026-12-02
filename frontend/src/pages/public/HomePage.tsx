@@ -802,10 +802,10 @@ export function HomePage() {
                               <img
                                 src={marketing.photoUrl}
                                 alt={marketing.name}
-                                className="h-14 w-14 shrink-0 rounded-lg border border-slate-900/15 object-cover"
+                                className="h-24 w-24 shrink-0 rounded-lg border border-slate-900/15 object-cover object-top sm:h-28 sm:w-28"
                               />
                             ) : (
-                              <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-lg bg-[#1E3A8A] font-display text-base font-extrabold text-white">
+                              <div className="flex h-24 w-24 shrink-0 items-center justify-center rounded-lg bg-[#1E3A8A] font-display text-2xl sm:h-28 sm:w-28 font-extrabold text-white">
                                 {getInitials(marketing.name)}
                               </div>
                             )}
