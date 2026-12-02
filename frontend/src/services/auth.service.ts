@@ -5,7 +5,12 @@ import {
   setInMemoryCsrfToken,
 } from './api';
 import type { ApiSuccessResponse } from '../types/api';
-import type { AdminProfile, LoginPayload, LoginResponseData } from '../types/auth';
+import type {
+  AdminProfile,
+  ChangePasswordPayload,
+  LoginPayload,
+  LoginResponseData,
+} from '../types/auth';
 
 export async function fetchCsrfToken(): Promise<string | null> {
   return refreshCsrfToken();
@@ -37,4 +42,14 @@ export async function logoutAdmin(): Promise<void> {
   } finally {
     clearInMemoryCsrfToken();
   }
+}
+
+export async function changeAdminPassword(
+  payload: ChangePasswordPayload
+): Promise<{ message: string }> {
+  const response = await apiClient.put<ApiSuccessResponse<{ message: string }>>(
+    '/auth/change-password',
+    payload
+  );
+  return response.data.data;
 }

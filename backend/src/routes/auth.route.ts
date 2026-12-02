@@ -1,11 +1,11 @@
 import { Router } from 'express';
 import type { RateLimitRequestHandler } from 'express-rate-limit';
-import { getCsrfToken, login, logout, me } from '../controllers/auth.controller';
+import { changePassword, getCsrfToken, login, logout, me } from '../controllers/auth.controller';
 import { requireAdminAuth } from '../middlewares/auth.middleware';
 import { requireCsrfForMutations } from '../middlewares/csrf.middleware';
 import { loginRateLimiter } from '../middlewares/rateLimit.middleware';
 import { validateRequest } from '../middlewares/validate.middleware';
-import { loginBodySchema } from '../validators/auth.validator';
+import { changePasswordBodySchema, loginBodySchema } from '../validators/auth.validator';
 
 export interface AuthRouterOptions {
   loginLimiter?: RateLimitRequestHandler;
@@ -19,6 +19,13 @@ export function createAuthRouter(options: AuthRouterOptions = {}): Router {
   router.post('/login', limiter, validateRequest({ body: loginBodySchema }), login);
   router.post('/logout', requireAdminAuth, requireCsrfForMutations, logout);
   router.get('/me', requireAdminAuth, me);
+  router.put(
+    '/change-password',
+    requireAdminAuth,
+    requireCsrfForMutations,
+    validateRequest({ body: changePasswordBodySchema }),
+    changePassword
+  );
 
   return router;
 }

@@ -6,10 +6,10 @@ import {
   setCsrfCookie,
   verifyCsrfTokenSignature,
 } from '../middlewares/csrf.middleware';
-import { loginAdmin, logoutAdmin } from '../services/auth.service';
+import { changeAdminPassword, loginAdmin, logoutAdmin } from '../services/auth.service';
 import { parseDurationToMs } from '../utils/jwt';
 import { AppError } from '../utils/AppError';
-import type { LoginBody } from '../validators/auth.validator';
+import type { ChangePasswordBody, LoginBody } from '../validators/auth.validator';
 
 function getAuthCookieOptions(): CookieOptions {
   const isProduction =
@@ -103,6 +103,30 @@ export async function me(req: Request, res: Response, next: NextFunction): Promi
           createdAt: req.admin.createdAt,
         },
         csrfToken,
+      },
+    });
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function changePassword(
+  req: Request,
+  res: Response,
+  next: NextFunction
+): Promise<void> {
+  try {
+    if (!req.admin) {
+      throw new AppError('Authentication required', 401, 'UNAUTHORIZED');
+    }
+
+    const body = req.body as ChangePasswordBody;
+    await changeAdminPassword(req.admin, body);
+
+    res.status(200).json({
+      success: true,
+      data: {
+        message: 'Password berhasil diperbarui',
       },
     });
   } catch (err) {

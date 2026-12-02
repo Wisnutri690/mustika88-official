@@ -15,6 +15,7 @@ frontend/.env
 .agents/
 .antigravity/
 skills-lock.json
+rule.md
 .vscode/
 .idea/
 
