@@ -83,9 +83,95 @@ const uploadVideo = multer({
   },
 });
 
+export const ALLOWED_LOGO_MIME_TYPES = new Map<string, string>([
+  ...ALLOWED_IMAGE_MIME_TYPES,
+  ['image/svg+xml', 'svg'],
+]);
+
+export const MAX_LOGO_FILE_SIZE_MB = 2;
+const MAX_LOGO_FILE_SIZE_BYTES = MAX_LOGO_FILE_SIZE_MB * 1024 * 1024;
+
+const uploadLogo = multer({
+  storage: multer.memoryStorage(),
+  limits: {
+    fileSize: MAX_LOGO_FILE_SIZE_BYTES,
+    files: 1,
+  },
+  fileFilter: (_req, file, cb) => {
+    if (!ALLOWED_LOGO_MIME_TYPES.has(file.mimetype)) {
+      cb(
+        new AppError(
+          `Format logo tidak didukung: ${file.mimetype}. Gunakan PNG, JPG, WEBP, atau SVG.`,
+          400,
+          'INVALID_IMAGE_TYPE'
+        )
+      );
+      return;
+    }
+    cb(null, true);
+  },
+});
+
 export const uploadVehicleImagesMiddleware = upload.array('images', env.MAX_IMAGES_PER_UPLOAD);
 export const uploadMarketingPhotoMiddleware = uploadMarketing.single('photo');
 export const uploadVehicleVideoMiddleware = uploadVideo.single('video');
+export const uploadWebsiteLogoMiddleware = uploadLogo.single('logo');
+
+const UNSAFE_SVG_PATTERN =
+  /<script[\s>]|<foreignObject[\s>]|\son[a-z]+\s*=|javascript:|<iframe[\s>]|<embed[\s>]|<object[\s>]/i;
+
+export function validateUploadedLogoFile(
+  file: Express.Multer.File | undefined
+): Express.Multer.File {
+  if (!file) {
+    throw new AppError('File logo wajib diunggah', 400, 'LOGO_REQUIRED');
+  }
+
+  if (!ALLOWED_LOGO_MIME_TYPES.has(file.mimetype)) {
+    throw new AppError(
+      `Format logo tidak didukung: ${file.mimetype}. Gunakan PNG, JPG, WEBP, atau SVG.`,
+      400,
+      'INVALID_IMAGE_TYPE'
+    );
+  }
+
+  if (file.size > MAX_LOGO_FILE_SIZE_BYTES) {
+    throw new AppError(
+      `Ukuran file logo melebihi batas maksimal ${MAX_LOGO_FILE_SIZE_MB} MB`,
+      400,
+      'LOGO_TOO_LARGE'
+    );
+  }
+
+  if (file.mimetype === 'image/svg+xml') {
+    const text = file.buffer.toString('utf8');
+    if (!/<svg[\s>]/i.test(text)) {
+      throw new AppError(
+        `Konten file "${file.originalname}" bukan SVG yang valid`,
+        400,
+        'INVALID_IMAGE_SIGNATURE'
+      );
+    }
+    if (UNSAFE_SVG_PATTERN.test(text)) {
+      throw new AppError(
+        'File SVG mengandung script atau atribut berbahaya. Gunakan SVG statis tanpa script.',
+        400,
+        'UNSAFE_SVG_CONTENT'
+      );
+    }
+    return file;
+  }
+
+  if (!matchesMagicBytes(file.buffer, file.mimetype)) {
+    throw new AppError(
+      `Konten file "${file.originalname}" tidak sesuai dengan signature gambar ${file.mimetype}`,
+      400,
+      'INVALID_IMAGE_SIGNATURE'
+    );
+  }
+
+  return file;
+}
 
 function matchesMagicBytes(buffer: Buffer, mimetype: string): boolean {
   if (buffer.length < 12) {

@@ -21,3 +21,12 @@ export async function updateAdminSettings(
   );
   return response.data.data.settings;
 }
+
+export async function uploadAdminLogo(file: File): Promise<WebsiteSettingItem> {
+  const formData = new FormData();
+  formData.append('logo', file);
+  const response = await apiClient.post<
+    ApiSuccessResponse<{ settings: WebsiteSettingItem; logoUrl: string }>
+  >('/admin/settings/logo', formData, { timeout: 30000 });
+  return response.data.data.settings;
+}

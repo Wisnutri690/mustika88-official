@@ -83,3 +83,32 @@ export async function updateWebsiteSetting(
     return updated;
   });
 }
+
+export async function updateWebsiteLogo(
+  logoUrl: string,
+  actor: AuthenticatedAdmin
+): Promise<WebsiteSetting> {
+  return prisma.$transaction(async (tx) => {
+    const existing = await tx.websiteSetting.findUnique({ where: { id: 1 } });
+    if (!existing) {
+      throw new AppError('WebsiteSetting singleton (id=1) belum tersedia', 404, 'SETTINGS_NOT_FOUND');
+    }
+
+    const updated = await tx.websiteSetting.update({
+      where: { id: 1 },
+      data: { companyLogoUrl: logoUrl },
+    });
+
+    await recordAuditLog(tx, {
+      actorId: actor.id,
+      actorName: actor.name,
+      action: 'SETTINGS_UPDATED',
+      entity: 'WebsiteSetting',
+      entityId: '1',
+      beforeData: { companyLogoUrl: existing.companyLogoUrl },
+      afterData: { companyLogoUrl: updated.companyLogoUrl },
+    });
+
+    return updated;
+  });
+}

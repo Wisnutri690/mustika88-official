@@ -7,10 +7,12 @@ import {
   Save,
 } from 'lucide-react';
 import { ErrorAlert, LoadingState } from '../../components/ui';
+import { LogoUploadField } from '../../components/admin/settings/LogoUploadField';
 import { extractApiError } from '../../services/api';
 import {
   getAdminSettings,
   updateAdminSettings,
+  uploadAdminLogo,
 } from '../../services/settings.service';
 import type {
   OperatingHoursConfig,
@@ -39,6 +41,8 @@ export function WebsiteSettingsPage() {
   const [companyName, setCompanyName] = useState('');
   const [companyDescription, setCompanyDescription] = useState('');
   const [companyLogoUrl, setCompanyLogoUrl] = useState('');
+  const [logoUploading, setLogoUploading] = useState(false);
+  const [logoError, setLogoError] = useState<string | null>(null);
   const [showroomAddress, setShowroomAddress] = useState('');
   const [googleMapsUrl, setGoogleMapsUrl] = useState('');
   const [googleMapsEmbedUrl, setGoogleMapsEmbedUrl] = useState('');
@@ -130,6 +134,26 @@ export function WebsiteSettingsPage() {
   useEffect(() => {
     void fetchSettings();
   }, [fetchSettings]);
+
+  const handleLogoUpload = async (file: File): Promise<boolean> => {
+    setLogoUploading(true);
+    setLogoError(null);
+    setSuccessMessage(null);
+    try {
+      const updated = await uploadAdminLogo(file);
+      const nextLogoUrl = updated.companyLogoUrl ?? '';
+      setCompanyLogoUrl(nextLogoUrl);
+      setRawSetting((prev) => (prev ? { ...prev, companyLogoUrl: updated.companyLogoUrl } : updated));
+      setSuccessMessage('Logo website berhasil diunggah dan disimpan.');
+      return true;
+    } catch (err) {
+      const parsed = extractApiError(err, 'Gagal mengunggah logo.');
+      setLogoError(parsed.message);
+      return false;
+    } finally {
+      setLogoUploading(false);
+    }
+  };
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -256,7 +280,7 @@ export function WebsiteSettingsPage() {
           </button>
           <button
             type="submit"
-            disabled={saving}
+            disabled={saving || logoUploading}
             className="inline-flex items-center gap-2 rounded-sm bg-[#EA580C] px-5 py-2 text-xs font-bold uppercase tracking-wider text-white hover:bg-[#C2410C] disabled:opacity-60"
           >
             {saving ? (
@@ -319,34 +343,17 @@ export function WebsiteSettingsPage() {
                   className="w-full rounded-sm border border-slate-300 bg-white px-3.5 py-2 text-sm text-[#0F172A] outline-none focus:border-[#1E3A8A]"
                 />
               </div>
-
-              <div>
-                <label
-                  htmlFor="setting-logo-url"
-                  className="mb-1.5 block text-xs font-semibold text-[#334155]"
-                >
-                  URL Logo (Opsional)
-                </label>
-                <div className="flex items-center gap-2">
-                  {companyLogoUrl.trim().startsWith('http') && (
-                    <img
-                      src={companyLogoUrl.trim()}
-                      alt="Logo"
-                      className="h-9 w-9 shrink-0 rounded-sm border border-[#E2E8F0] object-cover"
-                    />
-                  )}
-                  <input
-                    id="setting-logo-url"
-                    type="url"
-                    maxLength={1000}
-                    value={companyLogoUrl}
-                    onChange={(e) => setCompanyLogoUrl(e.target.value)}
-                    placeholder="https://..."
-                    className="min-w-0 flex-1 rounded-sm border border-slate-300 bg-white px-3 py-2 text-sm text-[#0F172A] outline-none focus:border-[#1E3A8A]"
-                  />
-                </div>
-              </div>
             </div>
+
+            <LogoUploadField
+              currentUrl={companyLogoUrl}
+              uploading={logoUploading}
+              disabled={saving}
+              errorMessage={logoError}
+              onUpload={handleLogoUpload}
+              onClientError={setLogoError}
+              onRemove={() => setCompanyLogoUrl('')}
+            />
 
             <div>
               <label

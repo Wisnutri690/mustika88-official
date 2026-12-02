@@ -46,6 +46,8 @@ export function errorHandler(
         message = 'Ukuran file video melebihi batas maksimal 4 MB';
       } else if (req.originalUrl.includes('/marketings')) {
         message = 'Ukuran foto profil marketing melebihi batas maksimal 2 MB';
+      } else if (req.originalUrl.includes('/settings/logo')) {
+        message = 'Ukuran file logo melebihi batas maksimal 2 MB';
       } else {
         message = `Ukuran file melebihi batas maksimal ${env.MAX_IMAGE_FILE_SIZE_MB} MB`;
       }
