@@ -149,7 +149,6 @@ export function PublicVehicleDetailPage() {
   }, [idOrSlug]);
 
   useEffect(() => {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
     void fetchVehicle();
   }, [fetchVehicle]);
 
@@ -320,20 +319,18 @@ export function PublicVehicleDetailPage() {
       <BlueprintBackdrop
         variant="hero"
         position="right"
-        tag="MUSTIKA 88 // LEMBAR SPESIFIKASI"
         watermarkText="MUSTIKA 88"
       />
       <BlueprintBackdrop
         variant="heavy"
         position="left"
-        tag="MUSTIKA 88 // CEK FISIK UNIT"
         watermarkText="HEAVY DUTY TRUCKS"
       />
 
       <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <nav
           aria-label="Breadcrumb"
-          className="mb-6 flex flex-wrap items-center gap-1.5 border-b border-slate-900/10 pb-4 font-mono text-xs text-slate-500"
+          className="mb-6 flex flex-wrap items-center gap-1.5 border-b border-slate-900/10 pb-4 text-xs font-medium text-slate-500"
         >
           <Link to="/" className="hover:text-[#1E3A8A]">
             Beranda
@@ -601,18 +598,12 @@ export function PublicVehicleDetailPage() {
                   <div className="w-[14%] bg-[#EA580C]" />
                 </div>
                 <div className="border-b border-slate-900/10 bg-[#F8FAFC] px-5 py-4">
-                  <div className="font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-[#EA580C] tabular-nums">
-                    01 / SPEK MESIN &amp; KAROSERI
-                  </div>
-                  <h2 className="mt-1.5 text-[#0F172A]">
-                    <span className="block font-sans text-base font-normal tracking-normal text-slate-600 sm:text-xl">
-                      Rincian mesin, transmisi, &amp; bodi unit —
-                    </span>
-                    <span className="font-editorial mt-1 block text-3xl font-extrabold sm:text-5xl">
-                      Spesifikasi{' '}
-                      <span className="font-black text-[#1E3A8A]">Unit</span>
-                    </span>
+                  <h2 className="font-sans text-xl font-extrabold tracking-tight text-slate-900 sm:text-2xl">
+                    Spesifikasi <span className="text-[#1E3A8A]">Unit</span>
                   </h2>
+                  <p className="mt-1 text-sm font-semibold text-slate-600 sm:text-base">
+                    Rincian mesin, transmisi, dan karoseri unit
+                  </p>
                 </div>
 
                 <dl className="grid grid-cols-1 border-t border-slate-900/10 sm:grid-cols-2 lg:grid-cols-3">
@@ -621,7 +612,7 @@ export function PublicVehicleDetailPage() {
                       key={spec.label}
                       className="min-w-0 border-b border-r border-slate-900/10 p-4"
                     >
-                      <dt className="font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-500">
+                      <dt className="text-xs font-medium text-slate-500">
                         {spec.label}
                       </dt>
                       <dd
@@ -637,7 +628,7 @@ export function PublicVehicleDetailPage() {
 
                 {specificationEntries.length > 0 && (
                   <div className="border-t border-slate-900/10 p-5">
-                    <h3 className="font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-[#1E3A8A]">
+                    <h3 className="text-sm font-semibold text-slate-800">
                       Detail Spesifikasi Tambahan
                     </h3>
                     <dl className="mt-3 divide-y divide-slate-900/10 overflow-hidden rounded-lg border border-slate-900/10">
@@ -662,18 +653,12 @@ export function PublicVehicleDetailPage() {
 
             <RevealOnScroll>
               <section className="overflow-hidden rounded-xl border border-slate-900/15 border-t-[3px] border-t-[#1E3A8A] bg-white p-5 shadow-sm transition-all duration-200 hover:shadow-md sm:p-6">
-                <div className="font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-[#EA580C] tabular-nums">
-                  02 / KONDISI FISIK &amp; SURAT
-                </div>
-                <h2 className="mt-1.5 text-[#0F172A]">
-                  <span className="block font-sans text-base font-normal tracking-normal text-slate-600 sm:text-xl">
-                    Catatan mesin, sasis, &amp; kelengkapan pajak/KIR —
-                  </span>
-                  <span className="font-editorial mt-1 block text-3xl font-extrabold sm:text-5xl">
-                    Kondisi{' '}
-                    <span className="font-black text-[#EA580C]">Unit</span>
-                  </span>
+                <h2 className="font-sans text-xl font-extrabold tracking-tight text-slate-900 sm:text-2xl">
+                  Kondisi <span className="text-[#EA580C]">Unit</span>
                 </h2>
+                <p className="mt-1 text-sm font-semibold text-slate-600 sm:text-base">
+                  Catatan mesin, sasis, dan kelengkapan pajak/KIR
+                </p>
                 {vehicle.description?.trim() ? (
                   <p className="mt-4 border-t border-slate-900/10 pt-4 whitespace-pre-line font-sans text-sm font-normal leading-relaxed text-slate-600">
                     {vehicle.description}
@@ -726,11 +711,12 @@ export function PublicVehicleDetailPage() {
                     )}
                   </div>
 
-                  <p className="mt-4 font-mono text-xs font-semibold uppercase tracking-[0.14em] tabular-nums text-[#1E3A8A]">
-                    {vehicle.brand} / {vehicle.model} / {vehicle.year} /{' '}
-                    {vehicle.category}
+                  <p className="mt-4 text-xs font-semibold text-[#1E3A8A] sm:text-sm">
+                    {vehicle.brand} • {vehicle.model} •{' '}
+                    <span className="font-mono tabular-nums">{vehicle.year}</span>{' '}
+                    • {vehicle.category}
                   </p>
-                  <h1 className="font-editorial mt-2 text-3xl font-black text-[#0F172A] sm:text-4xl">
+                  <h1 className="mt-1.5 font-sans text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">
                     {vehicle.name}
                   </h1>
 
@@ -742,7 +728,7 @@ export function PublicVehicleDetailPage() {
                     }`}
                   >
                     <div
-                      className={`font-mono text-[10px] font-semibold uppercase tracking-[0.18em] ${
+                      className={`text-xs font-semibold ${
                         isSold ? 'text-slate-500' : 'text-[#1E3A8A]'
                       }`}
                     >
@@ -807,7 +793,7 @@ export function PublicVehicleDetailPage() {
                   </div>
 
                   <div className="mt-6 border-t border-slate-900/10 pt-5">
-                    <div className="font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-[#1E3A8A]">
+                    <div className="text-sm font-bold text-slate-900">
                       Lokasi Showroom
                     </div>
                     <div className="mt-3 flex items-start gap-2.5 text-xs text-slate-600">

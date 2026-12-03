@@ -9,7 +9,6 @@ const TRUCK_PHOTO_SRC_MAP: Record<TruckPhotoBackdropVariant, string> = {
 interface BlueprintBackdropProps {
   variant?: TruckPhotoBackdropVariant;
   position?: 'right' | 'left' | 'full';
-  tag?: string;
   watermarkText?: string;
   density?: 'standard' | 'footer';
 }
@@ -52,7 +51,6 @@ export function HeroTruckBackdrop() {
 export function BlueprintBackdrop({
   variant = 'cargo',
   position = 'right',
-  tag = 'MUSTIKA 88 // SHOWROOM TRUK',
   watermarkText = 'MUSTIKA 88',
   density = 'standard',
 }: BlueprintBackdropProps) {
@@ -99,13 +97,6 @@ export function BlueprintBackdrop({
       <div className="absolute inset-0 bg-gradient-to-b from-white/75 via-transparent to-white/80" />
 
       <div className="absolute -right-8 top-0 h-14 w-24 -skew-x-12 bg-fleet-stripes-subtle opacity-70 sm:h-16 sm:w-32" />
-
-      <div className="absolute left-3 top-3 flex items-center gap-2 text-slate-900/35 sm:left-6 sm:top-4">
-        <span className="h-2 w-2 border-l border-t border-[#EA580C]/55" />
-        <span className="font-mono text-[9px] font-medium uppercase tracking-[0.2em] sm:text-[10px]">
-          {tag}
-        </span>
-      </div>
 
       <div
         className={`font-editorial absolute ${watermarkPositionClass} text-2xl font-bold uppercase text-[#1E3A8A]/[0.045] sm:text-4xl lg:text-5xl`}

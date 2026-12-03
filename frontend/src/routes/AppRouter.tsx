@@ -1,4 +1,5 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { ScrollToTop } from '../components/ScrollToTop';
 import { ProtectedAdminRoute } from '../components/auth/ProtectedAdminRoute';
 import { AuthProvider } from '../contexts/AuthContext';
 import { AdminLayout } from '../layouts/AdminLayout';
@@ -19,6 +20,7 @@ import { PublicVehicleDetailPage } from '../pages/public/PublicVehicleDetailPage
 export function AppRouter() {
   return (
     <BrowserRouter>
+      <ScrollToTop />
       <AuthProvider>
         <Routes>
           <Route element={<PublicLayout />}>

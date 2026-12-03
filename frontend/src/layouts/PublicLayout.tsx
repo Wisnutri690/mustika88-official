@@ -85,7 +85,7 @@ function PublicLayoutShell() {
   );
 
   const navLinkClass = ({ isActive }: { isActive: boolean }) =>
-    `border-b-2 py-1 text-xs font-semibold uppercase tracking-[0.12em] transition-colors ${
+    `border-b-2 py-1 text-sm font-semibold transition-colors ${
       isActive
         ? 'border-[#EA580C] text-[#1E3A8A]'
         : 'border-transparent text-[#334155] hover:border-slate-900/20 hover:text-[#1E3A8A]'
@@ -114,10 +114,10 @@ function PublicLayoutShell() {
               </div>
             )}
             <div className="min-w-0">
-              <div className="font-editorial truncate text-xl font-extrabold text-[#0F172A] sm:text-2xl">
+              <div className="truncate font-sans text-lg font-extrabold tracking-tight text-slate-900 sm:text-xl">
                 {settings.companyName}
               </div>
-              <div className="truncate font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-[#1E3A8A]">
+              <div className="truncate text-xs font-semibold text-[#1E3A8A]">
                 Showroom Truk &amp; Angkutan
               </div>
             </div>
@@ -135,13 +135,13 @@ function PublicLayoutShell() {
             </NavLink>
             <Link
               to="/#tim-marketing"
-              className="border-b-2 border-transparent py-1 text-xs font-semibold uppercase tracking-[0.12em] text-[#334155] transition-colors hover:border-slate-900/20 hover:text-[#1E3A8A]"
+              className="border-b-2 border-transparent py-1 text-sm font-semibold text-[#334155] transition-colors hover:border-slate-900/20 hover:text-[#1E3A8A]"
             >
               Tim Marketing
             </Link>
             <Link
               to="/#lokasi-showroom"
-              className="border-b-2 border-transparent py-1 text-xs font-semibold uppercase tracking-[0.12em] text-[#334155] transition-colors hover:border-slate-900/20 hover:text-[#1E3A8A]"
+              className="border-b-2 border-transparent py-1 text-sm font-semibold text-[#334155] transition-colors hover:border-slate-900/20 hover:text-[#1E3A8A]"
             >
               Lokasi Showroom
             </Link>
@@ -186,10 +186,10 @@ function PublicLayoutShell() {
           <div className="fixed inset-y-0 right-0 flex w-72 max-w-[85vw] flex-col border-l border-slate-900/15 bg-white shadow-xl">
             <div className="flex items-center justify-between border-b border-slate-900/10 px-5 py-4">
               <div className="min-w-0">
-                <div className="font-editorial truncate text-lg font-extrabold text-[#0F172A]">
+                <div className="truncate font-sans text-base font-extrabold tracking-tight text-slate-900">
                   {settings.companyName}
                 </div>
-                <div className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#1E3A8A]">
+                <div className="text-xs font-semibold text-[#1E3A8A]">
                   Navigasi Showroom
                 </div>
               </div>
@@ -208,7 +208,7 @@ function PublicLayoutShell() {
                 to="/"
                 end
                 className={({ isActive }) =>
-                  `border-l-2 px-3.5 py-3 text-xs font-semibold uppercase tracking-[0.12em] ${
+                  `border-l-2 px-3.5 py-3 text-sm font-semibold ${
                     isActive
                       ? 'border-l-[#EA580C] bg-[#F8FAFC] text-[#1E3A8A]'
                       : 'border-l-transparent text-[#334155] hover:bg-slate-50'
@@ -220,7 +220,7 @@ function PublicLayoutShell() {
               <NavLink
                 to="/vehicles"
                 className={({ isActive }) =>
-                  `border-l-2 px-3.5 py-3 text-xs font-semibold uppercase tracking-[0.12em] ${
+                  `border-l-2 px-3.5 py-3 text-sm font-semibold ${
                     isActive
                       ? 'border-l-[#EA580C] bg-[#F8FAFC] text-[#1E3A8A]'
                       : 'border-l-transparent text-[#334155] hover:bg-slate-50'
@@ -231,13 +231,13 @@ function PublicLayoutShell() {
               </NavLink>
               <Link
                 to="/#tim-marketing"
-                className="border-l-2 border-l-transparent px-3.5 py-3 text-xs font-semibold uppercase tracking-[0.12em] text-[#334155] hover:bg-slate-50"
+                className="border-l-2 border-l-transparent px-3.5 py-3 text-sm font-semibold text-[#334155] hover:bg-slate-50"
               >
                 Tim Marketing
               </Link>
               <Link
                 to="/#lokasi-showroom"
-                className="border-l-2 border-l-transparent px-3.5 py-3 text-xs font-semibold uppercase tracking-[0.12em] text-[#334155] hover:bg-slate-50"
+                className="border-l-2 border-l-transparent px-3.5 py-3 text-sm font-semibold text-[#334155] hover:bg-slate-50"
               >
                 Lokasi Showroom
               </Link>
@@ -265,7 +265,6 @@ function PublicLayoutShell() {
         <BlueprintBackdrop
           variant="heavy"
           position="right"
-          tag="MUSTIKA 88 // SHOWROOM TRUK"
           watermarkText="HEAVY DUTY TRUCKS"
           density="footer"
         />
@@ -286,16 +285,16 @@ function PublicLayoutShell() {
                   </div>
                 )}
                 <div className="min-w-0">
-                  <div className="font-editorial truncate text-xl font-extrabold text-[#0F172A]">
+                  <div className="truncate font-sans text-lg font-extrabold tracking-tight text-slate-900">
                     {settings.companyName}
                   </div>
-                  <div className="font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-[#EA580C]">
+                  <div className="text-xs font-semibold text-[#EA580C]">
                     Jual Beli Truk Siap Kerja
                   </div>
                 </div>
               </div>
 
-              <p className="mt-4 text-xs leading-relaxed text-slate-600">
+              <p className="mt-4 text-sm font-normal leading-relaxed text-slate-600">
                 {settings.companyDescription}
               </p>
 
@@ -318,10 +317,10 @@ function PublicLayoutShell() {
             </div>
 
             <div className="border-t border-slate-900/10 pt-5 sm:border-t-0 sm:pt-0 lg:col-span-2 lg:border-l lg:border-slate-900/10 lg:pl-6">
-              <h3 className="font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-[#1E3A8A] tabular-nums">
-                01 / Navigasi
+              <h3 className="text-base font-bold tracking-tight text-slate-900">
+                Navigasi
               </h3>
-              <ul className="mt-4 space-y-2.5 text-xs font-medium">
+              <ul className="mt-4 space-y-2.5 text-sm font-normal">
                 <li>
                   <Link to="/" className="text-slate-600 hover:text-[#EA580C]">
                     Beranda
@@ -355,10 +354,10 @@ function PublicLayoutShell() {
             </div>
 
             <div className="border-t border-slate-900/10 pt-5 lg:col-span-3 lg:border-l lg:border-t-0 lg:border-slate-900/10 lg:pl-6 lg:pt-0">
-              <h3 className="font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-[#1E3A8A] tabular-nums">
-                02 / Kontak &amp; Alamat
+              <h3 className="text-base font-bold tracking-tight text-slate-900">
+                Kontak &amp; Alamat
               </h3>
-              <ul className="mt-4 space-y-3 text-xs text-slate-600">
+              <ul className="mt-4 space-y-3 text-sm font-normal text-slate-600">
                 <li className="flex items-start gap-2.5">
                   <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#EA580C]" />
                   <span className="leading-relaxed">{settings.showroomAddress}</span>
@@ -415,9 +414,9 @@ function PublicLayoutShell() {
             </div>
 
             <div className="border-t border-slate-900/10 pt-5 lg:col-span-3 lg:border-l lg:border-t-0 lg:border-slate-900/10 lg:pl-6 lg:pt-0">
-              <h3 className="flex items-center gap-2 font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-[#1E3A8A] tabular-nums">
-                <Clock className="h-3.5 w-3.5 text-[#EA580C]" />
-                <span>03 / Jam Operasional</span>
+              <h3 className="flex items-center gap-2 text-base font-bold tracking-tight text-slate-900">
+                <Clock className="h-4 w-4 text-[#EA580C]" />
+                <span>Jam Operasional</span>
               </h3>
               <dl className="mt-4 divide-y divide-slate-900/10 rounded-xl border border-slate-900/15 bg-white px-3.5 py-1 text-xs shadow-sm">
                 {OPERATING_DAY_ENTRIES.map((day) => {
@@ -445,7 +444,7 @@ function PublicLayoutShell() {
               © {new Date().getFullYear()} {settings.companyName}. Seluruh hak
               cipta dilindungi.
             </span>
-            <span className="font-mono text-[11px] uppercase tracking-[0.16em] text-slate-300">
+            <span className="text-xs font-medium text-slate-300">
               Mustika 88 — Showroom Truk &amp; Angkutan
             </span>
           </div>

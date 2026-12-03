@@ -254,13 +254,11 @@ export function PublicCatalogPage() {
       <BlueprintBackdrop
         variant="cargo"
         position="right"
-        tag="MUSTIKA 88 // KATALOG STOK"
         watermarkText="HEAVY DUTY TRUCKS"
       />
       <BlueprintBackdrop
         variant="heavy"
         position="left"
-        tag="MUSTIKA 88 // UNIT READY"
         watermarkText="MUSTIKA 88"
       />
 
@@ -268,12 +266,12 @@ export function PublicCatalogPage() {
         <RevealOnScroll initialVisible>
           <div className="flex flex-col gap-3 border-b border-slate-900/15 pb-4 sm:flex-row sm:items-end sm:justify-between sm:pb-5">
             <div className="min-w-0">
-              <div className="font-mono text-[11px] font-medium uppercase tracking-[0.18em] text-[#EA580C] tabular-nums">
-                01 / DAFTAR STOK GARASI
-              </div>
-              <h1 className="mt-1 font-display text-2xl font-extrabold leading-tight tracking-[-0.03em] text-[#0F172A] sm:text-4xl">
-                Katalog <span className="font-black text-[#1E3A8A]">Unit</span>
+              <h1 className="font-sans text-2xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">
+                Katalog <span className="text-[#1E3A8A]">Unit</span>
               </h1>
+              <p className="mt-1 text-sm font-semibold text-slate-600 sm:text-base">
+                Daftar stok truk &amp; kendaraan niaga siap kerja di garasi kami
+              </p>
             </div>
 
             <button
@@ -300,7 +298,7 @@ export function PublicCatalogPage() {
           <div className="p-3 sm:p-4">
             <div className="space-y-3">
               <div>
-                <div className="mb-1.5 font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-[#64748B]">
+                <div className="mb-1.5 text-xs font-semibold text-slate-700">
                   Merk
                 </div>
                 <div
@@ -317,7 +315,7 @@ export function PublicCatalogPage() {
                         next.delete('page');
                       })
                     }
-                    className={`shrink-0 rounded-full border px-3.5 py-1.5 font-mono text-[11px] font-semibold uppercase tracking-wide transition-colors ${
+                    className={`shrink-0 rounded-full border px-3.5 py-1.5 font-sans text-xs font-semibold transition-colors ${
                       urlBrand === ''
                         ? 'border-[#1E3A8A] bg-[#1E3A8A] text-white shadow-sm'
                         : 'border-slate-900/15 bg-white text-[#334155] hover:border-[#1E3A8A] hover:text-[#1E3A8A]'
@@ -339,7 +337,7 @@ export function PublicCatalogPage() {
                             next.delete('page');
                           })
                         }
-                        className={`shrink-0 rounded-full border px-3.5 py-1.5 font-mono text-[11px] font-semibold uppercase tracking-wide transition-colors ${
+                        className={`shrink-0 rounded-full border px-3.5 py-1.5 font-sans text-xs font-semibold transition-colors ${
                           active
                             ? 'border-[#1E3A8A] bg-[#1E3A8A] text-white shadow-sm'
                             : 'border-slate-900/15 bg-white text-[#334155] hover:border-[#1E3A8A] hover:text-[#1E3A8A]'
@@ -353,7 +351,7 @@ export function PublicCatalogPage() {
               </div>
 
               <div className="border-t border-slate-900/10 pt-3">
-                <div className="mb-1.5 font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-[#64748B]">
+                <div className="mb-1.5 text-xs font-semibold text-slate-700">
                   Model / Karoseri
                 </div>
                 <div
@@ -370,7 +368,7 @@ export function PublicCatalogPage() {
                         next.delete('page');
                       })
                     }
-                    className={`shrink-0 rounded-full border px-3.5 py-1.5 font-mono text-[11px] font-semibold uppercase tracking-wide transition-colors ${
+                    className={`shrink-0 rounded-full border px-3.5 py-1.5 font-sans text-xs font-semibold transition-colors ${
                       urlCategory === ''
                         ? 'border-[#1E3A8A] bg-[#1E3A8A] text-white shadow-sm'
                         : 'border-slate-900/15 bg-white text-[#334155] hover:border-[#1E3A8A] hover:text-[#1E3A8A]'
@@ -392,7 +390,7 @@ export function PublicCatalogPage() {
                             next.delete('page');
                           })
                         }
-                        className={`shrink-0 rounded-full border px-3.5 py-1.5 font-mono text-[11px] font-semibold uppercase tracking-wide transition-colors ${
+                        className={`shrink-0 rounded-full border px-3.5 py-1.5 font-sans text-xs font-semibold transition-colors ${
                           active
                             ? 'border-[#1E3A8A] bg-[#1E3A8A] text-white shadow-sm'
                             : 'border-slate-900/15 bg-white text-[#334155] hover:border-[#1E3A8A] hover:text-[#1E3A8A]'
@@ -409,13 +407,15 @@ export function PublicCatalogPage() {
         </RevealOnScroll>
 
         {!loading && !errorMessage && (
-          <RevealOnScroll className="mt-4 flex flex-wrap items-center justify-between gap-2 border-b border-slate-900/15 pb-2.5 font-mono text-xs tabular-nums text-[#334155]">
+          <RevealOnScroll className="mt-4 flex flex-wrap items-center justify-between gap-2 border-b border-slate-900/15 pb-2.5 text-sm font-medium text-slate-600">
             <div>
-              TOTAL HASIL //{' '}
-              <span className="font-semibold text-[#1E3A8A]">{pagination.total}</span>{' '}
-              UNIT DITEMUKAN
+              Menampilkan{' '}
+              <span className="font-mono font-bold tabular-nums text-[#1E3A8A]">
+                {pagination.total}
+              </span>{' '}
+              unit
               {urlBrand.trim() && (
-                <span className="ml-2 text-[#EA580C]">
+                <span className="ml-1.5 font-semibold text-[#EA580C]">
                   ({urlBrand.trim()})
                 </span>
               )}
@@ -424,7 +424,7 @@ export function PublicCatalogPage() {
               <button
                 type="button"
                 onClick={handleResetFilters}
-                className="inline-flex items-center gap-1 font-mono text-[11px] font-semibold uppercase text-[#EA580C] hover:text-[#C2410C]"
+                className="inline-flex items-center gap-1 text-xs font-semibold text-[#EA580C] hover:text-[#C2410C]"
               >
                 <RotateCcw className="h-3 w-3" />
                 <span>Reset</span>
@@ -477,11 +477,11 @@ export function PublicCatalogPage() {
             </RevealOnScroll>
           ) : (
             <div className="space-y-8">
-              <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
                 {items.map((vehicle, index) => (
                   <RevealOnScroll
                     key={vehicle.id}
-                    delayMs={(index % 3) * 60}
+                    delayMs={(index % 4) * 45}
                     className="flex flex-col [&>*]:w-full [&>*]:flex-1"
                   >
                     <PublicVehicleCard
