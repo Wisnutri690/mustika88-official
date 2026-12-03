@@ -4,7 +4,6 @@ import {
   useMemo,
   useRef,
   useState,
-  type FormEvent,
 } from 'react';
 import {
   ArrowRight,
@@ -14,10 +13,9 @@ import {
   ExternalLink,
   MapPin,
   MessageCircle,
-  Search,
   Users,
 } from 'lucide-react';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import {
   BlueprintBackdrop,
   FleetStripeDivider,
@@ -39,11 +37,6 @@ import type {
   PublicMarketingItem,
   PublicVehicleItem,
 } from '../../types/public';
-
-interface CategorySummary {
-  name: string;
-  count: number;
-}
 
 const OPERATING_DAY_ENTRIES: Array<{ key: string; label: string }> = [
   { key: 'monday', label: 'Senin' },
@@ -155,9 +148,6 @@ function parseHeroHeadline(
 export function HomePage() {
   const { settings, openWhatsappLead } = usePublicSettings();
   const location = useLocation();
-  const navigate = useNavigate();
-
-  const [quickSearch, setQuickSearch] = useState('');
 
   const [featuredVehicles, setFeaturedVehicles] = useState<PublicVehicleItem[]>([]);
   const [isFeaturedFallback, setIsFeaturedFallback] = useState(false);
@@ -248,30 +238,6 @@ export function HomePage() {
     [catalogVehiclesForCategories],
   );
 
-  const categories = useMemo<CategorySummary[]>(() => {
-    const counts = new Map<string, number>();
-    for (const vehicle of catalogVehiclesForCategories) {
-      const cat = vehicle.category?.trim();
-      if (!cat) {
-        continue;
-      }
-      counts.set(cat, (counts.get(cat) ?? 0) + 1);
-    }
-    return Array.from(counts.entries())
-      .map(([name, count]) => ({ name, count }))
-      .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
-  }, [catalogVehiclesForCategories]);
-
-  const handleQuickSearchSubmit = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    const trimmed = quickSearch.trim();
-    if (!trimmed) {
-      navigate('/vehicles');
-      return;
-    }
-    navigate(`/vehicles?search=${encodeURIComponent(trimmed)}`);
-  };
-
   const heroTitle =
     settings.websiteConfig?.heroTitle?.trim() || settings.companyName;
   const heroSubtitle =
@@ -283,15 +249,33 @@ export function HomePage() {
       <section className="relative overflow-hidden border-b border-slate-900/15 bg-white">
         <HeroTruckBackdrop />
 
-        <div className="relative z-10 mx-auto max-w-7xl px-4 pb-14 pt-10 sm:px-6 sm:pb-16 sm:pt-14 lg:px-8 lg:pb-20 lg:pt-16">
+        <div className="relative z-10 mx-auto max-w-7xl px-4 pb-10 pt-8 sm:px-6 sm:pb-14 sm:pt-12 lg:px-8 lg:pb-16 lg:pt-14">
           <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12 lg:gap-10">
             <RevealOnScroll initialVisible className="min-w-0 lg:col-span-7">
-              <div className="border-b border-slate-900/15 pb-3 font-mono text-[11px] font-medium uppercase tracking-[0.18em] text-[#EA580C] tabular-nums">
-                00 / STOK TRUK SIAP KERJA
+              <div className="flex items-center gap-3 border-b border-slate-900/15 pb-4">
+                {settings.companyLogoUrl ? (
+                  <img
+                    src={settings.companyLogoUrl}
+                    alt={settings.companyName}
+                    className="h-14 w-14 shrink-0 rounded-xl border border-slate-900/15 bg-white p-1 object-contain shadow-sm sm:h-16 sm:w-16"
+                  />
+                ) : (
+                  <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl border border-[#1E3A8A] border-b-2 border-b-[#EA580C] bg-[#1E3A8A] font-display text-lg font-black tracking-tight text-white shadow-sm sm:h-16 sm:w-16 sm:text-xl">
+                    M88
+                  </div>
+                )}
+                <div className="min-w-0">
+                  <div className="font-mono text-[11px] font-medium uppercase tracking-[0.18em] text-[#EA580C] tabular-nums">
+                    00 / STOK TRUK SIAP KERJA
+                  </div>
+                  <div className="font-editorial truncate text-base font-extrabold text-[#0F172A] sm:text-lg">
+                    {settings.companyName}
+                  </div>
+                </div>
               </div>
 
-              <h1 className="mt-5 max-w-full text-[#0F172A]">
-                <span className="block break-words font-display text-[3.25rem] font-black leading-[0.92] tracking-[-0.03em] sm:text-7xl lg:text-[5.5rem]">
+              <h1 className="mt-4 max-w-full text-[#0F172A] sm:mt-5">
+                <span className="block break-words font-display text-[2.75rem] font-black leading-[0.94] tracking-[-0.03em] sm:text-7xl lg:text-[5.25rem]">
                   {heroHeadline.brandPrefix ? (
                     <>
                       <span className="text-[#0F172A]">
@@ -307,56 +291,23 @@ export function HomePage() {
                     </span>
                   )}
                 </span>
-                <span className="mt-2.5 block font-sans text-xl font-medium leading-tight tracking-normal text-[#334155] sm:mt-3 sm:text-3xl lg:text-4xl">
+                <span className="mt-2 block font-sans text-lg font-medium leading-tight tracking-normal text-[#334155] sm:mt-3 sm:text-3xl lg:text-4xl">
                   {heroHeadline.continuation}
                 </span>
               </h1>
 
-              <p className="mt-4 max-w-xl font-sans text-sm font-normal leading-relaxed text-slate-600 sm:mt-5 sm:text-base">
+              <p className="mt-3.5 max-w-xl font-sans text-sm font-normal leading-relaxed text-slate-600 sm:mt-4 sm:text-base">
                 {heroSubtitle}
               </p>
 
-              <form
-                onSubmit={handleQuickSearchSubmit}
-                className="mt-6 flex flex-col gap-2 rounded-xl border border-slate-900/15 bg-white/95 p-1.5 shadow-sm transition-shadow duration-200 focus-within:border-[#1E3A8A] focus-within:shadow-md sm:flex-row sm:items-center"
-              >
-                <div className="relative min-w-0 flex-1">
-                  <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-                  <input
-                    type="search"
-                    value={quickSearch}
-                    onChange={(event) => setQuickSearch(event.target.value)}
-                    placeholder="Cari merek truk, Canter, Dutro, Dump, Box, atau tahun..."
-                    aria-label="Cari unit truk di katalog"
-                    className="w-full rounded-lg border-0 bg-transparent py-2.5 pl-9 pr-3 text-sm text-[#0F172A] placeholder:text-slate-400 focus:outline-none"
-                  />
-                </div>
-                <button
-                  type="submit"
-                  className="inline-flex shrink-0 items-center justify-center gap-2 rounded-lg bg-[#EA580C] px-5 py-2.5 text-xs font-bold uppercase tracking-wider text-white transition-colors hover:bg-[#C2410C]"
-                >
-                  <span>Cari Unit</span>
-                  <ArrowRight className="h-4 w-4" />
-                </button>
-              </form>
-
-              <div className="mt-5 flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:items-center">
+              <div className="mt-5 sm:mt-6">
                 <Link
                   to="/vehicles"
-                  className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#1E3A8A] px-5 py-3 text-xs font-bold uppercase tracking-wider text-white shadow-sm transition-colors hover:bg-[#1D4ED8]"
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[#1E3A8A] px-6 py-3 text-xs font-bold uppercase tracking-wider text-white shadow-sm transition-colors hover:bg-[#1D4ED8] sm:w-auto"
                 >
-                  <CarFront className="h-4 w-4" />
                   <span>Lihat Semua Stok</span>
+                  <ArrowRight className="h-4 w-4" />
                 </Link>
-
-                <button
-                  type="button"
-                  onClick={() => openWhatsappLead({ leadSource: 'FLOATING_WA' })}
-                  className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#15803D] px-5 py-3 text-xs font-bold uppercase tracking-wider text-white shadow-sm transition-colors hover:bg-[#166534]"
-                >
-                  <MessageCircle className="h-4 w-4" />
-                  <span>Chat Marketing WA</span>
-                </button>
               </div>
             </RevealOnScroll>
 
@@ -412,9 +363,7 @@ export function HomePage() {
                   <li className="flex items-start gap-2.5 py-3">
                     <CheckSquare className="mt-0.5 h-4 w-4 shrink-0 text-[#EA580C]" />
                     <span>
-                      {categories.length > 0
-                        ? `Ada ${categories.length} jenis truk dan mobil angkutan yang siap dicek langsung di lokasi.`
-                        : 'Melayani pembelian satuan maupun borongan truk bak, box, dump, engkel, sampai tronton siap jalan.'}
+                      Melayani pembelian satuan maupun borongan truk bak, box, dump, engkel, sampai tronton siap jalan.
                     </span>
                   </li>
                 </ul>
@@ -552,88 +501,13 @@ export function HomePage() {
         </div>
       </section>
 
-      {categories.length > 0 && (
-        <>
-          <FleetStripeDivider />
-          <section className="relative overflow-hidden bg-blueprint-grid-white py-14 sm:py-16">
-            <BlueprintBackdrop
-              variant="heavy"
-              position="left"
-              tag="MUSTIKA 88 // 02 TIPE UNIT"
-              watermarkText="HEAVY DUTY TRUCKS"
-            />
-
-            <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-              <RevealOnScroll>
-                <div className="grid grid-cols-1 gap-5 border-b border-slate-900/15 pb-6 lg:grid-cols-12 lg:items-end">
-                  <div className="min-w-0 lg:col-span-7">
-                    <div className="font-mono text-xs font-semibold uppercase tracking-[0.18em] text-[#EA580C] tabular-nums">
-                      02 / TIPE BAK &amp; UNIT
-                    </div>
-                    <h2 className="mt-2 text-[#0F172A]">
-                      <span className="block font-sans text-base font-normal tracking-normal text-slate-600 sm:text-xl">
-                        Cari truk sesuai jenis muatan dan jalur kerja —
-                      </span>
-                      <span className="mt-1 block font-display text-3xl font-extrabold leading-[0.98] tracking-[-0.03em] sm:text-5xl">
-                        Kategori{' '}
-                        <span className="font-black text-[#1E3A8A]">Unit</span>
-                      </span>
-                    </h2>
-                  </div>
-
-                  <div className="flex flex-col items-start gap-2 lg:col-span-5 lg:items-end lg:text-right">
-                    <p className="max-w-md font-sans text-sm font-normal text-slate-600">
-                      Mulai dari pickup, engkel, double (CDD), box, wingbox, dump truck, sampai tronton.
-                    </p>
-                    <Link
-                      to="/vehicles"
-                      className="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#EA580C] hover:text-[#C2410C]"
-                    >
-                      Buka Filter Lengkap →
-                    </Link>
-                  </div>
-                </div>
-              </RevealOnScroll>
-
-              <RevealOnScroll
-                delayMs={80}
-                className="mt-7 overflow-hidden rounded-xl border border-slate-900/15 border-t-[3px] border-t-[#1E3A8A] bg-white/95 shadow-sm"
-              >
-                <div className="grid grid-cols-2 divide-x divide-y divide-slate-900/10 sm:grid-cols-3 lg:grid-cols-4">
-                  {categories.map((category, index) => (
-                    <Link
-                      key={category.name}
-                      to={`/vehicles?category=${encodeURIComponent(category.name)}`}
-                      className="group flex min-w-0 items-center justify-between gap-3 p-4 transition-colors hover:bg-[#F8FAFC] sm:p-5"
-                    >
-                      <div className="min-w-0">
-                        <div className="font-mono text-[10px] font-semibold tabular-nums text-[#EA580C]">
-                          {String(index + 1).padStart(2, '0')}
-                        </div>
-                        <div className="font-editorial mt-1 truncate text-lg font-extrabold text-[#0F172A] group-hover:text-[#1E3A8A]">
-                          {category.name}
-                        </div>
-                        <div className="mt-0.5 font-mono text-xs tabular-nums text-slate-500">
-                          {category.count} unit aktif
-                        </div>
-                      </div>
-                      <ArrowRight className="h-4 w-4 shrink-0 text-slate-400 transition-transform group-hover:translate-x-0.5 group-hover:text-[#1E3A8A]" />
-                    </Link>
-                  ))}
-                </div>
-              </RevealOnScroll>
-            </div>
-          </section>
-        </>
-      )}
-
       <FleetStripeDivider />
 
       <section className="relative overflow-hidden bg-blueprint-grid py-14 sm:py-20">
         <BlueprintBackdrop
           variant="hero"
           position="left"
-          tag="MUSTIKA 88 // 03 CEK FISIK & SURAT"
+          tag="MUSTIKA 88 // 02 CEK FISIK & SURAT"
           watermarkText="MUSTIKA 88"
         />
 
@@ -642,7 +516,7 @@ export function HomePage() {
             <div className="grid grid-cols-1 gap-5 border-b border-slate-900/15 pb-6 lg:grid-cols-12 lg:items-end">
               <div className="min-w-0 lg:col-span-7">
                 <div className="font-mono text-xs font-semibold uppercase tracking-[0.18em] text-[#EA580C] tabular-nums">
-                  03 / STANDAR CEK UNIT
+                  02 / STANDAR CEK UNIT
                 </div>
                 <h2 className="mt-2 text-[#0F172A]">
                   <span className="block font-sans text-base font-normal tracking-normal text-slate-600 sm:text-xl">
@@ -708,7 +582,7 @@ export function HomePage() {
         <BlueprintBackdrop
           variant="cargo"
           position="right"
-          tag="MUSTIKA 88 // 04 TIM MARKETING"
+          tag="MUSTIKA 88 // 03 TIM MARKETING"
           watermarkText="HEAVY DUTY TRUCKS"
         />
 
@@ -717,7 +591,7 @@ export function HomePage() {
             <div className="grid grid-cols-1 gap-5 border-b border-slate-900/15 pb-6 lg:grid-cols-12 lg:items-end">
               <div className="min-w-0 lg:col-span-7">
                 <div className="font-mono text-xs font-semibold uppercase tracking-[0.18em] text-[#EA580C] tabular-nums">
-                  04 / TIM MARKETING
+                  03 / TIM MARKETING
                 </div>
                 <h2 className="mt-2 text-[#0F172A]">
                   <span className="block font-sans text-base font-normal tracking-normal text-slate-600 sm:text-xl">
@@ -862,7 +736,7 @@ export function HomePage() {
         <BlueprintBackdrop
           variant="heavy"
           position="right"
-          tag="MUSTIKA 88 // 05 LOKASI"
+          tag="MUSTIKA 88 // 04 LOKASI"
           watermarkText="MUSTIKA 88"
         />
 
@@ -871,7 +745,7 @@ export function HomePage() {
             <div className="mb-8 grid grid-cols-1 gap-5 border-b border-slate-900/15 pb-6 lg:grid-cols-12 lg:items-end">
               <div className="min-w-0 lg:col-span-7">
                 <div className="font-mono text-xs font-semibold uppercase tracking-[0.18em] text-[#EA580C] tabular-nums">
-                  05 / LOKASI GARASI &amp; SHOWROOM
+                  04 / LOKASI GARASI &amp; SHOWROOM
                 </div>
                 <h2 className="mt-2 text-[#0F172A]">
                   <span className="block font-sans text-base font-normal tracking-normal text-slate-600 sm:text-xl">
