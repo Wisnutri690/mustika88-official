@@ -9,6 +9,8 @@ import {
   ArrowRight,
   CarFront,
   CheckSquare,
+  ChevronDown,
+  ChevronUp,
   Clock,
   ExternalLink,
   MapPin,
@@ -74,6 +76,8 @@ const SHOWROOM_STANDARDS = [
       'Silakan datang bawa mekanik kepercayaan Anda buat cek kolong sasis, dengar suara mesin, tes hidrolik dump, dan tes jalan di lokasi.',
   },
 ];
+
+const INITIAL_VISIBLE_MARKETINGS = 3;
 
 function isSafeHttpsEmbedUrl(value: string | null | undefined): value is string {
   if (!value) {
@@ -159,6 +163,7 @@ export function HomePage() {
   const [marketings, setMarketings] = useState<PublicMarketingItem[]>([]);
   const [marketingsLoading, setMarketingsLoading] = useState(true);
   const [marketingsError, setMarketingsError] = useState<string | null>(null);
+  const [showAllMarketings, setShowAllMarketings] = useState(false);
 
   const requestIdRef = useRef(0);
 
@@ -244,13 +249,21 @@ export function HomePage() {
     settings.websiteConfig?.heroSubtitle?.trim() || settings.companyDescription;
   const heroHeadline = parseHeroHeadline(heroTitle, settings.companyName);
 
+  const visibleMarketings = showAllMarketings
+    ? marketings
+    : marketings.slice(0, INITIAL_VISIBLE_MARKETINGS);
+  const remainingMarketingsCount = Math.max(
+    0,
+    marketings.length - INITIAL_VISIBLE_MARKETINGS,
+  );
+
   return (
     <div>
       <section className="relative overflow-hidden border-b border-slate-900/15 bg-white">
         <HeroTruckBackdrop />
 
         <div className="relative z-10 mx-auto max-w-7xl px-4 pb-10 pt-8 sm:px-6 sm:pb-14 sm:pt-12 lg:px-8 lg:pb-16 lg:pt-14">
-          <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12 lg:gap-10">
+          <div className="grid grid-cols-1 items-start gap-5 sm:gap-6 lg:grid-cols-12 lg:items-center lg:gap-10">
             <RevealOnScroll initialVisible className="min-w-0 lg:col-span-7">
               <div className="flex items-center gap-3 border-b border-slate-900/15 pb-4">
                 {settings.companyLogoUrl ? (
@@ -299,16 +312,6 @@ export function HomePage() {
               <p className="mt-3.5 max-w-xl font-sans text-sm font-normal leading-relaxed text-slate-600 sm:mt-4 sm:text-base">
                 {heroSubtitle}
               </p>
-
-              <div className="mt-5 sm:mt-6">
-                <Link
-                  to="/vehicles"
-                  className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[#1E3A8A] px-6 py-3 text-xs font-bold uppercase tracking-wider text-white shadow-sm transition-colors hover:bg-[#1D4ED8] sm:w-auto"
-                >
-                  <span>Lihat Semua Stok</span>
-                  <ArrowRight className="h-4 w-4" />
-                </Link>
-              </div>
             </RevealOnScroll>
 
             <RevealOnScroll
@@ -650,21 +653,15 @@ export function HomePage() {
                 }
               />
             ) : (
-              <div className="space-y-2.5">
-                {marketings.length > 1 && (
-                  <div className="flex items-center justify-between font-mono text-[11px] font-semibold uppercase tracking-wider text-slate-500 md:hidden">
-                    <span>Geser untuk konsultan lainnya</span>
-                    <span className="text-[#EA580C]">Geser &rarr;</span>
-                  </div>
-                )}
-                <div className="flex snap-x snap-mandatory gap-4 overflow-x-auto pb-3 scrollbar-none md:grid md:grid-cols-2 md:gap-6 md:overflow-visible md:pb-0 lg:grid-cols-4">
-                  {marketings.map((marketing) => {
+              <div>
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                  {visibleMarketings.map((marketing) => {
                     const firstName =
                       marketing.name.trim().split(/\s+/)[0] || 'Marketing';
                     return (
                       <article
                         key={marketing.id}
-                        className="flex w-[78vw] max-w-[300px] shrink-0 snap-start flex-col overflow-hidden rounded-xl border border-slate-900/15 bg-white shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-[#1E3A8A]/70 hover:shadow-md md:w-auto md:max-w-none md:shrink"
+                        className="flex flex-col overflow-hidden rounded-xl border border-slate-900/15 bg-white shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-[#1E3A8A]/70 hover:shadow-md"
                       >
                         <div aria-hidden="true" className="flex h-1 w-full shrink-0">
                           <div className="w-3/4 bg-[#1E3A8A]" />
@@ -721,6 +718,30 @@ export function HomePage() {
                     );
                   })}
                 </div>
+                {marketings.length > INITIAL_VISIBLE_MARKETINGS && (
+                  <div className="mt-6 flex justify-center">
+                    <button
+                      type="button"
+                      aria-expanded={showAllMarketings}
+                      onClick={() => setShowAllMarketings((prev) => !prev)}
+                      className="inline-flex w-full items-center justify-center gap-2 rounded-lg border border-[#1E3A8A] bg-white px-5 py-2.5 text-xs font-bold uppercase tracking-wider text-[#1E3A8A] shadow-sm transition-colors hover:bg-[#1E3A8A] hover:text-white sm:w-auto"
+                    >
+                      {showAllMarketings ? (
+                        <>
+                          <span>Tampilkan Lebih Sedikit</span>
+                          <ChevronUp className="h-4 w-4 shrink-0" />
+                        </>
+                      ) : (
+                        <>
+                          <span>
+                            Lihat Lainnya (+{remainingMarketingsCount} Konsultan)
+                          </span>
+                          <ChevronDown className="h-4 w-4 shrink-0" />
+                        </>
+                      )}
+                    </button>
+                  </div>
+                )}
               </div>
             )}
           </RevealOnScroll>
