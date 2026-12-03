@@ -13,8 +13,8 @@
 @layer components {
   .font-editorial {
     font-family: 'Archivo', 'Space Grotesk', ui-sans-serif, system-ui, sans-serif;
-    letter-spacing: -0.03em;
-    line-height: 1.02;
+    letter-spacing: -0.025em;
+    line-height: 1.06;
   }
 
   .swiss-hairline {

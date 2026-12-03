@@ -108,6 +108,7 @@ export interface StatusBadgeProps {
   size?: 'sm' | 'md';
   sharp?: boolean;
   rounded?: 'sm' | 'md' | 'full';
+  mono?: boolean;
 }
 
 export function StatusBadge({
@@ -116,6 +117,7 @@ export function StatusBadge({
   size = 'sm',
   sharp = true,
   rounded,
+  mono = false,
 }: StatusBadgeProps) {
   const style = STATUS_STYLE_MAP[status] ?? {
     badgeClass: 'bg-slate-100 text-slate-700 border-slate-200',
@@ -141,7 +143,9 @@ export function StatusBadge({
 
   return (
     <span
-      className={`inline-flex items-center gap-1.5 border font-semibold whitespace-nowrap ${radiusClass} ${sizeClass} ${style.badgeClass}`}
+      className={`inline-flex items-center gap-1.5 border font-semibold whitespace-nowrap ${
+        mono ? 'font-mono uppercase tracking-wider ' : ''
+      }${radiusClass} ${sizeClass} ${style.badgeClass}`}
     >
       <span
         className={`h-1.5 w-1.5 shrink-0 ${dotRadiusClass} ${style.dotClass}`}

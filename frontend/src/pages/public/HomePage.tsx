@@ -278,17 +278,17 @@ export function HomePage() {
                   </div>
                 )}
                 <div className="min-w-0">
-                  <div className="text-xs font-semibold text-[#EA580C] sm:text-sm">
+                  <div className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[#EA580C]">
                     Stok Truk Siap Kerja
                   </div>
-                  <div className="truncate font-sans text-base font-bold tracking-tight text-slate-900 sm:text-lg">
+                  <div className="truncate font-display text-base font-extrabold tracking-tight text-slate-900 sm:text-lg">
                     {settings.companyName}
                   </div>
                 </div>
               </div>
 
               <h1 className="mt-4 max-w-full text-slate-900 sm:mt-5">
-                <span className="block break-words font-sans text-4xl font-extrabold leading-tight tracking-tight sm:text-6xl lg:text-7xl">
+                <span className="block break-words font-display text-4xl font-black leading-[0.96] tracking-[-0.03em] sm:text-6xl lg:text-7xl">
                   {heroHeadline.brandPrefix ? (
                     <>
                       <span className="text-slate-900">
@@ -327,10 +327,10 @@ export function HomePage() {
                 </div>
                 <div className="flex items-center justify-between border-b border-slate-900/10 bg-[#1E3A8A] px-5 py-4 text-white">
                   <div className="min-w-0">
-                    <div className="text-xs font-semibold text-blue-200">
+                    <div className="font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-blue-200">
                       Cek Kondisi di Garasi
                     </div>
-                    <div className="truncate font-sans text-lg font-extrabold tracking-tight text-white">
+                    <div className="truncate font-display text-lg font-extrabold tracking-tight text-white">
                       {settings.companyName}
                     </div>
                   </div>
@@ -349,15 +349,15 @@ export function HomePage() {
                     <CheckSquare className="mt-0.5 h-4 w-4 shrink-0 text-[#EA580C]" />
                     <span>
                       Status stok selalu diupdate dari garasi showroom:{' '}
-                      <strong className="font-semibold text-[#0F172A]">
+                      <strong className="font-mono text-xs font-bold text-[#0F172A]">
                         AVAILABLE
                       </strong>{' '}
                       (ready),{' '}
-                      <strong className="font-semibold text-[#0F172A]">
+                      <strong className="font-mono text-xs font-bold text-[#0F172A]">
                         BOOKING
                       </strong>
                       , &amp; arsip{' '}
-                      <strong className="font-semibold text-[#0F172A]">
+                      <strong className="font-mono text-xs font-bold text-[#0F172A]">
                         TERJUAL
                       </strong>
                       .
@@ -373,18 +373,18 @@ export function HomePage() {
 
                 <div className="grid grid-cols-2 divide-x divide-slate-900/10 border-t border-slate-900/10 bg-[#F8FAFC]">
                   <div className="p-4">
-                    <div className="text-xs font-semibold text-slate-500">
+                    <div className="font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-500">
                       Stok Unit Ready
                     </div>
-                    <div className="mt-1 font-mono text-2xl font-semibold tabular-nums text-[#1E3A8A]">
+                    <div className="mt-1 font-mono text-2xl font-bold tabular-nums text-[#1E3A8A]">
                       {readyVehicleCount > 0 ? `${readyVehicleCount}+` : 'Siap'}
                     </div>
                   </div>
                   <div className="p-4">
-                    <div className="text-xs font-semibold text-slate-500">
+                    <div className="font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-500">
                       Marketing Siaga
                     </div>
-                    <div className="mt-1 font-mono text-2xl font-semibold tabular-nums text-[#EA580C]">
+                    <div className="mt-1 font-mono text-2xl font-bold tabular-nums text-[#EA580C]">
                       {marketings.length > 0 ? marketings.length : 'Aktif'}
                     </div>
                   </div>
@@ -408,7 +408,7 @@ export function HomePage() {
           <RevealOnScroll>
             <div className="grid grid-cols-1 gap-5 border-b border-slate-900/15 pb-6 lg:grid-cols-12 lg:items-end">
               <div className="min-w-0 lg:col-span-7">
-                <h2 className="font-sans text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl lg:text-4xl">
+                <h2 className="font-display text-2xl font-black leading-[1.02] tracking-[-0.025em] text-slate-900 sm:text-4xl lg:text-[2.65rem]">
                   {isFeaturedFallback ? (
                     <>
                       Stok <span className="text-[#1E3A8A]">Terbaru</span>
@@ -501,7 +501,7 @@ export function HomePage() {
           <RevealOnScroll>
             <div className="grid grid-cols-1 gap-5 border-b border-slate-900/15 pb-6 lg:grid-cols-12 lg:items-end">
               <div className="min-w-0 lg:col-span-7">
-                <h2 className="font-sans text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl lg:text-4xl">
+                <h2 className="font-display text-2xl font-black leading-[1.02] tracking-[-0.025em] text-slate-900 sm:text-4xl lg:text-[2.65rem]">
                   Standar Cek{' '}
                   <span className="text-[#1E3A8A]">Fisik &amp; Surat</span>
                 </h2>
@@ -521,7 +521,7 @@ export function HomePage() {
           </RevealOnScroll>
 
           <RevealOnScroll delayMs={80} className="mt-8">
-            <div className="mb-2.5 flex items-center justify-between text-xs font-semibold text-slate-500 md:hidden">
+            <div className="mb-2.5 flex items-center justify-between font-mono text-[11px] font-semibold uppercase tracking-wider text-slate-500 md:hidden">
               <span>Geser untuk standar lainnya</span>
               <span className="text-[#EA580C]">Geser &rarr;</span>
             </div>
@@ -540,7 +540,7 @@ export function HomePage() {
                     <div className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-orange-50 text-[#EA580C]">
                       <CheckSquare className="h-4 w-4" />
                     </div>
-                    <h3 className="mt-3 font-sans text-base font-bold tracking-tight text-slate-900 sm:text-lg">
+                    <h3 className="mt-3 font-display text-base font-extrabold tracking-tight text-slate-900 sm:text-lg">
                       {item.title}
                     </h3>
                     <p className="mt-2 font-sans text-sm font-normal leading-relaxed text-slate-600">
@@ -570,7 +570,7 @@ export function HomePage() {
           <RevealOnScroll>
             <div className="grid grid-cols-1 gap-5 border-b border-slate-900/15 pb-6 lg:grid-cols-12 lg:items-end">
               <div className="min-w-0 lg:col-span-7">
-                <h2 className="font-sans text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl lg:text-4xl">
+                <h2 className="font-display text-2xl font-black leading-[1.02] tracking-[-0.025em] text-slate-900 sm:text-4xl lg:text-[2.65rem]">
                   Tim Marketing{' '}
                   <span className="text-[#EA580C]">Showroom</span>
                 </h2>
@@ -653,7 +653,7 @@ export function HomePage() {
                               </div>
                             )}
                             <div className="min-w-0">
-                              <h3 className="truncate font-sans text-base font-bold tracking-tight text-slate-900 sm:text-lg">
+                              <h3 className="truncate font-display text-base font-extrabold tracking-tight text-slate-900 sm:text-lg">
                                 {marketing.name}
                               </h3>
                               <div className="mt-1">
@@ -661,6 +661,7 @@ export function HomePage() {
                                   status={marketing.status}
                                   label="Aktif Melayani"
                                   rounded="md"
+                                  mono
                                 />
                               </div>
                             </div>
@@ -736,7 +737,7 @@ export function HomePage() {
           <RevealOnScroll>
             <div className="mb-8 grid grid-cols-1 gap-5 border-b border-slate-900/15 pb-6 lg:grid-cols-12 lg:items-end">
               <div className="min-w-0 lg:col-span-7">
-                <h2 className="font-sans text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl lg:text-4xl">
+                <h2 className="font-display text-2xl font-black leading-[1.02] tracking-[-0.025em] text-slate-900 sm:text-4xl lg:text-[2.65rem]">
                   Lokasi Garasi{' '}
                   <span className="text-[#1E3A8A]">&amp; Showroom</span>
                 </h2>
@@ -762,17 +763,17 @@ export function HomePage() {
                 <div className="w-[15%] bg-[#EA580C]" />
               </div>
               <div className="p-6 sm:p-8">
-                <div className="text-xs font-semibold text-[#1E3A8A]">
+                <div className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[#1E3A8A]">
                   Alamat &amp; Operasional
                 </div>
-                <h3 className="mt-1 font-sans text-xl font-extrabold tracking-tight text-slate-900">
+                <h3 className="mt-1 font-display text-xl font-extrabold tracking-tight text-slate-900">
                   Lokasi &amp; Jadwal Buka
                 </h3>
 
                 <div className="mt-5 flex items-start gap-3 rounded-xl border border-slate-900/10 border-l-4 border-l-[#EA580C] bg-[#F8FAFC] p-4">
                   <MapPin className="mt-0.5 h-5 w-5 shrink-0 text-[#1E3A8A]" />
                   <div className="min-w-0 text-sm leading-relaxed text-[#334155]">
-                    <div className="font-sans text-base font-bold text-slate-900">
+                    <div className="font-display text-base font-bold tracking-tight text-slate-900">
                       {settings.companyName}
                     </div>
                     <p className="mt-1 text-sm font-normal leading-relaxed text-slate-600">
@@ -782,7 +783,7 @@ export function HomePage() {
                 </div>
 
                 <div className="mt-6">
-                  <div className="flex items-center gap-2 text-sm font-semibold text-slate-800">
+                  <div className="flex items-center gap-2 font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-700">
                     <Clock className="h-4 w-4 text-[#EA580C]" />
                     <span>Jadwal Buka Showroom</span>
                   </div>
@@ -847,7 +848,7 @@ export function HomePage() {
                   <div className="flex h-12 w-12 items-center justify-center rounded-lg border border-[#1E3A8A] bg-white text-[#1E3A8A]">
                     <MapPin className="h-6 w-6" />
                   </div>
-                  <h3 className="mt-4 font-sans text-lg font-bold tracking-tight text-slate-900">
+                  <h3 className="mt-4 font-display text-lg font-extrabold tracking-tight text-slate-900">
                     Peta Lokasi Showroom
                   </h3>
                   <p className="mt-2 max-w-md text-sm font-normal leading-relaxed text-slate-600">

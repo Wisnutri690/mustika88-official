@@ -90,27 +90,27 @@ export function PublicVehicleCard({
               }`}
             >
               <CarFront className="h-8 w-8 text-slate-400" />
-              <span className="text-[10px] font-medium text-slate-500">
+              <span className="font-mono text-[10px] font-medium uppercase tracking-wide text-slate-500">
                 Foto belum tersedia
               </span>
             </div>
           )}
 
           <span
-            className={`absolute left-1.5 top-1.5 rounded-sm px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wide shadow-sm sm:left-2 sm:top-2 sm:text-[10px] ${statusBadge.className}`}
+            className={`absolute left-1.5 top-1.5 rounded-sm px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase tracking-wider shadow-sm sm:left-2 sm:top-2 sm:text-[10px] ${statusBadge.className}`}
           >
             {statusBadge.label}
           </span>
 
           {vehicle.isFeatured && !isSold && (
-            <span className="absolute right-1.5 top-1.5 rounded-sm bg-[#EA580C] px-1.5 py-0.5 text-[9px] font-bold uppercase text-white shadow-sm sm:right-2 sm:top-2 sm:text-[10px]">
+            <span className="absolute right-1.5 top-1.5 rounded-sm bg-[#EA580C] px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase tracking-wider text-white shadow-sm sm:right-2 sm:top-2 sm:text-[10px]">
               Unggulan
             </span>
           )}
 
           {isSold && (
             <div className="pointer-events-none absolute inset-0 flex items-center justify-center bg-[#0F172A]/25 p-2">
-              <span className="-rotate-6 rounded-sm border border-white/90 bg-[#0F172A]/90 px-2.5 py-0.5 font-sans text-xs font-extrabold uppercase tracking-[0.18em] text-white shadow-md sm:px-3.5 sm:py-1 sm:text-sm">
+              <span className="-rotate-6 rounded-sm border border-white/90 bg-[#0F172A]/90 px-2.5 py-0.5 font-display text-xs font-black uppercase tracking-[0.2em] text-white shadow-md sm:px-3.5 sm:py-1 sm:text-sm">
                 TERJUAL
               </span>
             </div>
@@ -119,17 +119,17 @@ export function PublicVehicleCard({
 
         <div className="flex min-w-0 flex-1 flex-col p-2.5 sm:p-3">
           <p
-            className={`truncate text-[11px] font-medium ${
+            className={`truncate font-mono text-[10px] font-semibold uppercase tracking-wide tabular-nums sm:text-[11px] ${
               isSold ? 'text-slate-400' : 'text-slate-500'
             }`}
           >
             <span>{vehicle.category}</span>
             <span className="mx-1 text-slate-300">•</span>
-            <span className="font-mono tabular-nums">{vehicle.year}</span>
+            <span>{vehicle.year}</span>
           </p>
 
           <h3
-            className={`mt-1 line-clamp-2 font-sans text-xs font-bold leading-snug transition-colors sm:text-sm ${
+            className={`mt-1 line-clamp-2 font-display text-[13px] font-extrabold leading-snug tracking-tight transition-colors sm:text-[15px] ${
               isSold
                 ? 'text-slate-500 group-hover:text-slate-700'
                 : 'text-slate-900 group-hover:text-[#1E3A8A]'
@@ -140,7 +140,7 @@ export function PublicVehicleCard({
 
           <div className="mt-auto pt-2">
             <div
-              className={`truncate font-mono text-sm font-extrabold tabular-nums tracking-tight sm:text-base ${
+              className={`truncate font-mono text-sm font-bold tabular-nums tracking-tight sm:text-base ${
                 isSold
                   ? 'text-slate-400 line-through decoration-slate-400/70'
                   : 'text-[#1E3A8A]'
