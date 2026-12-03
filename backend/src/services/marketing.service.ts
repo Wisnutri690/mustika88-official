@@ -6,6 +6,7 @@ import type { AuthenticatedAdmin } from '../middlewares/auth.middleware';
 import type {
   AdminMarketingQuery,
   CreateMarketingBody,
+  ReorderMarketingsBody,
   UpdateMarketingBody,
   UpdateMarketingStatusBody,
 } from '../validators/marketing.validator';
@@ -433,5 +434,72 @@ export async function deleteMarketing(
       deletedId: id,
       name: existing.name,
     };
+  });
+}
+
+export async function reorderMarketings(
+  input: ReorderMarketingsBody,
+  actor: AuthenticatedAdmin
+): Promise<{ updatedCount: number }> {
+  return prisma.$transaction(async (tx) => {
+    const targetIds = input.items.map((item) => item.id);
+    const existingRows = await tx.marketing.findMany({
+      where: { id: { in: targetIds } },
+      select: { id: true, name: true, sortOrder: true },
+    });
+
+    if (existingRows.length !== targetIds.length) {
+      throw new AppError('Sebagian data marketing tidak ditemukan', 404, 'MARKETING_NOT_FOUND');
+    }
+
+    const existingMap = new Map(existingRows.map((row) => [row.id, row]));
+    const changes: Array<{
+      id: string;
+      name: string;
+      fromSortOrder: number;
+      toSortOrder: number;
+    }> = [];
+
+    for (const item of input.items) {
+      const current = existingMap.get(item.id)!;
+      if (current.sortOrder !== item.sortOrder) {
+        await tx.marketing.update({
+          where: { id: item.id },
+          data: { sortOrder: item.sortOrder },
+        });
+        changes.push({
+          id: item.id,
+          name: current.name,
+          fromSortOrder: current.sortOrder,
+          toSortOrder: item.sortOrder,
+        });
+      }
+    }
+
+    if (changes.length > 0) {
+      await recordAuditLog(tx, {
+        actorId: actor.id,
+        actorName: actor.name,
+        action: 'MARKETING_REORDERED',
+        entity: 'Marketing',
+        entityId: changes[0].id,
+        beforeData: {
+          items: changes.map((c) => ({
+            id: c.id,
+            name: c.name,
+            sortOrder: c.fromSortOrder,
+          })),
+        },
+        afterData: {
+          items: changes.map((c) => ({
+            id: c.id,
+            name: c.name,
+            sortOrder: c.toSortOrder,
+          })),
+        },
+      });
+    }
+
+    return { updatedCount: changes.length };
   });
 }

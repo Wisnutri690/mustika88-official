@@ -15,6 +15,7 @@ export interface MarketingFormModalProps {
   isOpen: boolean;
   mode: 'create' | 'edit';
   initialMarketing?: MarketingItem | null;
+  suggestedSortOrder?: number;
   onClose: () => void;
   onSuccess: (marketing: MarketingItem, mode: 'create' | 'edit') => void;
 }
@@ -23,6 +24,7 @@ export function MarketingFormModal({
   isOpen,
   mode,
   initialMarketing,
+  suggestedSortOrder = 1,
   onClose,
   onSuccess,
 }: MarketingFormModalProps) {
@@ -32,7 +34,7 @@ export function MarketingFormModal({
   const [existingPhotoUrl, setExistingPhotoUrl] = useState<string | null>(null);
   const [photoRemoved, setPhotoRemoved] = useState(false);
   const [bio, setBio] = useState('');
-  const [sortOrder, setSortOrder] = useState('0');
+  const [sortOrder, setSortOrder] = useState('1');
   const [status, setStatus] = useState<MarketingStatus>('ACTIVE');
   const [isActive, setIsActive] = useState(true);
 
@@ -64,11 +66,11 @@ export function MarketingFormModal({
       setPhone('');
       setExistingPhotoUrl(null);
       setBio('');
-      setSortOrder('0');
+      setSortOrder(String(suggestedSortOrder));
       setStatus('ACTIVE');
       setIsActive(true);
     }
-  }, [isOpen, mode, initialMarketing]);
+  }, [isOpen, mode, initialMarketing, suggestedSortOrder]);
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -85,7 +87,7 @@ export function MarketingFormModal({
     const parsedOrder = Number(sortOrder);
     if (!Number.isInteger(parsedOrder) || parsedOrder < 0 || parsedOrder > 10000) {
       setErrorCode('VALIDATION_ERROR');
-      setErrorMessage('Urutan harus angka bulat antara 0 dan 10000.');
+      setErrorMessage('Urutan tampil harus angka bulat antara 0 dan 10000.');
       return;
     }
 
@@ -189,7 +191,7 @@ export function MarketingFormModal({
               htmlFor="marketing-sort-order"
               className="mb-1.5 block text-xs font-semibold text-[#334155]"
             >
-              Urutan
+              Urutan Tampil
             </label>
             <input
               id="marketing-sort-order"
@@ -201,6 +203,9 @@ export function MarketingFormModal({
               onChange={(e) => setSortOrder(e.target.value)}
               className="w-full rounded-sm border border-slate-300 bg-white px-3.5 py-2.5 font-mono text-sm tabular-nums text-[#0F172A] outline-none focus:border-[#1E3A8A]"
             />
+            <p className="mt-1 text-[11px] text-slate-500">
+              Angka kecil tampil paling atas (1, 2, 3...).
+            </p>
           </div>
         </div>
 

@@ -6,6 +6,7 @@ import {
   adminMarketingQuerySchema,
   createMarketingBodySchema,
   marketingIdParamSchema,
+  reorderMarketingsBodySchema,
   updateMarketingBodySchema,
   updateMarketingStatusBodySchema,
 } from '../validators/marketing.validator';
@@ -22,6 +23,11 @@ router.post(
   uploadMarketingPhotoMiddleware,
   validateRequest({ body: createMarketingBodySchema }),
   marketingController.createMarketing
+);
+router.patch(
+  '/reorder',
+  validateRequest({ body: reorderMarketingsBodySchema }),
+  marketingController.reorderMarketings
 );
 router.put(
   '/:id',

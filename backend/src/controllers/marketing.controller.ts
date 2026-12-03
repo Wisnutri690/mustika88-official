@@ -10,6 +10,7 @@ import { getStorageProvider } from '../services/storage';
 import type {
   AdminMarketingQuery,
   CreateMarketingBody,
+  ReorderMarketingsBody,
   UpdateMarketingBody,
   UpdateMarketingStatusBody,
 } from '../validators/marketing.validator';
@@ -136,6 +137,23 @@ export async function deleteMarketing(
       throw new AppError('Authentication required', 401, 'UNAUTHORIZED');
     }
     const result = await marketingService.deleteMarketing(req.params.id, req.admin);
+    res.status(200).json({ success: true, data: result });
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function reorderMarketings(
+  req: Request,
+  res: Response,
+  next: NextFunction
+): Promise<void> {
+  try {
+    if (!req.admin) {
+      throw new AppError('Authentication required', 401, 'UNAUTHORIZED');
+    }
+    const body = req.body as ReorderMarketingsBody;
+    const result = await marketingService.reorderMarketings(body, req.admin);
     res.status(200).json({ success: true, data: result });
   } catch (err) {
     next(err);

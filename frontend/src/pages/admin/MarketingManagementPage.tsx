@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
+  ArrowDown,
   ArrowRight,
+  ArrowUp,
   CheckCircle2,
   Pencil,
   Plus,
@@ -23,6 +25,7 @@ import { extractApiError } from '../../services/api';
 import {
   deleteMarketing,
   listAdminMarketings,
+  reorderMarketings,
   updateMarketing,
   updateMarketingStatus,
 } from '../../services/marketing.service';
@@ -35,6 +38,7 @@ export function MarketingManagementPage() {
   const [errorCode, setErrorCode] = useState<string | undefined>(undefined);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
   const [statusUpdatingId, setStatusUpdatingId] = useState<string | null>(null);
+  const [reordering, setReordering] = useState(false);
 
   const [formState, setFormState] = useState<{
     isOpen: boolean;
@@ -187,11 +191,106 @@ export function MarketingManagementPage() {
     [rouletteQueue],
   );
 
+  const suggestedSortOrder = useMemo(() => {
+    if (marketings.length === 0) {
+      return 1;
+    }
+    const maxOrder = Math.max(...marketings.map((m) => m.sortOrder));
+    return Math.min(10000, Math.max(1, maxOrder + 1));
+  }, [marketings]);
+
+  const handleMoveOrder = async (
+    index: number,
+    direction: 'up' | 'down',
+  ) => {
+    const targetIndex = direction === 'up' ? index - 1 : index + 1;
+    if (
+      reordering ||
+      targetIndex < 0 ||
+      targetIndex >= marketings.length
+    ) {
+      return;
+    }
+
+    const nextList = [...marketings];
+    const current = nextList[index];
+    const neighbor = nextList[targetIndex];
+    nextList[index] = neighbor;
+    nextList[targetIndex] = current;
+
+    const hasUniqueSortOrders =
+      new Set(marketings.map((m) => m.sortOrder)).size === marketings.length;
+
+    const updates = hasUniqueSortOrders
+      ? [
+          { id: current.id, sortOrder: neighbor.sortOrder },
+          { id: neighbor.id, sortOrder: current.sortOrder },
+        ]
+      : nextList.map((item, idx) => ({
+          id: item.id,
+          sortOrder: idx + 1,
+        }));
+
+    setReordering(true);
+    setErrorMessage(null);
+    setSuccessMessage(null);
+
+    try {
+      await reorderMarketings(updates);
+      setSuccessMessage(`Urutan tampil "${current.name}" berhasil diperbarui.`);
+      await fetchMarketings();
+    } catch (err) {
+      const parsed = extractApiError(
+        err,
+        'Gagal mengubah urutan tampil marketing.',
+      );
+      setErrorCode(parsed.code);
+      setErrorMessage(parsed.message);
+    } finally {
+      setReordering(false);
+    }
+  };
+
   const columns: DataTableColumn<MarketingItem>[] = [
+    {
+      key: 'sortOrder',
+      header: 'Urutan',
+      align: 'center',
+      widthClass: 'w-[128px]',
+      render: (row, index) => (
+        <div className="inline-flex items-center gap-2 whitespace-nowrap">
+          <span className="inline-flex min-w-[2.5rem] items-center justify-center rounded-sm border border-[#CBD5E1] bg-[#F8FAFC] px-2 py-1 font-mono text-xs font-bold tabular-nums text-[#1E3A8A]">
+            #{row.sortOrder}
+          </span>
+          <div className="flex flex-col gap-0.5">
+            <button
+              type="button"
+              aria-label={`Naikkan urutan ${row.name}`}
+              title="Naikkan urutan"
+              disabled={reordering || index === 0}
+              onClick={() => void handleMoveOrder(index, 'up')}
+              className="flex h-5 w-6 items-center justify-center rounded-sm border border-slate-300 bg-white text-[#334155] transition-colors hover:border-[#1E3A8A] hover:text-[#1E3A8A] disabled:cursor-not-allowed disabled:opacity-40"
+            >
+              <ArrowUp className="h-3 w-3" />
+            </button>
+            <button
+              type="button"
+              aria-label={`Turunkan urutan ${row.name}`}
+              title="Turunkan urutan"
+              disabled={reordering || index === marketings.length - 1}
+              onClick={() => void handleMoveOrder(index, 'down')}
+              className="flex h-5 w-6 items-center justify-center rounded-sm border border-slate-300 bg-white text-[#334155] transition-colors hover:border-[#1E3A8A] hover:text-[#1E3A8A] disabled:cursor-not-allowed disabled:opacity-40"
+            >
+              <ArrowDown className="h-3 w-3" />
+            </button>
+          </div>
+        </div>
+      ),
+    },
     {
       key: 'profile',
       header: 'Foto & Nama',
-      widthClass: 'min-w-[260px]',
+      widthClass: 'min-w-[240px]',
       render: (row) => (
         <div className="flex items-center gap-3.5">
           {row.photoUrl ? (
@@ -208,9 +307,6 @@ export function MarketingManagementPage() {
 
           <div className="min-w-0">
             <div className="truncate font-bold text-[#0F172A]">{row.name}</div>
-            <div className="font-mono text-[11px] tabular-nums text-slate-500">
-              Urutan #{row.sortOrder}
-            </div>
           </div>
         </div>
       ),
@@ -488,6 +584,7 @@ export function MarketingManagementPage() {
         isOpen={formState.isOpen}
         mode={formState.mode}
         initialMarketing={formState.marketing}
+        suggestedSortOrder={suggestedSortOrder}
         onClose={() =>
           setFormState({ isOpen: false, mode: 'create', marketing: null })
         }

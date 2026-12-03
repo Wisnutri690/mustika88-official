@@ -87,7 +87,24 @@ export const adminMarketingQuerySchema = z.object({
     .transform((v) => v === 'true'),
 });
 
+export const reorderMarketingsBodySchema = z.object({
+  items: z
+    .array(
+      z.object({
+        id: z.string().uuid('Marketing ID harus berupa UUID yang valid'),
+        sortOrder: z.coerce.number().int().min(0).max(10000),
+      })
+    )
+    .min(1, 'Minimal satu marketing harus disertakan untuk mengatur urutan')
+    .max(100)
+    .refine(
+      (items) => new Set(items.map((item) => item.id)).size === items.length,
+      { message: 'Marketing ID tidak boleh duplikat dalam satu permintaan urutan' }
+    ),
+});
+
 export type CreateMarketingBody = z.infer<typeof createMarketingBodySchema>;
 export type UpdateMarketingBody = z.infer<typeof updateMarketingBodySchema>;
 export type UpdateMarketingStatusBody = z.infer<typeof updateMarketingStatusBodySchema>;
 export type AdminMarketingQuery = z.infer<typeof adminMarketingQuerySchema>;
+export type ReorderMarketingsBody = z.infer<typeof reorderMarketingsBodySchema>;

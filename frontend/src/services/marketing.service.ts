@@ -111,3 +111,18 @@ export async function deleteMarketing(id: string): Promise<DeleteMarketingResult
   );
   return response.data.data;
 }
+
+export interface ReorderMarketingItemPayload {
+  id: string;
+  sortOrder: number;
+}
+
+export async function reorderMarketings(
+  items: ReorderMarketingItemPayload[]
+): Promise<{ updatedCount: number }> {
+  const response = await apiClient.patch<ApiSuccessResponse<{ updatedCount: number }>>(
+    '/admin/marketings/reorder',
+    { items }
+  );
+  return response.data.data;
+}
