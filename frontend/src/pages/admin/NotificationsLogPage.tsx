@@ -3,10 +3,14 @@ import {
   Bell,
   Check,
   CheckCheck,
+  Clock,
   Eye,
   Loader2,
+  MessageCircle,
+  Phone,
   RefreshCw,
   RotateCcw,
+  User,
 } from 'lucide-react';
 import {
   DataTable,
@@ -27,6 +31,7 @@ import type { PaginationMeta } from '../../types/api';
 import type { MarketingItem } from '../../types/marketing';
 import type { LeadNotificationItem } from '../../types/notification';
 import { formatDateTimeWib } from '../../utils/formatDate';
+import { buildWhatsappUrl } from '../../utils/whatsapp';
 
 const DEFAULT_PAGINATION: PaginationMeta = {
   page: 1,
@@ -294,7 +299,7 @@ export function NotificationsLogPage() {
           type="button"
           onClick={() => void fetchNotifications()}
           disabled={loading}
-          className="inline-flex items-center gap-2 self-start rounded-sm border border-[#1E3A8A] bg-white px-4 py-2 text-xs font-bold uppercase tracking-wider text-[#1E3A8A] hover:bg-[#1E3A8A] hover:text-white disabled:opacity-60 sm:self-auto"
+          className="inline-flex min-h-[38px] items-center gap-2 self-start rounded-sm border border-[#1E3A8A] bg-white px-4 py-2 text-xs font-bold uppercase tracking-wider text-[#1E3A8A] hover:bg-[#1E3A8A] hover:text-white disabled:opacity-60 sm:self-auto"
         >
           <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
           Muat Ulang
@@ -317,7 +322,7 @@ export function NotificationsLogPage() {
               setStartDate(e.target.value);
               setPage(1);
             }}
-            className="w-full rounded-sm border border-slate-300 bg-white px-2.5 py-2 text-xs text-[#0F172A] outline-none focus:border-[#1E3A8A]"
+            className="min-h-[38px] w-full rounded-sm border border-slate-300 bg-white px-2.5 py-2 text-xs text-[#0F172A] outline-none focus:border-[#1E3A8A]"
           />
         </div>
 
@@ -336,7 +341,7 @@ export function NotificationsLogPage() {
               setEndDate(e.target.value);
               setPage(1);
             }}
-            className="w-full rounded-sm border border-slate-300 bg-white px-2.5 py-2 text-xs text-[#0F172A] outline-none focus:border-[#1E3A8A]"
+            className="min-h-[38px] w-full rounded-sm border border-slate-300 bg-white px-2.5 py-2 text-xs text-[#0F172A] outline-none focus:border-[#1E3A8A]"
           />
         </div>
 
@@ -354,7 +359,7 @@ export function NotificationsLogPage() {
               setMarketingId(e.target.value);
               setPage(1);
             }}
-            className="w-full rounded-sm border border-slate-300 bg-white px-3 py-2 text-xs text-[#0F172A] outline-none focus:border-[#1E3A8A]"
+            className="min-h-[38px] w-full rounded-sm border border-slate-300 bg-white px-3 py-2 text-xs text-[#0F172A] outline-none focus:border-[#1E3A8A]"
           >
             <option value="">Semua Marketing</option>
             {marketings.map((m) => (
@@ -379,7 +384,7 @@ export function NotificationsLogPage() {
               setIsReadFilter(e.target.value as '' | 'true' | 'false');
               setPage(1);
             }}
-            className="w-full rounded-sm border border-slate-300 bg-white px-3 py-2 text-xs text-[#0F172A] outline-none focus:border-[#1E3A8A]"
+            className="min-h-[38px] w-full rounded-sm border border-slate-300 bg-white px-3 py-2 text-xs text-[#0F172A] outline-none focus:border-[#1E3A8A]"
           >
             <option value="">Semua</option>
             <option value="false">Belum Dibaca</option>
@@ -391,7 +396,7 @@ export function NotificationsLogPage() {
           <button
             type="button"
             onClick={handleResetFilters}
-            className="inline-flex h-[34px] w-full items-center justify-center gap-1.5 rounded-sm border border-slate-300 bg-white px-3 text-xs font-semibold text-[#334155] hover:border-[#1E3A8A] sm:col-span-2 lg:w-auto"
+            className="inline-flex min-h-[38px] w-full items-center justify-center gap-1.5 rounded-sm border border-slate-300 bg-white px-3 text-xs font-semibold text-[#334155] hover:border-[#1E3A8A] sm:col-span-2 lg:w-auto"
           >
             <RotateCcw className="h-3.5 w-3.5" />
             Reset
@@ -416,6 +421,101 @@ export function NotificationsLogPage() {
           loading={loading}
           loadingMessage="Memuat daftar lead masuk..."
           emptyTitle="Belum ada lead masuk"
+          renderMobileCard={(row) => {
+            const isMarking = markingId === row.id;
+            const waUrl = buildWhatsappUrl(row.customerPhone);
+            return (
+              <div>
+                <div className="flex items-start justify-between gap-2">
+                  <div className="flex min-w-0 items-start gap-2">
+                    <span
+                      className={`mt-1 h-2.5 w-2.5 shrink-0 ${
+                        row.isRead ? 'bg-slate-300' : 'bg-[#EA580C]'
+                      }`}
+                      title={row.isRead ? 'Sudah dibaca' : 'Belum dibaca'}
+                    />
+                    <span className="break-all font-mono text-[11px] font-bold tabular-nums text-[#0F172A] sm:text-xs">
+                      {row.leadCode}
+                    </span>
+                  </div>
+                  <div className="shrink-0">
+                    <StatusBadge status={row.isRead ? 'READ' : 'UNREAD'} sharp />
+                  </div>
+                </div>
+
+                <div className="mt-2 text-sm font-semibold leading-snug text-[#0F172A]">
+                  {row.vehicleNameSnapshot || 'Konsultasi Umum'}
+                </div>
+
+                <div className="mt-2 space-y-1 text-xs text-[#334155]">
+                  <div className="flex items-center gap-1.5 font-semibold">
+                    <User className="h-3.5 w-3.5 shrink-0 text-[#1E3A8A]" />
+                    <span className="break-words">
+                      {row.marketingNameSnapshot || '-'}
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-1.5">
+                    <Clock className="h-3.5 w-3.5 shrink-0 text-slate-400" />
+                    <span className="font-mono text-[11px] tabular-nums text-slate-500">
+                      {formatDateTimeWib(row.createdAt)}
+                    </span>
+                  </div>
+                  {waUrl && (
+                    <div className="flex items-center gap-1.5">
+                      <Phone className="h-3.5 w-3.5 shrink-0 text-slate-400" />
+                      <span className="font-mono text-[11px] tabular-nums text-slate-600">
+                        {formatCustomerContact(row.customerPhone)}
+                      </span>
+                    </div>
+                  )}
+                </div>
+
+                <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-[#E2E8F0] pt-2.5">
+                  <button
+                    type="button"
+                    onClick={() => setDetailLead(row)}
+                    className="inline-flex min-h-[36px] flex-1 items-center justify-center gap-1.5 rounded-sm border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-[#334155] transition-colors hover:border-[#1E3A8A] hover:text-[#1E3A8A]"
+                  >
+                    <Eye className="h-3.5 w-3.5" />
+                    <span>Detail</span>
+                  </button>
+
+                  {waUrl && (
+                    <a
+                      href={waUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex min-h-[36px] items-center justify-center gap-1.5 rounded-sm bg-[#15803D] px-3 py-1.5 text-xs font-bold text-white transition-colors hover:bg-[#166534]"
+                    >
+                      <MessageCircle className="h-3.5 w-3.5" />
+                      <span>WA</span>
+                    </a>
+                  )}
+
+                  {row.isRead ? (
+                    <span className="inline-flex min-h-[36px] items-center justify-center gap-1 rounded-sm border border-[#E2E8F0] bg-[#F8FAFC] px-3 text-xs font-medium text-slate-500">
+                      <CheckCheck className="h-3.5 w-3.5 text-[#15803D]" />
+                      <span>Dibaca</span>
+                    </span>
+                  ) : (
+                    <button
+                      type="button"
+                      disabled={isMarking}
+                      onClick={() => void handleMarkAsRead(row)}
+                      className="inline-flex min-h-[36px] flex-1 items-center justify-center gap-1.5 rounded-sm bg-[#1E3A8A] px-3 py-1.5 text-xs font-bold text-white transition-colors hover:bg-[#1D4ED8] disabled:opacity-60"
+                    >
+                      {isMarking ? (
+                        <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                      ) : (
+                        <Check className="h-3.5 w-3.5" />
+                      )}
+                      <span>Tandai Dibaca</span>
+                    </button>
+                  )}
+                </div>
+              </div>
+            );
+          }}
         />
       )}
 

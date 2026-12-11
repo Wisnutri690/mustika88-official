@@ -46,7 +46,7 @@ export function Pagination({
           type="button"
           onClick={() => onPageChange(page - 1)}
           disabled={page <= 1}
-          className="inline-flex items-center gap-1 rounded-sm border border-slate-300 bg-white px-2.5 py-1.5 font-sans font-semibold text-[#334155] hover:border-[#1E3A8A] hover:text-[#1E3A8A] disabled:cursor-not-allowed disabled:opacity-45"
+          className="inline-flex min-h-[36px] min-w-[36px] items-center justify-center gap-1 rounded-sm border border-slate-300 bg-white px-2.5 py-1.5 font-sans font-semibold text-[#334155] hover:border-[#1E3A8A] hover:text-[#1E3A8A] disabled:cursor-not-allowed disabled:opacity-45"
         >
           <ChevronLeft className="h-3.5 w-3.5" />
           <span className="hidden sm:inline">Sebelumnya</span>
@@ -57,7 +57,7 @@ export function Pagination({
             key={num}
             type="button"
             onClick={() => onPageChange(num)}
-            className={`min-w-[32px] rounded-sm border px-2.5 py-1.5 font-bold transition-colors ${
+            className={`min-h-[36px] min-w-[36px] rounded-sm border px-2.5 py-1.5 font-bold transition-colors ${
               num === page
                 ? 'border-[#1E3A8A] bg-[#1E3A8A] text-white'
                 : 'border-slate-300 bg-white text-[#334155] hover:border-[#1E3A8A] hover:text-[#1E3A8A]'
@@ -71,7 +71,7 @@ export function Pagination({
           type="button"
           onClick={() => onPageChange(page + 1)}
           disabled={page >= totalPages}
-          className="inline-flex items-center gap-1 rounded-sm border border-slate-300 bg-white px-2.5 py-1.5 font-sans font-semibold text-[#334155] hover:border-[#1E3A8A] hover:text-[#1E3A8A] disabled:cursor-not-allowed disabled:opacity-45"
+          className="inline-flex min-h-[36px] min-w-[36px] items-center justify-center gap-1 rounded-sm border border-slate-300 bg-white px-2.5 py-1.5 font-sans font-semibold text-[#334155] hover:border-[#1E3A8A] hover:text-[#1E3A8A] disabled:cursor-not-allowed disabled:opacity-45"
         >
           <span className="hidden sm:inline">Berikutnya</span>
           <ChevronRight className="h-3.5 w-3.5" />

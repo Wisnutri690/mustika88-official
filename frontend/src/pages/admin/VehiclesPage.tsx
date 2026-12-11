@@ -375,7 +375,7 @@ export function VehiclesPage() {
 
         <Link
           to="/admin/media"
-          className="inline-flex items-center justify-center gap-2 self-start rounded-sm border border-[#1E3A8A] bg-white px-4 py-2 text-xs font-bold uppercase tracking-wider text-[#1E3A8A] hover:bg-[#1E3A8A] hover:text-white sm:self-auto"
+          className="inline-flex min-h-[38px] items-center justify-center gap-2 self-start rounded-sm border border-[#1E3A8A] bg-white px-4 py-2 text-xs font-bold uppercase tracking-wider text-[#1E3A8A] hover:bg-[#1E3A8A] hover:text-white sm:self-auto"
         >
           <ImageIcon className="h-4 w-4" />
           Kelola Foto &amp; Video
@@ -415,7 +415,7 @@ export function VehiclesPage() {
             value={searchInput}
             onChange={(e) => setSearchInput(e.target.value)}
             placeholder="Cari nama, merek, atau model unit..."
-            className="w-full rounded-sm border border-slate-300 bg-white py-2 pl-9 pr-3 text-xs text-[#0F172A] outline-none focus:border-[#1E3A8A]"
+            className="min-h-[38px] w-full rounded-sm border border-slate-300 bg-white py-2 pl-9 pr-3 text-xs text-[#0F172A] outline-none focus:border-[#1E3A8A]"
           />
         </div>
 
@@ -427,7 +427,7 @@ export function VehiclesPage() {
               setStatusFilter(e.target.value as VehicleStatus | '');
               setPage(1);
             }}
-            className="min-w-[140px] flex-1 rounded-sm border border-slate-300 bg-white px-3 py-2 text-xs text-[#0F172A] outline-none focus:border-[#1E3A8A] sm:w-44 sm:flex-none"
+            className="min-h-[38px] min-w-0 flex-1 rounded-sm border border-slate-300 bg-white px-3 py-2 text-xs text-[#0F172A] outline-none focus:border-[#1E3A8A] sm:w-44 sm:flex-none"
           >
             <option value="">Semua Status</option>
             <option value="AVAILABLE">AVAILABLE</option>
@@ -436,7 +436,7 @@ export function VehiclesPage() {
             <option value="SOLD">SOLD</option>
           </select>
 
-          <label className="flex cursor-pointer items-center gap-2 whitespace-nowrap px-1 text-xs font-medium text-[#334155]">
+          <label className="flex min-h-[38px] cursor-pointer items-center gap-2 whitespace-nowrap px-1 text-xs font-medium text-[#334155]">
             <input
               type="checkbox"
               checked={includeArchived}
@@ -444,7 +444,7 @@ export function VehiclesPage() {
                 setIncludeArchived(e.target.checked);
                 setPage(1);
               }}
-              className="h-3.5 w-3.5 rounded-sm border-slate-300 text-[#1E3A8A]"
+              className="h-4 w-4 rounded-sm border-slate-300 text-[#1E3A8A]"
             />
             <span>Arsip</span>
           </label>
@@ -453,7 +453,7 @@ export function VehiclesPage() {
             <button
               type="button"
               onClick={handleResetFilters}
-              className="inline-flex items-center gap-1 rounded-sm border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-[#334155] hover:border-[#1E3A8A]"
+              className="inline-flex min-h-[38px] items-center gap-1 rounded-sm border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-[#334155] hover:border-[#1E3A8A]"
             >
               <RotateCcw className="h-3.5 w-3.5" />
               Reset
@@ -462,7 +462,7 @@ export function VehiclesPage() {
 
           <Link
             to="/admin/vehicles/new"
-            className="inline-flex w-full shrink-0 items-center justify-center gap-1.5 rounded-sm bg-[#EA580C] px-4 py-2 text-xs font-bold uppercase tracking-wider text-white hover:bg-[#C2410C] sm:w-auto"
+            className="inline-flex min-h-[38px] w-full shrink-0 items-center justify-center gap-1.5 rounded-sm bg-[#EA580C] px-4 py-2 text-xs font-bold uppercase tracking-wider text-white hover:bg-[#C2410C] sm:w-auto"
           >
             <Plus className="h-4 w-4" />
             Tambah Unit
@@ -487,6 +487,141 @@ export function VehiclesPage() {
               Tambah Unit
             </Link>
           }
+          renderMobileCard={(row) => {
+            const isEditableStatus = !row.isArchived && row.status !== 'SOLD';
+            const isUpdating = statusUpdatingId === row.id;
+            const canMarkSold =
+              !row.isArchived &&
+              (row.status === 'AVAILABLE' || row.status === 'BOOKING');
+
+            return (
+              <div>
+                <div className="flex items-start gap-3">
+                  {row.primaryImageUrl ? (
+                    <img
+                      src={row.primaryImageUrl}
+                      alt={row.name}
+                      className="h-14 w-20 shrink-0 rounded-sm border border-[#E2E8F0] object-cover"
+                    />
+                  ) : (
+                    <div className="flex h-14 w-20 shrink-0 items-center justify-center rounded-sm border border-[#E2E8F0] bg-[#F8FAFC] text-slate-400">
+                      <Car className="h-5 w-5" />
+                    </div>
+                  )}
+
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="min-w-0 text-sm font-bold leading-snug text-[#0F172A]">
+                        {row.name}
+                      </div>
+                      <div className="shrink-0">
+                        <StatusBadge status={row.status} sharp />
+                      </div>
+                    </div>
+
+                    <div className="mt-0.5 text-xs text-slate-600">
+                      {row.brand} {row.model}
+                    </div>
+                    <div className="mt-0.5 font-mono text-[11px] tabular-nums text-slate-500">
+                      {row.category} • {row.year} •{' '}
+                      {row.condition === 'NEW' ? 'Baru' : 'Bekas'}
+                    </div>
+
+                    {(row.isFeatured || row.isArchived) && (
+                      <div className="mt-1.5 flex flex-wrap gap-1.5">
+                        {row.isFeatured && (
+                          <span className="rounded-sm bg-[#EA580C] px-1.5 py-0.5 font-mono text-[10px] font-bold uppercase text-white">
+                            Unggulan
+                          </span>
+                        )}
+                        {row.isArchived && <StatusBadge status="ARCHIVED" sharp />}
+                      </div>
+                    )}
+                  </div>
+                </div>
+
+                <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-[#E2E8F0] pt-2.5">
+                  <span className="font-mono text-sm font-bold tabular-nums text-[#EA580C]">
+                    {formatRupiah(row.catalogPrice)}
+                  </span>
+
+                  {isEditableStatus && (
+                    <select
+                      aria-label={`Ubah status ${row.name}`}
+                      value={row.status}
+                      disabled={isUpdating}
+                      onChange={(e) =>
+                        void handleQuickStatusChange(
+                          row,
+                          e.target.value as EditableVehicleStatus,
+                        )
+                      }
+                      className="min-h-[36px] rounded-sm border border-slate-300 bg-white px-2.5 text-xs font-semibold text-[#0F172A] outline-none focus:border-[#1E3A8A] disabled:opacity-50"
+                    >
+                      <option value="DRAFT">DRAFT</option>
+                      <option value="AVAILABLE">AVAILABLE</option>
+                      <option value="BOOKING">BOOKING</option>
+                    </select>
+                  )}
+                </div>
+
+                <div className="mt-2.5 flex flex-wrap items-center gap-2 border-t border-[#E2E8F0] pt-2.5">
+                  <button
+                    type="button"
+                    onClick={() => setDetailVehicleId(row.id)}
+                    className="inline-flex min-h-[36px] items-center justify-center gap-1 rounded-sm border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-[#334155] hover:border-[#1E3A8A] hover:text-[#1E3A8A]"
+                  >
+                    <Eye className="h-3.5 w-3.5" />
+                    <span>Detail</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    disabled={row.isArchived}
+                    onClick={() => navigate(`/admin/vehicles/${row.id}/edit`)}
+                    className="inline-flex min-h-[36px] items-center justify-center gap-1 rounded-sm border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-[#334155] hover:border-[#1E3A8A] hover:text-[#1E3A8A] disabled:cursor-not-allowed disabled:opacity-40"
+                  >
+                    <Pencil className="h-3.5 w-3.5" />
+                    <span>Edit</span>
+                  </button>
+
+                  <Link
+                    to={`/admin/media?vehicleId=${row.id}`}
+                    className="inline-flex min-h-[36px] items-center justify-center gap-1 rounded-sm border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-[#334155] hover:border-[#1E3A8A] hover:text-[#1E3A8A]"
+                  >
+                    <ImageIcon className="h-3.5 w-3.5" />
+                    <span>Media</span>
+                  </Link>
+
+                  <button
+                    type="button"
+                    disabled={!canMarkSold}
+                    onClick={() => setMarkSoldVehicle(row)}
+                    className={`inline-flex min-h-[36px] flex-1 items-center justify-center gap-1 rounded-sm px-2.5 py-1.5 text-xs font-bold ${
+                      canMarkSold
+                        ? 'bg-[#EA580C] text-white hover:bg-[#C2410C]'
+                        : 'cursor-not-allowed border border-slate-200 bg-slate-100 text-slate-400'
+                    }`}
+                  >
+                    <BadgeCheck className="h-3.5 w-3.5" />
+                    <span>Terjual</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setDeleteError(null);
+                      setDeleteTarget(row);
+                    }}
+                    aria-label={`Hapus ${row.name}`}
+                    className="inline-flex min-h-[36px] min-w-[36px] items-center justify-center rounded-sm border border-rose-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-rose-600 hover:bg-rose-50"
+                  >
+                    <Trash2 className="h-4 w-4" />
+                  </button>
+                </div>
+              </div>
+            );
+          }}
         />
       )}
 

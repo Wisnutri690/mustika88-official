@@ -15,6 +15,8 @@ export interface DataTableProps<T> {
   columns: DataTableColumn<T>[];
   data: T[];
   keyExtractor: (row: T, index: number) => string;
+  renderMobileCard?: (row: T, index: number) => ReactNode;
+  mobileListClassName?: string;
   loading?: boolean;
   loadingMessage?: string;
   error?: string | null;
@@ -36,6 +38,8 @@ export function DataTable<T>({
   columns,
   data,
   keyExtractor,
+  renderMobileCard,
+  mobileListClassName,
   loading = false,
   loadingMessage = 'Memuat data tabel...',
   error = null,
@@ -64,8 +68,12 @@ export function DataTable<T>({
     );
   }
 
-  return (
-    <div className="w-full overflow-hidden rounded-md border border-[#E2E8F0] bg-white">
+  const desktopTable = (
+    <div
+      className={`${
+        renderMobileCard ? 'hidden md:block ' : ''
+      }w-full overflow-hidden rounded-md border border-[#E2E8F0] bg-white`}
+    >
       <div className="w-full overflow-x-auto">
         <table className="w-full min-w-max border-collapse text-left">
           <thead>
@@ -109,5 +117,30 @@ export function DataTable<T>({
         </table>
       </div>
     </div>
+  );
+
+  if (!renderMobileCard) {
+    return desktopTable;
+  }
+
+  return (
+    <>
+      <div
+        className={`block space-y-2.5 md:hidden ${mobileListClassName ?? ''}`}
+      >
+        {data.map((row, rowIndex) => (
+          <article
+            key={keyExtractor(row, rowIndex)}
+            onClick={onRowClick ? () => onRowClick(row) : undefined}
+            className={`w-full overflow-hidden rounded-md border border-[#E2E8F0] bg-white p-3.5 transition-colors ${
+              onRowClick ? 'cursor-pointer active:bg-[#F8FAFC]' : ''
+            }`}
+          >
+            {renderMobileCard(row, rowIndex)}
+          </article>
+        ))}
+      </div>
+      {desktopTable}
+    </>
   );
 }
